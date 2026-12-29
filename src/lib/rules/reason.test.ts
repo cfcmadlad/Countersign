@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { decide } from "./decide.ts";
 import { itemsKey } from "./facts.ts";
-import { reasonFor, resultOf } from "./reason.ts";
+import { reasonFor, resultOf, tagFor } from "./reason.ts";
 import { RULES } from "./rules.ts";
 import { base, foreign, invoice, lot, po, rule, vendor, withInvoice } from "./test-invoice.ts";
 import type { RuleInput } from "./types.ts";
@@ -94,4 +94,12 @@ describe("the result shown for an invoice", () => {
     [{ ...run, status: "waiting" as const, decision: "HOLD" as const, rule: { ...rule(withInvoice({}, { po: { ...lot, approvedMinor: 910000_00 } }), "po-balance") } }, "₹10,000 over order PO-1"],
     [{ ...run, status: "waiting" as const, decision: "HOLD" as const, rule: { ...rule(base, "currency"), result: "skipped" as const } }, "Not checked: currency"],
   ])("%#: %o", (input, expected) => expect(resultOf(input)).toBe(expected));
+});
+
+test("the line under a stage is short, for every rule and problem", () => {
+  for (const [id, name, input] of cases) {
+    const tag = tagFor(rule(input, id) as never, "INR");
+    expect(tag, `${id}: ${name}`).not.toBe("Problem");
+    expect(tag.length, tag).toBeLessThanOrEqual(15);
+  }
 });

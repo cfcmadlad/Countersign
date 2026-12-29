@@ -47,3 +47,15 @@ Fixed rules decide. A person answers a hold, and then every rule runs again.
 - Buttons start with a verb and name the result.
 - Numbers and causes in hold and reject reasons stay exact. Shorter must never mean vaguer.
 - No notices about demos, free plans or made-up data in the app. The README has them.
+
+## Screens (the full design is in docs/BUILD_PLAN.md, "UI")
+
+- Colours, text sizes and widths are tokens in `src/app/globals.css`. Use only those. No gradients.
+- Text is 18 px, and never under 16 px except on the invoice picture. Use rem.
+- Buttons and fields are at least 44 px high, decision buttons 52 px, "Choose a file" 56 px. Small links at least 24 px.
+- Focus is always a 3 px blue ring. A focused field is never hidden behind the decision buttons.
+- One thing stands out per screen. Amber means a problem that needs me, always with its dark edge. Red is only the rejected cross, green only the approved tick.
+- A state is an icon and a word, or a name for screen readers. No shape around the icon.
+- Only the running icon moves. The stages never move or change size.
+- "Reject" and "Approve" are the same size and neither is highlighted.
+- `npm run check:ui` checks this. Say what was tested, never "WCAG compliant".

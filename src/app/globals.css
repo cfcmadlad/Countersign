@@ -1,15 +1,87 @@
 @import "tailwindcss";
 
-/* The names shadcn/ui components use. Blue is the only accent. */
+/* Every colour, text size and width of the app. The defaults of Tailwind are removed, so nothing else can be used. */
 @theme {
-  --color-background: #fff;
-  --color-foreground: var(--color-slate-900);
-  --color-primary: var(--color-blue-700);
-  --color-primary-foreground: #fff;
-  --color-muted: var(--color-slate-100);
-  --color-muted-foreground: var(--color-slate-600);
-  --color-destructive: var(--color-red-700);
-  --color-border: var(--color-slate-200);
-  --color-input: var(--color-slate-400);
-  --color-ring: var(--color-blue-600);
+  --color-*: initial;
+  --color-ground: #f3f4f1; /* page background */
+  --color-surface: #fff; /* sheets */
+  --color-ink: #17211e; /* text, button borders */
+  --color-soft: #4b5753; /* labels */
+  --color-line: #dde1dc; /* thin dividers */
+  --color-control: #7d8a83; /* borders of fields, samples and the upload area */
+  --color-blue: #1d4ed8; /* things to click, focus ring */
+  --color-amber: #ffb02e; /* a problem that needs me, always with the edge */
+  --color-amber-edge: #a85800;
+  --color-hold-text: #8a4300;
+  --color-hold-wash: #fff3dc;
+  --color-hold-line: #e3b765;
+  --color-pick: #e6ecfb; /* the row whose value is enlarged */
+  --color-red: #b3261e; /* the rejected cross only */
+  --color-green: #2e6a4f; /* the approved tick only */
+
+  --text-*: initial;
+  --text-sm: 1rem; /* the smallest text anywhere */
+  --text-md: 1.0625rem;
+  --text-base: 1.125rem;
+  --text-reason: 1.1875rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 1.625rem;
+  --text-3xl: 1.75rem;
+  --text-4xl: 2.25rem;
+
+  --shadow-*: initial;
+  --shadow-role: 0 1px 2px rgb(23 33 30 / 0.18);
+  --shadow-lens: 0 6px 24px rgb(23 33 30 / 0.28);
+
+  --breakpoint-*: initial;
+  --breakpoint-xs: 22.5rem;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 56.25rem; /* two columns */
+  --breakpoint-wide: 68rem; /* the whole header fits */
+  --breakpoint-lg: 75rem;
+
+  --font-sans: var(--font-plex), "Segoe UI", system-ui, sans-serif;
+  --animate-*: initial;
+  --animate-turn: turn 1.1s linear infinite;
+  @keyframes turn { to { transform: rotate(360deg); } }
+}
+
+/* The decision buttons stay in view when the window is wide enough. In a low window a line above them shows that. */
+@custom-variant pinned (@media (min-width: 56.25rem) and (min-height: 37.5rem));
+@custom-variant low (@media (min-width: 56.25rem) and (min-height: 37.5rem) and (max-height: 54.9rem));
+
+@layer base {
+  html { font-family: var(--font-sans); }
+  body { font-size: var(--text-base); line-height: 1.4; font-variant-numeric: tabular-nums lining-nums; }
+  :focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; }
+  ::placeholder { color: var(--color-soft); opacity: 1; }
+  button:not(:disabled), summary, label:has(input) { cursor: pointer; }
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+}
+
+/* A focused field is never hidden behind the decision buttons. */
+@media (min-width: 56.25rem) and (min-height: 37.5rem) {
+  html:has([data-answer]) { scroll-padding-bottom: 13rem; }
+}
+
+@utility page {
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @media (min-width: 40rem) { padding-inline: 1.5rem; }
+  @media (min-width: 56.25rem) { padding-inline: 3.5rem; }
+}
+@utility sheet {
+  border: 1px solid var(--color-line);
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+}
+@utility link {
+  color: var(--color-blue);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }

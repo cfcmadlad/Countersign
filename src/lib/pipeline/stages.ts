@@ -4,14 +4,14 @@ import type { RuleResult } from "../rules/types.ts";
 
 export const STAGES = [
   { id: "receive", name: "Receive" },
-  { id: "inspect", name: "Inspect" },
-  { id: "read", name: "Read" },
-  { id: "validate", name: "Validate" },
-  { id: "vendor", name: "Identify vendor" },
+  { id: "inspect", name: "Inspect PDF" },
+  { id: "read", name: "Read fields" },
+  { id: "validate", name: "Check amounts" },
+  { id: "vendor", name: "Find vendor" },
   { id: "match", name: "Match order" },
   { id: "risk", name: "Check risk" },
   { id: "decide", name: "Decide" },
-  { id: "act", name: "Act" },
+  { id: "act", name: "Record result" },
 ] as const;
 export type StageId = (typeof STAGES)[number]["id"];
 

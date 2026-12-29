@@ -21,9 +21,13 @@ export type RunView = {
   assignedRole: Role | null; createdAt: Date; fields: ExtractedInvoice | null;
   /** The rule that is asked about, or the one that rejected. */
   rule: RunView["rules"][number] | null; currency: string | null;
-  poId: number | null; vendorName: string | null; vendorEmail: string | null; orderNumber: string | null; companyName: string;
-  /** Time spent working, without the time spent waiting for a person. */
-  workingMs: number;
+  poId: number | null; pageCount: number | null; vendorName: string | null; vendorEmail: string | null; vendorPhone: string | null; orderNumber: string | null; companyName: string;
+  /** Time the AI took, and the time of everything else. Waiting for a person is in neither. */
+  readingMs: number; checksMs: number;
+  /** The middle of the last 50 reading times, while a run is going on. Null when there are fewer than three. */
+  usualReadingMs: number | null;
+  /** The time on the server, to count the seconds from. */
+  now: Date;
   /** Cut off half-way: nothing has happened for three minutes. */
   stalled: boolean;
   stages: RunStage[];
@@ -45,13 +49,18 @@ export async function getRun(sql: Db, id: string, workspaceId: string | null): P
   const visible = sql`(r.workspace_id is null or r.workspace_id = ${workspaceId}::uuid)`;
   const [runs, stages, rules, events, reviews] = await Promise.all([
     sql<Omit<RunView, "stages" | "rules" | "events" | "review" | "rule" | "currency" | "orderChoices" | "vendorChoices" | "orderUse" | "earlier">[]>`
-      select r.id, r.is_sample, r.file_name, r.status, r.decision, r.sentence, r.assigned_role, r.created_at, r.po_id,
-             i.fields, v.name as vendor_name, v.email as vendor_email, p.number as order_number, t.working_ms,
+      select r.id, r.is_sample, r.file_name, r.status, r.decision, r.sentence, r.assigned_role, r.created_at, r.po_id, r.page_count, now(),
+             i.fields, v.name as vendor_name, v.email as vendor_email, v.phone as vendor_phone, p.number as order_number, t.reading_ms, t.checks_ms,
+             case when r.status = 'running' then (
+               select case when count(*) >= 3 then percentile_cont(0.5) within group (order by ms)::int end from (
+                 select extract(epoch from finished_at - started_at) * 1000 as ms from run_stages
+                 where stage = 'read' and status = 'done' order by finished_at desc limit 50) l) end as usual_reading_ms,
              (select company_name from settings order by version desc limit 1),
              r.status = 'running' and coalesce(t.last_change, r.created_at) < now() - interval '3 minutes' as stalled
       from runs r left join invoices i on i.run_id = r.id left join vendors v on v.id = r.vendor_id left join purchase_orders p on p.id = r.po_id
       cross join lateral (
-        select coalesce(sum(extract(epoch from finished_at - started_at) * 1000), 0)::int as working_ms, max(coalesce(finished_at, started_at)) as last_change
+        select coalesce(sum(extract(epoch from finished_at - started_at) * 1000) filter (where stage = 'read'), 0)::int as reading_ms,
+               coalesce(sum(extract(epoch from finished_at - started_at) * 1000) filter (where stage <> 'read'), 0)::int as checks_ms, max(coalesce(finished_at, started_at)) as last_change
         from run_stages where run_id = r.id) t
       where r.id = ${id} and ${visible}`,
     // The latest try of each stage. The checks are left out of the outputs, because rule_results has them.

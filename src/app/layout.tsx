@@ -1,46 +1,59 @@
 import type { Metadata } from "next";
+import { IBM_Plex_Sans } from "next/font/google";
 import Link from "next/link";
+import { NavLink } from "@/components/nav-link";
 import { ROLE_NAMES } from "@/lib/db/answer";
+import type { Role } from "@/lib/rules/types";
 import { currentRole } from "@/lib/server/role";
 import { setRole } from "./actions";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: "Countersign",
-  description: "Takes an invoice PDF and gives a clear, reasoned decision.",
-};
+export const metadata: Metadata = { title: "Countersign", description: "Invoice checks against purchase orders" };
+
+// Downloaded when the app is built and served by us. "latin-ext" has the rupee sign.
+const plex = IBM_Plex_Sans({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600"], variable: "--font-plex", display: "swap" });
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const current = await currentRole();
+  const role = await currentRole();
   return (
-    <html lang="en">
-      <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">
-        <header className="border-b border-slate-200 bg-white">
-          <div className="mx-auto flex min-h-14 max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2 text-sm sm:px-6">
-            <Link href="/" prefetch={false} className="text-lg font-semibold tracking-tight">Countersign</Link>
-            <nav aria-label="Main" className="flex gap-4 text-slate-700">
-              <Link href="/" prefetch={false} className="underline-offset-4 hover:underline">Invoices</Link>
-              <Link href="/orders" prefetch={false} className="underline-offset-4 hover:underline">Orders</Link>
-            </nav>
-            <div className="ml-auto flex flex-wrap items-center gap-x-6 gap-y-2">
-              <form action={setRole} className="flex items-center gap-2" title="For the demo only. This is not a login and protects nothing.">
-                <span className="text-slate-600">Demo role</span>
-                <span className="flex rounded-lg bg-slate-100 p-0.5">
-                  {(["clerk", "manager"] as const).map((role) => (
-                    <button key={role} name="role" value={role} aria-pressed={role === current} className="rounded-md px-3 py-1 font-medium text-slate-600 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 aria-pressed:bg-white aria-pressed:text-slate-900 aria-pressed:shadow-sm">
-                      {ROLE_NAMES[role]}
-                    </button>
-                  ))}
-                </span>
-              </form>
-              <form action="/api/fresh" method="post">
-                <button className="text-slate-600 underline-offset-4 hover:text-slate-900 hover:underline" title="Gives you a new, empty workspace. Nothing is deleted.">Start fresh</button>
-              </form>
-            </div>
+    <html lang="en" className={plex.variable}>
+      <body className="min-h-dvh bg-ground text-ink antialiased">
+        <header className="relative z-20 h-14 border-b border-line bg-surface">
+          <div className="page flex h-full items-center gap-4">
+            <Link href="/" prefetch={false} className="mr-2 flex min-h-11 items-center text-lg font-semibold tracking-tight">Countersign</Link>
+            <div className="hidden flex-1 items-center justify-between wide:flex"><HeaderItems role={role} /></div>
+            <details className="ml-auto wide:hidden">
+              <summary className="flex min-h-11 items-center px-2">Menu</summary>
+              <div className="absolute inset-x-0 top-14 space-y-3 border-b border-line bg-surface px-4 py-4 sm:px-6"><HeaderItems role={role} /></div>
+            </details>
           </div>
         </header>
         {children}
       </body>
     </html>
+  );
+}
+
+function HeaderItems({ role: current }: { role: Role }) {
+  return (
+    <>
+      <nav aria-label="Main" className="flex flex-wrap gap-1 max-wide:-mx-3">
+        <NavLink href="/">Invoices</NavLink>
+        <NavLink href="/orders">Orders</NavLink>
+      </nav>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+        <form action={setRole} className="flex flex-wrap items-center gap-x-2.5">
+          <span className="text-soft">Viewing as</span>
+          <span className="relative flex before:absolute before:inset-x-0 before:inset-y-0.5 before:rounded-lg before:bg-ground">
+            {(["clerk", "manager"] as const).map((role) => (
+              <button key={role} name="role" value={role} aria-pressed={role === current} className="group relative flex h-11 items-center px-0.75 text-soft">
+                <span className="rounded-md px-3 py-1.25 group-aria-pressed:bg-surface group-aria-pressed:font-semibold group-aria-pressed:text-ink group-aria-pressed:shadow-role">{ROLE_NAMES[role]}</span>
+              </button>
+            ))}
+          </span>
+        </form>
+        <form action="/api/fresh" method="post"><button className="h-11 hover:underline" title="Clears your invoices from this view">Reset</button></form>
+      </div>
+    </>
   );
 }

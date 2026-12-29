@@ -102,6 +102,37 @@ export function reasonFor({ ruleId, name, result, sentence, numbers }: Result, c
   }
 }
 
+/** The same problem in about 14 characters, for the line under a stage. */
+export function tagFor(result: Result, currency: string | null): string {
+  const { ruleId, numbers, sentence } = result;
+  if (result.result === "skipped") return "Not checked";
+  switch (ruleId) {
+    case "hidden-text": return "Hidden text";
+    case "bank-details": return /bank account/i.test(sentence) ? "New account" : "New bank code";
+    case "vendor": return "taxIdOnInvoice" in numbers ? "Tax ID differs" : "Not on file";
+    case "required-fields": return typeof numbers.missing === "string" ? `${numbers.missing.split(", ").length} missing` : "Not above zero";
+    case "duplicate": return numbers.verdict === "copy-of-approved" ? "Duplicate" : "Similar invoice";
+    case "po-found": return numbers.poOnInvoice ? "Not found" : "No order";
+    case "unclear-fields": return `${String(numbers.unclear).split(", ").length} unclear`;
+    case "dates": return "Date problem";
+    case "line-arithmetic": return "Lines differ";
+    case "total-arithmetic": return "Total differs";
+    case "gstin": return "GSTIN problem";
+    case "gst-charged": return "GST differs";
+    case "po-open": return "Order closed";
+    case "po-balance": {
+      const code = String(numbers.currency);
+      return Number(numbers.newTotal) > Number(numbers.limit) ? `${formatMoney(Number(numbers.newTotal) - Number(numbers.poValue), code)} over` : "Prices too high";
+    }
+    case "items-match": {
+      const units = /^(\S+) more units/.exec(reasonFor(result, currency));
+      return units ? `${units[1]} units over` : "Items differ";
+    }
+    case "currency": return `${numbers.invoice}, not ${numbers.po}`;
+    default: return "Problem";
+  }
+}
+
 type ShownRun = { status: "running" | "waiting" | "done" | "failed"; decision: Decision | null; sentence: string | null; currency: string | null; rule: Result | null };
 
 /** What happened to an invoice, in one short line. Used as the headline, in the stages and in the history. */

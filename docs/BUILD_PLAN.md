@@ -9,7 +9,7 @@
 | 2 Stop holding genuine invoices | Done, `24587a7` |
 | 3 Check the AI's values, not only its quotes | Done, `64c3dcb` |
 | 4 Invoices that look real | Done, `1666470` |
-| 5 The run page | Sketch shown, waiting for a yes |
+| 5 The run page | Replaced by UI, parts A to D |
 | 6 The dashboard says why | Done, `2b2f7d1` |
 | 7 Plain wording on every screen | To do |
 | 8 Speed, and an honest wait | To do |
@@ -61,6 +61,11 @@ Still misread: one net amount, one number and small print next to item names. AI
 headline only. The journeys in `tests/journeys.spec.ts` get the new texts together with step 7.
 All page limits pass. Our own time per run is over its step 8 limit: middle 1.8 s, slowest 3.64 s, over five runs of
 which two were made from a laptop. AI calls: 3.
+
+**UI, half built, on the branch `ui-design`. It does not build yet, so it is not on main.** Written: colours, sizes, font, header, icons,
+the Invoices screen (part A, never run yet), and the logic of the invoice screen with tests: `stage-view.ts`, `marks.ts`, `tagFor`,
+`findPlace`, `withLabel`. Still to write: the invoice screen itself (`runs/[id]/page.tsx` and `components/run`, which still import the
+removed `status.tsx`, `source.tsx`, `order-bar.tsx`, `document-view.tsx` and `ui/table.tsx`), then parts C and D.
 
 ## The plan
 
@@ -222,6 +227,266 @@ Run each once and compare number, date, supplier tax ID, net, tax, total and lin
 You may change the instructions to the AI once, for a general mistake such as decimal commas. Nothing may name these vendors. Afterwards every sample must still read the same.
 
 Eight more real ones stay sealed until after the freeze.
+
+## UI: the approved design (30 December). It replaces the parts of steps 5, 6 and 7 that it names
+
+This is the approved design for every screen of Countersign. It adds to the final prompt and doesn't change any rule, decision, database table or evaluation step. The freeze stays at 10 pm on 30 December.
+
+### Before you change anything
+
+Add ui-reference/ to .git/info/exclude. The folder is for you only and must never be committed, because the repo is public.
+
+Open every picture in ui-reference/screens. ui-reference/html has the same screens as plain HTML, so you can read exact sizes, colours and icon shapes. They are pictures of the result, not code to paste in. Build with our own components and real data.
+
+If the folder is missing, carry on. This text has every size you need.
+
+Save this prompt in full to docs/BUILD_PLAN.md as "UI", next to the steps it changes, and add the size, colour and focus rules to AGENTS.md.
+
+Tell me in five lines which files you will change and what, if anything, you can't build as shown. Then start. The design is approved, so don't wait for a yes.
+
+### What this replaces in the final prompt
+
+| Final prompt | Now |
+|---|---|
+| Step 5, "Show me a simple sketch first and wait for my yes" | Removed. The pictures are the sketch. |
+| Step 5, layout | Part B below. The decision goes on the left, the invoice on the right. |
+| Step 6, "Make the upload area smaller" | The opposite. Make it larger, full width, at the top. See part A. |
+| Step 6, numbers above the table | They become the filter tabs. |
+| Step 7, heading and names of the samples | The names in part A. |
+| Step 7, "Drop an invoice PDF or choose a file", "PDF, up to 4 MB, 5 pages" | "Drop an invoice PDF here", a "Choose a file" button, "Up to 4 MB, 5 pages" |
+| Step 7, "Processing time, Median of 3 invoices" | "Typical time 8.4 s", with the real middle value |
+| Step 7, "Confirm new account by phone" | "Confirm account" |
+| Step 8, item 7 | Same, plus the usual reading time. See part B. |
+
+Everything else in steps 5 to 9 stays. That includes the short reasons, the "Result" column, the plain wording, phone cards for invoices, the sample history fixes and the speed limits. If the final prompt and this one disagree about how something looks, follow this one. If they disagree about a rule, a decision or a number, follow the final prompt.
+
+Where to start
+
+Step 5 not started: do parts A to D in place of steps 5 and 6, then go on to step 7.
+
+Step 5 or later already done: do parts A to D now as changes to what exists, then return to where you were.
+
+Commit and deploy after each part, so that any part can be undone.
+
+### Rules for every screen
+
+One thing stands out. On each screen, one thing is strongest:
+
+Invoices, with something waiting for me: the amber rows.
+
+Invoices, with nothing waiting: the solid blue "Choose a file" button.
+
+Held invoice: the amber sign and its headline.
+
+Nothing else may be a solid dark or bright block. The selected filter is an outline, not a black button.
+
+Sizes
+
+| What | Size |
+|---|---|
+| Body text | 18 px, line height 1.4 |
+| Smallest text anywhere in the app | 16 px. The invoice picture itself is the only exception |
+| Headline of an invoice | 36 px, weight 600. On a phone 26 px |
+| "2 invoices need my review" | 28 px, weight 600 |
+| Section heading | 20 px, weight 600 |
+| "Choose a file" | 56 px high, text 20 px |
+| Decision buttons | 52 px high, text 18 px |
+| Any other button or field | at least 44 px high. Small links in text at least 24 px |
+| Header | 56 px high |
+| Content width | up to 1328 px, with 56 px at the sides, 24 px below 900 px wide, 16 px on a phone |
+
+Use rem, so that the browser's own text size setting works. Font: IBM Plex Sans in 400, 500 and 600, loaded through next/font so nothing comes from another site. Use tabular figures for all amounts. Our JavaScript limit still applies.
+
+Colours. Put these in one place as tokens and use only them.
+
+| Token | Value | Use |
+|---|---|---|
+| ground | #f3f4f1 | Page background |
+| surface | #ffffff | Sheets |
+| ink | #17211e | Text, button borders |
+| soft | #4b5753 | Labels |
+| line | #dde1dc | Thin dividers |
+| control | #7d8a83 | Borders of fields, samples and the upload area |
+| blue | #1d4ed8 | Things to click, focus ring |
+| amber | #ffb02e | A problem that needs me. Always with the edge |
+| amber-edge | #a85800 | 1.5 to 3 px edge around every amber mark |
+| hold-text | #8a4300 | Words about the problem |
+| hold-wash | #fff3dc | Background of my held rows, border #e3b765 |
+| red | #b3261e | The rejected cross only |
+| green | #2e6a4f | The tick on an approved invoice only |
+
+No gradients. The only shadow is on the enlarged cut-out and, very lightly, on the selected role.
+
+State icons. The sign is the shape. No circle, square or octagon around it. Copy the paths from ui-reference/html/On hold.html.
+
+| State | Icon |
+|---|---|
+| On hold, waiting for me | Two thick amber bars with the amber edge |
+| On hold, older or assigned to someone else | The same two bars, white inside |
+| Approved | Tick. Green in the headline, soft grey in lists and stages |
+| Rejected | Red cross |
+| Not started | Small hollow grey circle |
+| Running | Blue ring that turns |
+
+A word is always beside the icon. The nine stages on a phone are the only exception, and there every icon has a name for screen readers. "Reject" and "Approve" buttons have a cross and a tick before the words, both in ink.
+
+Movement. Only the running icon moves. Nothing slides, fades in or jumps when a result arrives. Every click shows a response within 0.1 seconds, even if the answer takes longer.
+
+### Part A: the Invoices screen
+
+See 1 Invoices and 2 Nothing waiting. From top to bottom at 1440 × 900:
+
+1. Add an invoice. One white sheet across the full width, starting 20 px under the header.
+
+Left part, 5 of 13 shares: heading "Add an invoice", then the upload area, about 480 × 206 px, with a 2 px dashed control-grey border. Inside, centred: "Drop an invoice PDF here", the "Choose a file" button with an upload arrow, "Up to 4 MB, 5 pages". The whole area accepts a dropped file. If I kept the line about confidential invoices, it goes here as the last line.
+
+Right part, 8 of 13 shares: heading "Or try a sample", then eight buttons in 4 columns and 2 rows, each about 183 × 97 px, with a 1 px border and two lines of text.
+
+"Choose a file" is white with an ink border while something waits for me. It is solid blue when nothing does. Position and size never change.
+
+It must look like a normal form, not like an advert: no picture, no coloured background, no slogan.
+
+| Sample | First line, 17 px bold | Second line, 16 px |
+|---|---|---|
+| Pump casings | Matches its order | Kaveri, PO-1043 |
+| Third invoice | Third bill on one order | Kaveri, PO-1042 |
+| October bill, rescanned | Scanned copy | Nandi, October |
+| December bill | Monthly bill | Nandi, December |
+| Hidden text and new account | New bank account | Sahyadri, PO-1044 |
+| Poor scan | No order number | Palar, scan |
+| Long invoice | Long invoice | Tunga, PO-1057 |
+| Dollar invoice | Dollar invoice | Redwood, PO-1054 |
+
+If the last two don't exist yet, leave them out. Don't show empty places.
+
+2. What waits for me. "2 invoices need my review" with "₹5,07,400 on hold" beside it. Count only invoices that the selected role can answer. Below it, one amber-wash sheet with a 58 px row each: icon and "On hold", the short reason in blue 19 px bold as a link, vendor, invoice number, order, amount, date. When there is nothing: "Nothing needs my review" and no sheet. Show at most five rows, then a link "Show all 8".
+
+3. Filters that are also the figures. All, On hold, Approved, Rejected. Each has its count in bold and the amount under it, with ₹ and $ kept separate. The selected one has a white background and an ink outline. On the right: "Typical time 8.4 s" and a search field for invoice, vendor or order. Leave out the typical time when there is no measured value.
+
+4. All other invoices. One white sheet, 46 px rows, with the same columns as above. Don't repeat the rows from part 2 while "All" is selected. "All checks passed" is plain soft text. A reason is an underlined ink link. The table needs real column headers. They may be hidden from view, but not from screen readers.
+
+Done when, at 1440 × 900, I see without scrolling: the whole upload area, all samples, my held invoices, the filters and at least four more rows.
+
+### Part B: the invoice screen
+
+See 3 On hold, 4 Click a number, 5 Hidden text, 6 Reading and 7 Approved.
+
+Top band, white, 192 px high, the same height in every state:
+
+The state icon at 56 px, then the headline: the short reason, "Reading the invoice" or "Approved for payment". Under it: state, invoice number, vendor, amount with GST.
+
+On the right: "Reading 7.5 s" and "Checks 0.9 s".
+
+The nine stages in nine equal columns, joined by a thin line. Each has a 28 px icon, its name, and one short second line with a time or a result such as "5 of 5", "44 units over" or "Hold". A stage with a problem has its name in bold and its second line in hold-text. Each stage is a button that opens its details in the panel.
+
+The stages never move or change size, from the first second to the result.
+
+Below it, two sheets side by side, 24 px apart, 612 px high at 1440 wide:
+
+Left, about 600 px: the panel. Tabs: Decision, Extracted fields, Checks, History.
+
+Right, about 704 px: the invoice. Cut off the empty page margins so that the invoice is as large as possible. It always fits the width. Keep page buttons for long invoices.
+
+Decision tab, over the order. In this order:
+
+"PO-1042, billed before GST"
+
+The sum: 2 approved invoices ₹6,70,000, this invoice ₹3,40,000, a line, would reach ₹10,10,000, order value ₹10,00,000, and "Over the order ₹10,000" at 24 px in hold-text.
+
+The end of the bar, enlarged. Let over be what the invoice would reach, or the limit if that is higher, minus the order value. Draw from order − over to order + 1.5 × over. Grey up to the order value, amber from there to what the invoice would reach. A solid mark at the order value and a dashed mark at the limit, both with a label. Labels must not overlap. If the invoice does not pass the order value, show a plain full-length bar instead. Give the drawing a text alternative with the three amounts.
+
+Any second problem in one grey line: "Also 44 bearing housings over: 484 billed, 440 ordered."
+
+The label "Reason (more than ₹5,000 over needs a manager)". Build the amount from the setting, don't type it in. Then the field and the two buttons side by side: "Reject invoice" and "Approve over limit". Both are white with an ink border and the same size. Neither is highlighted, because the app must not push the person towards an answer.
+
+Decision tab, other problems. Keep the same frame: heading that says what is wrong, evidence, other issues, reason, two equal buttons. For two values that should match, use the small table from 5 Hidden text: "On file" and "This invoice", with only the differing value marked amber. Show account numbers with the last four digits only. The hint in the reason field there is "Who you spoke to, and when".
+
+Decision tab, approved. The sum, a bar for the order, "16 of 16 checks passed", and four lines: Amounts, Vendor, Order, Risk. Use the real count.
+
+Marks on the invoice. Amber box around each value that caused the hold, a grey box around the order number. The same facts are always written in the panel too.
+
+Click a number to enlarge it. Values in the panel that we can find on the page are links. Clicking one:
+
+fades the invoice with 45% white and shows a cut-out of that part, about 2.2 times larger, with a 3 px amber edge
+
+marks the row in the panel with #e6ecfb
+
+closes on a second click, on Escape or on a click elsewhere, and focus returns to the number
+
+Make it from the page picture we already have, moved and scaled inside a clipped box. No new package. The cut-out stays inside the invoice sheet and shows the label as well as the number. For a scan without positions, the value is plain text and the note says "Scanned page, position not available."
+
+While it reads. The "Extracted fields" tab is open with the field names and grey bars where values will come. The invoice shows from the first second. On the right of the headline: "Reading 4 s", counting, and "Usually about 7 s". Take that number from the saved reading times and leave it out if there are fewer than three. If reading passes twice the usual time, change it to "Taking longer than usual". No percentage and no fake progress. When the result arrives, open the Decision tab, unless I have picked another tab myself.
+
+Short windows. A laptop browser is often only 700 to 800 px high. When the window is at least 900 px wide and 600 px high, the reason field and the two buttons stick to the bottom of the window, with a white background and a line above them. See 9 At 125 percent zoom. A focused field may never be hidden behind them.
+
+Done when, at 1440 × 900 on PO-1042 and on the hidden-text sample, I see without scrolling: the headline, all nine stages, the sum or the comparison, and both buttons.
+
+### Part C: other sizes and other screens
+
+| Window | What changes |
+|---|---|
+| 1200 px and wider | As in the pictures |
+| 900 to 1199 px, for example 125% zoom | Same layout. The table drops the order and date columns; both stay on the invoice screen |
+| Under 900 px, for example 200% zoom | One column. Upload above samples, samples in 2 columns. Invoice screen: headline, stages, panel, invoice |
+| Phone, 390 px | See 8 On a phone. Stages show as nine icons, with a line under them naming the ones that need an answer. Buttons fill the width and stack, "Reject invoice" above "Approve over limit". Invoices show as cards |
+| 320 px | Samples in one column. Nothing scrolls sideways |
+
+Orders, "Rob this company", the "Page not found" page and every error use the same sizes, colours, sheets and icons. Don't redesign them otherwise.
+
+### Part D: checks that fail the build
+
+Build npm run check:ui with Playwright and @axe-core/playwright as a dev dependency. It is free and needs no account. It exits with code 1 when any line below fails. Use saved invoices, so that it costs no AI calls. Add it to the freeze list and to GitHub.
+
+Test the Invoices screen in both states, held, hidden text, approved, reading, rejected and orders.
+
+| Check | Passes when |
+|---|---|
+| Text size | No visible text under 16 px, except on the invoice picture |
+| Upload area | At least 460 × 200 px at 1440 wide, and it starts in the top 200 px |
+| First screen | The "Done when" lines of parts A and B, at 1440 × 900. Both decision buttons visible at 1152 × 720 |
+| Stages stay still | The box of each stage is the same, to the pixel, while reading and after the result |
+| One focal point | "Choose a file" is solid blue only when nothing waits for me. No amber fill in the list of other invoices |
+| Contrast | Text at least 4.5, icons and borders of controls at least 3, calculated from the tokens |
+| Target size | Buttons and fields at least 44 px high, other targets at least 24 × 24 px |
+| Names | Every icon-only control has a name. Every state is also a word, or a name for screen readers |
+| Automatic access test | axe finds nothing for WCAG 2.2 A and AA |
+| Keyboard | Using Tab, Enter, arrow keys and Escape only: open a sample, reach a decision, enlarge a number, close it, type a reason, reach both buttons. Focus always visible as a 3 px blue ring |
+| Screen reader text | The stages are an ordered list. A polite live region announces stage changes and the result, and never the seconds |
+| Less movement | With reduced motion on, the ring stands still and the seconds still count |
+| Sideways scrolling | None at 1440, 1152, 720, 390 and 320 px wide |
+| Speed | npm run check:speed still passes, with the same limits |
+
+Then check three things by eye and show me the pictures: grey-scale, the red-green and blue-yellow colour-blind views in Chrome's rendering tools, and the page shrunk to a third, as in a video call.
+
+An automatic test can't prove that the app is accessible. Don't write that it is "WCAG compliant" anywhere. Write what was tested.
+
+### If we are late
+
+Drop in this order:
+
+The enlarged cut-out. Keep the plain mark on the invoice.
+
+The filter amounts. Keep the counts.
+
+Phone cards.
+
+Never drop: the large upload area, text sizes, decision on the left with both buttons visible, stages that stay still, icons with words, contrast, and keyboard use.
+
+### When it is done
+
+Show me each screen beside its picture at 1440 × 900, plus 1152 × 720 and 390 × 844, and list every place where yours differs and why. Then add this to D:\Countersign-private\INTERVIEW.md, so that I can explain it:
+
+Upload is large and at the top because bigger and closer targets are quicker to reach (MacKenzie, 1992).
+
+Only a problem is amber because one odd colour is seen at once (Treisman and Gelade, 1980).
+
+No boxes around icons because enclosed icons were the slowest to find in a study of car displays (Li, 2024).
+
+Decision on the left because in a study of web pages the right third got almost no first looks (Buscher, Cutrell and Morris, 2009).
+
+Two equal buttons because people lean towards what a system suggests (Parasuraman and Manzey, 2010).
+
+What I can't claim: no user has tested this design. I checked it with a computer model of attention, simulated colour blindness and automatic access tests.
 
 ## Step 5: The run page (by 5:30 pm)
 
