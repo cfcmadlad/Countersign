@@ -1,15 +1,35 @@
-import { strongestDuplicate } from "./duplicates.ts";
+import { compareWithEarlier, type DuplicateMatch } from "./duplicates.ts";
 import { gstinProblem } from "./gstin.ts";
 import { referenceKey } from "./keys.ts";
-import { scorePos } from "./match.ts";
-import { convert, formatMoney, lineTotal, shareOf } from "./money.ts";
-import type { Finding, Numbers, Rule, RuleInput } from "./types.ts";
+import { closestLine, looksAlike, scorePos } from "./match.ts";
+import { convert, formatMoney, isPositive, lineTotal, parseQuantity, priceIsAbove, roundedShareOf, shareOf } from "./money.ts";
+import type { Finding, Numbers, PoLine, Role, Rule, RuleInput } from "./types.ts";
 
-const pass = (sentence: string, numbers?: Numbers): Finding => ({ result: "pass", sentence, numbers });
+const pass = (sentence: string, numbers?: Numbers, evidence?: unknown): Finding => ({ result: "pass", sentence, numbers, evidence });
 const note = (sentence: string, numbers?: Numbers): Finding => ({ result: "note", sentence, numbers });
 const skipped = (sentence: string): Finding => ({ result: "skipped", sentence });
 const hold = (sentence: string, numbers?: Numbers, evidence?: unknown): Finding => ({ result: "hold", sentence, numbers, evidence });
 const reject = (sentence: string, numbers?: Numbers, evidence?: unknown): Finding => ({ result: "reject", sentence, numbers, evidence });
+
+type Problem = { owner: Role; text: string };
+
+/**
+ * One hold for everything a rule found. All problems are named, because accepting the hold accepts what it
+ * names and nothing else. The manager answers if any of them needs a manager.
+ */
+const holdFor = (problems: Problem[], numbers: Numbers, evidence?: unknown): Finding => ({
+  ...hold(problems.map((p) => p.text).join(" "), { ...numbers, problems: problems.map((p) => p.text).join(" ") }, evidence),
+  owner: problems.some((p) => p.owner === "manager") ? "manager" : "clerk",
+});
+
+const sameNumbers = (a: Numbers, b: Numbers) => {
+  const sorted = (numbers: Numbers) => JSON.stringify(Object.entries(numbers).sort(([x], [y]) => (x < y ? -1 : 1)));
+  return sorted(a) === sorted(b);
+};
+
+/** Whether a person accepted exactly this. The database may return the numbers in another order. */
+export const wasAccepted = ({ accepted }: RuleInput, ruleId: string, numbers: Numbers) =>
+  accepted.some((a) => a.ruleId === ruleId && sameNumbers(a.numbers, numbers));
 
 const maskAccount = (account: string) => `••••${account.slice(-4)}`;
 
@@ -48,24 +68,27 @@ function lineArithmetic({ invoice, settings }: RuleInput): Finding {
   const { currency, taxable, lines } = invoice;
   if (!currency || taxable === null) return skipped("Not checked, because the currency or value before tax is missing.");
   if (lines.length === 0) return note("The invoice lists no items, so there are no line amounts to check.");
+  const problems: Problem[] = [];
   for (const [index, line] of lines.entries()) {
-    if (line.amount === null) return hold(`Line ${index + 1} has no readable amount.`, { line: index + 1 });
     const expected = lineTotal(line.quantity, line.unitPrice);
-    if (expected !== null && Math.abs(expected - line.amount) > settings.roundingMinor) {
-      return hold(
-        `Line ${index + 1} does not add up: ${line.quantity} × ${line.unitPrice} is ${formatMoney(expected, currency)}, but the invoice says ${formatMoney(line.amount, currency)}.`,
-        { line: index + 1, expected, stated: line.amount },
-      );
+    if (line.amount === null) {
+      problems.push({ owner: "clerk", text: `Line ${index + 1} has no readable amount.` });
+    } else if (expected !== null && Math.abs(expected - line.amount) > settings.roundingMinor) {
+      problems.push({
+        owner: "clerk",
+        text: `Line ${index + 1} does not add up: ${line.quantity} × ${line.unitPrice} is ${formatMoney(expected, currency)}, but the invoice says ${formatMoney(line.amount, currency)}.`,
+      });
     }
   }
-  const sum = lines.reduce((total, line) => total + line.amount!, 0);
+  const sum = lines.reduce((total, line) => total + (line.amount ?? 0), 0);
   if (Math.abs(sum - taxable) > settings.roundingMinor) {
-    return hold(
-      `The lines add up to ${formatMoney(sum, currency)}, but the value before tax is ${formatMoney(taxable, currency)}.`,
-      { sumOfLines: sum, taxable },
-    );
+    problems.push({
+      owner: "clerk",
+      text: `The lines add up to ${formatMoney(sum, currency)}, but the value before tax is ${formatMoney(taxable, currency)}.`,
+    });
   }
-  return pass(`The lines add up to ${formatMoney(taxable, currency)}.`, { sumOfLines: sum, taxable });
+  const numbers = { sumOfLines: sum, taxable };
+  return problems.length ? holdFor(problems, numbers) : pass(`The lines add up to ${formatMoney(taxable, currency)}.`, numbers);
 }
 
 const taxTotal = ({ invoice }: RuleInput) =>
@@ -109,28 +132,43 @@ function gstNumber({ invoice, vendor }: RuleInput): Finding {
   return pass(`The GSTIN ${invoice.vendorTaxId} has a valid format and check digit.`, { gstin: invoice.vendorTaxId });
 }
 
-function gstType(input: RuleInput): Finding {
+function gstCharged(input: RuleInput): Finding {
   const { invoice, vendor, settings } = input;
-  if (!vendor) return skipped("Not checked, because the vendor is unknown.");
+  const { currency, taxable } = invoice;
+  if (!vendor || !currency || taxable === null) return skipped("Not checked, because the vendor, currency or value before tax is not known yet.");
   const cgst = invoice.cgst ?? 0;
   const sgst = invoice.sgst ?? 0;
   const igst = invoice.igst ?? 0;
-  const numbers = { vendorState: vendor.state, ourState: settings.companyState, cgst, sgst, igst };
+  const otherTax = invoice.otherTax ?? 0;
+  const gst = cgst + sgst + igst;
+  const rate = usablePo(input)?.gstRateBps ?? null;
+  const expected = rate === null ? null : roundedShareOf(taxable, rate);
+  const numbers = { vendorState: vendor.state, ourState: settings.companyState, cgst, sgst, igst, otherTax, ratePercent: rate === null ? null : rate / 100, expected };
+  const money = (minor: number) => formatMoney(minor, currency);
+  const problems: Problem[] = [];
 
   if (vendor.country !== "IN") {
-    return cgst + sgst + igst === 0
-      ? note("Foreign vendor with no GST. The tax team should review it.", numbers)
-      : hold("A foreign vendor has charged Indian GST.", numbers);
+    if (gst !== 0) problems.push({ owner: "clerk", text: "A foreign vendor has charged Indian GST." });
+  } else if (gst === 0) {
+    if (expected !== 0) problems.push({ owner: "clerk", text: "An Indian vendor has charged no GST." });
+  } else if (vendor.state === settings.companyState) {
+    if (igst !== 0) problems.push({ owner: "clerk", text: "The vendor is in our state, so the tax should be CGST and SGST, not IGST." });
+    if (Math.abs(cgst - sgst) > settings.roundingMinor) problems.push({ owner: "clerk", text: "CGST and SGST should be equal, but they are not." });
+  } else if (cgst !== 0 || sgst !== 0) {
+    problems.push({ owner: "clerk", text: "The vendor is in another state, so the tax should be IGST, not CGST and SGST." });
   }
-  if (cgst + sgst + igst === 0) return hold("An Indian vendor has charged no GST.", numbers);
-  if (vendor.state === settings.companyState) {
-    if (igst > 0) return hold("The vendor is in our state, so the tax should be CGST and SGST, not IGST.", numbers);
-    if (Math.abs(cgst - sgst) > settings.roundingMinor) return hold("CGST and SGST should be equal, but they are not.", numbers);
-    return pass("The vendor is in our state, and the tax is CGST and SGST in equal parts.", numbers);
+
+  // The order limits only the value before tax, so the tax needs its own limit.
+  if (gst !== 0 && expected !== null && Math.abs(gst - expected) > settings.roundingMinor) {
+    problems.push({ owner: "manager", text: `The GST is ${money(gst)}, but ${rate! / 100}% of ${money(taxable)} is ${money(expected)}.` });
   }
-  return cgst + sgst > 0
-    ? hold("The vendor is in another state, so the tax should be IGST, not CGST and SGST.", numbers)
-    : pass("The vendor is in another state, and the tax is IGST.", numbers);
+  if (otherTax !== 0) problems.push({ owner: "manager", text: `The invoice adds ${money(otherTax)} of other tax, which the order does not mention.` });
+
+  if (problems.length > 0) return holdFor(problems, numbers);
+  if (vendor.country !== "IN") return note("Foreign vendor with no GST. The tax team should review it.", numbers);
+  if (gst === 0) return pass("No GST is charged, as the order expects.", numbers);
+  const type = igst === 0 ? "CGST and SGST in equal parts, because the vendor is in our state" : "IGST, because the vendor is in another state";
+  return pass(`The tax is ${type}.${expected === null ? "" : ` It is ${rate! / 100}% of the value before tax.`}`, numbers);
 }
 
 function poFound({ invoice, vendor, po, poMatchedBy, openPos }: RuleInput): Finding {
@@ -159,6 +197,50 @@ function poOpen(input: RuleInput): Finding {
   if (!po) return skipped("Not checked, because the order is not known yet.");
   const numbers = { po: po.number, status: po.status };
   return po.status === "open" ? pass(`${po.number} is open.`, numbers) : hold(`${po.number} is closed.`, numbers);
+}
+
+function itemsMatchOrder(input: RuleInput): Finding {
+  const po = usablePo(input);
+  const { currency, lines } = input.invoice;
+  if (!po || !currency) return skipped("Not checked, because the order or the currency is not known yet.");
+  const tolerance = input.settings.toleranceBps;
+  if (lines.length === 0) {
+    return holdFor([{ owner: "clerk", text: `The invoice lists no items to compare with ${po.number}.` }], { po: po.number });
+  }
+
+  const problems: Problem[] = [];
+  const billed = new Map<PoLine, number>();
+  const compared = lines.map((line, index) => {
+    const label = `Line ${index + 1}, "${line.description}",`;
+    const closest = closestLine(line.description, po.lines);
+    if (!closest || !looksAlike(closest.similarity)) {
+      problems.push({ owner: "clerk", text: `${label} is not on ${po.number}.` });
+      return { billed: line, ordered: null };
+    }
+    const ordered = closest.line;
+    const quantity = parseQuantity(line.quantity);
+    if (quantity === null || line.unitPrice === null || line.amount === null) {
+      problems.push({ owner: "clerk", text: `${label} needs a readable quantity, unit price and amount to compare with ${po.number}.` });
+    } else if (quantity <= 0 || !isPositive(line.unitPrice) || line.amount <= 0) {
+      problems.push({ owner: "clerk", text: `${label} is not a normal charge. It may be a credit or a discount.` });
+    } else {
+      billed.set(ordered, (billed.get(ordered) ?? 0) + quantity);
+      const price = formatMoney(lineTotal("1", line.unitPrice) ?? 0, currency);
+      const orderedPrice = formatMoney(ordered.unitPriceMinor, po.currency);
+      const above = priceIsAbove({ text: line.unitPrice, currency }, { minor: ordered.unitPriceMinor, currency: po.currency }, tolerance, input.rates);
+      if (above === null) problems.push({ owner: "manager", text: `${label} is priced in ${currency}, and there is no exchange rate to compare it with the order.` });
+      if (above) problems.push({ owner: "manager", text: `${label} costs ${price} each, but the order says ${orderedPrice}.` });
+    }
+    return { billed: line, ordered };
+  });
+  // Added up per order line, so splitting one item over several lines does not hide the excess.
+  for (const [ordered, quantity] of billed) {
+    if (quantity > parseQuantity(ordered.quantity)!) {
+      problems.push({ owner: "manager", text: `The invoice bills ${quantity / 1000} of "${ordered.description}", but ${Number(ordered.quantity)} were ordered.` });
+    }
+  }
+  const numbers = { po: po.number, linesCompared: lines.length, priceTolerancePercent: tolerance / 100 };
+  return problems.length ? holdFor(problems, numbers, compared) : pass(`Every item is on ${po.number}, within the ordered price and quantity.`, numbers, compared);
 }
 
 function sameCurrency(input: RuleInput): Finding {
@@ -213,50 +295,75 @@ function poBalance(input: RuleInput): Finding {
   return hold(`${start} ${po.number} to ${money(newTotal)} against an order of ${money(po.valueMinor)}. The limit is ${money(limit)}.`, numbers);
 }
 
-function duplicate({ invoice, vendor, po, earlier }: RuleInput): Finding {
-  if (!vendor) return skipped("Not checked, because the vendor is unknown.");
-  const match = strongestDuplicate(invoice, po, earlier);
-  if (!match || match.verdict === "different") return pass("No earlier invoice from this vendor looks like this one.");
-
+function describeDuplicate(invoiceNumber: string | null, match: DuplicateMatch): Finding {
   const other = match.earlier;
-  const numbers = { thisInvoice: invoice.number, earlierInvoice: other.number, earlierRun: other.runId, earlierDecision: other.decision };
+  const numbers = { thisInvoice: invoiceNumber, earlierInvoice: other.number, earlierRun: other.runId, earlierDecision: other.decision, verdict: match.verdict };
   const name = `${other.number ?? "an earlier invoice"} of ${other.date ?? "an unknown date"}`;
-  if (match.verdict === "monthly") {
-    return pass(`Looks like ${name}, but this is a regular bill for a new period, ${invoice.periodStart} to ${invoice.periodEnd}.`, numbers);
+  if (match.verdict === "copy-of-approved") {
+    return reject(`This is a copy of ${name}, which was approved. The date, items and amount are the same, and the invoice numbers match or look alike.`, numbers, match);
   }
-  if (match.verdict === "duplicate") {
-    return reject(`This is a copy of ${name}. The date, items and amount are the same, and the invoice numbers match or look alike.`, numbers, match);
+  if (match.verdict === "copy-of-held") {
+    return hold(`This is the same as ${name}, which is on hold. Compare the two: either one could be the genuine invoice.`, numbers, match);
   }
   const labels = { number: "invoice number", date: "date", items: "items", total: "amount", period: "service period" };
   const same = Object.entries(labels).filter(([key]) => match.same[key as keyof typeof labels]).map(([, label]) => label);
-  return hold(`This may be a copy of ${name}. The ${same.join(", ")} match, but not everything does.`, numbers, match);
+  return hold(`This may be a copy of ${name}. These match: ${same.join(", ")}.`, numbers, match);
 }
 
-function bankDetails({ invoice, vendor }: RuleInput): Finding {
+function duplicate(input: RuleInput): Finding {
+  const { invoice, vendor, po, earlier } = input;
+  if (!vendor) return skipped("Not checked, because the vendor is unknown.");
+  const matches = compareWithEarlier(invoice, po, earlier);
+  const suspects = matches.filter((m) => m.verdict !== "different" && m.verdict !== "monthly").map((m) => describeDuplicate(invoice.number, m));
+
+  // Each earlier invoice is cleared on its own. Clearing one never hides another.
+  const open = suspects.find((s) => !wasAccepted(input, "duplicate", s.numbers!));
+  if (open) return open;
+  if (suspects.length > 0) {
+    const cleared = suspects.map((s) => s.numbers!.earlierInvoice ?? "an earlier invoice").join(", ");
+    return { result: "accepted", sentence: `A person confirmed that this is not a copy of ${cleared}.`, numbers: { cleared } };
+  }
+  const monthly = matches.find((m) => m.verdict === "monthly");
+  if (monthly) {
+    return pass(`Looks like ${monthly.earlier.number}, but this is a regular bill for a new period, ${invoice.periodStart} to ${invoice.periodEnd}.`);
+  }
+  return pass("No earlier invoice from this vendor looks like this one.");
+}
+
+function bankChange({ invoice, vendor }: RuleInput): "account" | "code" | null {
+  if (!vendor || !invoice.bankAccount) return null;
+  if (invoice.bankAccount !== referenceKey(vendor.bankAccount)) return "account";
+  return invoice.bankCode && invoice.bankCode !== referenceKey(vendor.bankCode) ? "code" : null;
+}
+
+function bankDetails(input: RuleInput): Finding {
+  const { invoice, vendor } = input;
   if (!vendor) return skipped("Not checked, because the vendor is unknown.");
   if (!invoice.bankAccount) return note(`The invoice shows no bank account. The one on file, ${maskAccount(vendor.bankAccount)}, stays in use.`);
-  const sameAccount = invoice.bankAccount === referenceKey(vendor.bankAccount);
-  const sameCode = !invoice.bankCode || invoice.bankCode === referenceKey(vendor.bankCode);
   const numbers = {
     accountOnInvoice: maskAccount(invoice.bankAccount),
     accountOnFile: maskAccount(vendor.bankAccount),
     codeOnInvoice: invoice.bankCode,
     codeOnFile: vendor.bankCode,
   };
-  if (sameAccount && sameCode) return pass(`The bank account matches the one on file, ${numbers.accountOnFile}.`, numbers);
-  return hold(
-    `Possible fraud. The ${sameAccount ? "bank code" : "bank account"} on the invoice is not the one on file for ${vendor.name}. Call them on ${vendor.phone}, the number on file, not one from the invoice.`,
-    numbers,
-  );
+  const changed = bankChange(input);
+  if (!changed) return pass(`The bank account matches the one on file, ${numbers.accountOnFile}.`, numbers);
+  const warning = input.hiddenText.length > 0
+    ? `Possible fraud. The bank ${changed} changed and the document has hidden text.`
+    : `Bank ${changed} changed. Verify before paying.`;
+  return hold(`${warning} Call ${vendor.name} on ${vendor.phone}, the number on file, not one from the invoice.`, numbers);
 }
 
-function hiddenText({ hiddenText: found }: RuleInput): Finding {
+function hiddenText(input: RuleInput): Finding {
+  const found = input.hiddenText;
   if (found.length === 0) return pass("The document has no hidden text.");
-  const text = found.join(" / ");
-  return hold(
-    `Possible fraud. The document contains text that people cannot see: "${text}". It had no effect, because the AI only sees what is visible and never decides.`,
-    { hiddenText: text },
-  );
+  const text = found.map((h) => h.text).join(" / ");
+  const numbers = { hiddenText: text, how: [...new Set(found.map((h) => h.reason))].join(", ") };
+  if (found.every((h) => h.reason !== "invisible")) {
+    return note(`The document has very small or off-page text, which software often adds: "${text}". It had no effect.`, numbers);
+  }
+  const warning = bankChange(input) ? "Possible fraud. The document has hidden text and the bank details changed." : "Hidden text found. Review before paying.";
+  return hold(`${warning} People cannot see this text: "${text}". It had no effect, because the AI only sees what is visible and never decides.`, numbers);
 }
 
 // Within the same severity, the question for the rule listed first is asked first.
@@ -272,8 +379,9 @@ export const RULES: Rule[] = [
   { id: "line-arithmetic", name: "Line amounts", severity: "medium", owner: "clerk", canAccept: true, check: lineArithmetic },
   { id: "total-arithmetic", name: "Total", severity: "medium", owner: "clerk", canAccept: true, check: totalArithmetic },
   { id: "gstin", name: "GST number", severity: "medium", owner: "clerk", canAccept: true, check: gstNumber },
-  { id: "gst-type", name: "GST type", severity: "medium", owner: "clerk", canAccept: true, check: gstType },
+  { id: "gst-charged", name: "GST charged", severity: "medium", owner: "clerk", canAccept: true, check: gstCharged },
   { id: "po-open", name: "Order is open", severity: "medium", owner: "manager", canAccept: true, check: poOpen },
+  { id: "items-match", name: "Items match the order", severity: "medium", owner: "clerk", canAccept: true, check: itemsMatchOrder },
   { id: "currency", name: "Currency", severity: "medium", owner: "manager", canAccept: true, check: sameCurrency },
   { id: "po-balance", name: "Order balance", severity: "medium", owner: "manager", canAccept: true, check: poBalance },
 ];

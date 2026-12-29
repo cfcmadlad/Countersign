@@ -2,13 +2,14 @@ import { itemsKey, type InvoiceFacts } from "./facts.ts";
 import { lookAlikeKey } from "./keys.ts";
 import type { EarlierInvoice, PurchaseOrder } from "./types.ts";
 
+// Weakest first.
+const VERDICTS = ["different", "monthly", "mixed", "copy-of-held", "copy-of-approved"] as const;
+
 export type DuplicateMatch = {
-  verdict: "different" | "monthly" | "mixed" | "duplicate";
+  verdict: (typeof VERDICTS)[number];
   earlier: EarlierInvoice;
   same: { number: boolean; date: boolean; items: boolean; total: boolean; period: boolean | null };
 };
-
-const STRENGTH = { different: 0, monthly: 1, mixed: 2, duplicate: 3 };
 
 function compare(invoice: InvoiceFacts, po: PurchaseOrder | null, earlier: EarlierInvoice): DuplicateMatch {
   const bothPeriods = invoice.periodStart && invoice.periodEnd && earlier.periodStart && earlier.periodEnd;
@@ -23,18 +24,23 @@ function compare(invoice: InvoiceFacts, po: PurchaseOrder | null, earlier: Earli
   const onSameRecurringPo = !!po?.recurring && po.id === earlier.poId;
 
   const verdict = (): DuplicateMatch["verdict"] => {
-    if (same.number && same.date && same.items && same.total && same.period !== false) return "duplicate";
+    if (same.number && same.date && same.items && same.total && same.period !== false) {
+      // Only an approved invoice proves that this one was already accepted. A held one may be the fake.
+      return earlier.decision === "APPROVE" ? "copy-of-approved" : "copy-of-held";
+    }
     if (same.number) return "mixed";
     if (onSameRecurringPo && same.period === false) return "monthly";
     if (onSameRecurringPo && same.period) return "mixed";
-    return same.items && same.total ? "mixed" : "different";
+    return same.total && (same.date || same.items) ? "mixed" : "different";
   };
   return { verdict: verdict(), earlier, same };
 }
 
-/** The strongest sign of a duplicate among the vendor's earlier invoices. */
-export function strongestDuplicate(invoice: InvoiceFacts, po: PurchaseOrder | null, earlier: EarlierInvoice[]) {
-  return earlier
+/** Compares with every earlier invoice. Strongest sign first, and always in the same order. */
+export const compareWithEarlier = (invoice: InvoiceFacts, po: PurchaseOrder | null, earlier: EarlierInvoice[]) =>
+  earlier
     .map((other) => compare(invoice, po, other))
-    .reduce<DuplicateMatch | null>((best, next) => (!best || STRENGTH[next.verdict] > STRENGTH[best.verdict] ? next : best), null);
-}
+    .sort(
+      (a, b) =>
+        VERDICTS.indexOf(b.verdict) - VERDICTS.indexOf(a.verdict) || (a.earlier.runId < b.earlier.runId ? -1 : 1),
+    );

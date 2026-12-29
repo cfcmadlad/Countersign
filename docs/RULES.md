@@ -1,0 +1,95 @@
+# The rules
+
+Rules version 2. The code is [src/lib/rules/rules.ts](../src/lib/rules/rules.ts), in this order.
+
+Every rule runs on every invoice. **Reject** beats **hold**, and hold beats approve. A check that could not run
+holds the invoice. If several rules hold, the most serious question is asked first, then the order below.
+
+"Our policy" means we chose it. The other sources are compared further down.
+
+| Rule | Condition | Outcome | Who answers | Can a person accept it? | Comes from |
+|---|---|---|---|---|---|
+| Hidden text | Invisible text in the file | Hold | Manager | Yes | Our policy |
+| | Only very small or off-page text | Note | | | Our policy |
+| Bank details | Account or bank code is not the one on file. With any hidden text, it says "Possible fraud" | Hold | Manager | Yes | Our policy |
+| | No bank account on the invoice | Note | | | Our policy |
+| Known vendor | Not in the vendor list, or the name matches but the tax ID does not | Hold | Clerk | No, choose a vendor | Our policy |
+| Required details | Number, date, currency, value before tax or total is missing, or an amount is not above zero | Hold | Clerk | No, it must be supplied | Rule 46 (b), (c), (k); brief |
+| Duplicate check | Number, date, items and total match an **approved** invoice, and the service periods do not differ | Reject | Manager can clear it | Only against that one invoice, with a reason | Rule 46 (b): numbers are unique within a year |
+| | The same full match with a **held** invoice | Hold | Clerk | Yes | Our policy: the held one may be the fake |
+| | Same number but something differs. Or same total with the same date or items. Or the same period on a recurring order | Hold | Clerk | Yes | Our policy |
+| | Recurring order and a new service period | Pass | | | Our policy |
+| Purchase order found | No PO number, an unknown one, or one of another vendor | Hold | Clerk | No, choose an order | Oracle: Invalid PO, Matching Required |
+| Clearly readable | A key field is marked unclear | Hold | Clerk | Yes | Our policy |
+| Dates | Invoice date in the future, or a period that ends before it starts | Hold | Clerk | Yes | Our policy |
+| Line amounts | Quantity × price is not the line amount, or the lines do not add up. Allowance 1.00 | Hold | Clerk | Yes | Oracle: Dist Variance (similar idea) |
+| Total | Value before tax plus tax is not the total. Allowance 1.00 | Hold | Clerk | Yes | Our policy |
+| GST number | Missing, wrong format or wrong check digit, for Indian vendors | Hold | Clerk | Yes | Rule 46 (a) |
+| GST charged | Wrong type for the state, unequal halves, none from an Indian vendor, or GST from a foreign one | Hold | Clerk | Yes | Rule 46 (l), (m), (n) |
+| | GST is not the order's rate × the value before tax. Allowance 1.00 | Hold | Manager | Yes | Oracle: Tax Variance, Tax Amount Range |
+| | Any other tax | Hold | Manager | Yes | Our policy |
+| | Foreign vendor with no GST | Note: tax team to review | | | Brief |
+| Order is open | The order is closed | Hold | Manager | Yes | Oracle: Final Matching (similar idea) |
+| Items match the order | An item is not on the order, has no quantity or price, or is a credit. Or no items are listed | Hold | Clerk | Yes | Oracle: Matching Required (similar idea) |
+| | Unit price is more than 2% above the ordered price | Hold | Manager | Yes | Oracle: Price |
+| | Quantity on this invoice is above the ordered quantity | Hold | Manager | Yes | Oracle: Qty Ord |
+| Currency | Invoice and order currencies differ | Hold | Manager | Yes, if there is a rate | Oracle: No Rate, for a missing rate |
+| Order balance | Approved so far plus this invoice is above the order plus 2%, at most ₹5,000 | Hold | Manager | Yes | Oracle: AMT ORD, MAX AMT ORD |
+
+If one rule finds problems for both roles, the manager answers. All problems are listed in one question, so
+accepting one can never hide another.
+
+## Compared with Oracle's invoice holds
+
+Source: Oracle Fusion Cloud Financials 26C,
+[Types of Holds](https://docs.oracle.com/en/cloud/saas/financials/26c/fappp/types-of-holds.html), read on
+29 December 2026. The 25C address no longer opens.
+
+| Oracle hold | Us | Note |
+|---|---|---|
+| Price | Covered | Oracle compares an average price. We compare every line |
+| Qty Ord, Max Qty Ord | Partly | Per invoice, not added up across invoices. No quantity tolerance |
+| AMT ORD, MAX AMT ORD | Covered | Order balance, added up across invoices |
+| Invalid PO, Matching Required | Covered | Purchase order found, items match the order |
+| Tax Variance, Tax Amount Range | Covered | GST charged |
+| Tax Difference | Partly | We compare the rate, not a tax code |
+| No Rate | Covered | Without a rate the invoice can never be approved |
+| Dist Variance | Partly | We have no accounting entries. We check that the lines add up |
+| Final Matching, Can't Try Final Close | Partly | We hold invoices on a closed order |
+| Max Rate Amount, Max Ship Amount, Max Total Amount | Left out | We hold every currency difference instead of allowing a variance |
+| Qty Rec, Max Qty Rec, AMT REC, MAX AMT REC, Quality, Rec Exception, Can't Close PO | Left out | They need delivery records. We match two ways, invoice to order |
+| MILESTONE, Pay When Paid, PO Deliverable | Left out | For projects and subcontractors |
+| Amount, Supplier, All Payments, and the supplier site options | Left out | Limits per vendor. A useful next step |
+| Withholding Tax, Natural Account Tax | Left out | Belongs to the tax team |
+| Prepaid Amount | Left out | No prepayments |
+| Funds Check, Insufficient Funds | Left out | Budgets are outside this process |
+| Dist Acct Invalid, ERV Acct Invalid | Left out | We do not post to the accounts |
+| Installment holds | Left out | We never pay |
+
+Oracle's list has no hold for hidden text, a changed bank account or a duplicate. That does not mean Oracle
+lacks those checks, only that they are not on this page.
+
+## Compared with CGST Rule 46
+
+Source: [Rule 46, tax invoice](https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/rules/cgst_rules/active/chapter6/rule46_v1.00.html),
+read on 29 December 2026. This is a list of what we check, not tax advice.
+
+| Item | Us | Note |
+|---|---|---|
+| (a) Supplier's name, address and GSTIN | Partly | GSTIN format and check digit, and the vendor on file. Not the address, and not whether the GSTIN is active |
+| (b) Invoice number, at most 16 characters, unique in a year | Partly | Must be present, and is compared with earlier ones. Length and characters are not checked |
+| (c) Date of issue | Covered | Present, a real date and not in the future |
+| (d) Recipient's name, address and GSTIN | Left out | Known limit: we do not check that the invoice is addressed to us |
+| (e), (f) Unregistered recipients | Not relevant | The buyer is registered |
+| (g) HSN code | Left out | |
+| (h) Description | Covered | Compared with the order |
+| (i) Quantity and unit | Partly | Quantity is compared. The unit is not |
+| (j) Total value of supply | Covered | Checked by adding up |
+| (k) Taxable value | Covered | |
+| (l) Rate of tax | Partly | Worked out from the amounts, with one rate per order. The printed rate is not read |
+| (m) Amount of tax | Covered | |
+| (n) Place of supply | Partly | We assume it is our state. The printed place is not read |
+| (o) Delivery address | Left out | |
+| (p) Reverse charge | Left out | Such an invoice shows no GST, so it is held for a person |
+| (q) Signature | Left out | |
+| (r) QR code, (s) declaration | Left out | A useful next step: the QR code can prove an e-invoice is genuine |

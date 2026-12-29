@@ -33,12 +33,47 @@ Each rule in `src/lib/rules/rules.ts` takes the facts and returns a result, the 
 sentence. No rule reads the clock, the database or the AI, so the same input always gives the same answer.
 All rules run every time. The strictest result wins, and a check that could not run never counts as a pass.
 
+The full table is in [docs/RULES.md](docs/RULES.md), compared with Oracle's invoice holds and CGST Rule 46.
+
 - **Missing facts cannot be accepted.** A person can accept an overrun, but not a missing total.
 - **An accepted exception covers only the numbers the person saw.** If the balance changes, we ask again.
-- **A repeat with the same items and amount is held**, unless the order is recurring and the invoice shows a
-  new service period. This also holds some honest repeat deliveries. We prefer a question to a double payment.
 - **A PO is linked only by its number.** Without one, we score the open orders and a person chooses.
-- **GST rates are not checked**, only the type of tax and the arithmetic. One invoice can mix several rates.
+
+## What rules version 2 fixed
+
+A review showed that version 1 compared only the value before tax with the order. So it approved double prices,
+goods that were never ordered, and any amount of tax. Nine cases were written as failing tests first, then fixed.
+Every line is now compared with the order's items, prices and quantities, and tax must be the order's rate.
+
+- **Only a copy of an approved invoice is rejected.** A copy of a held one is held, because the held one may be
+  the fake. Otherwise a fraudster who sends a fake first gets the real vendor rejected.
+- **A person's choice of vendor or order is never overwritten** when a step is repeated.
+
+## How we know the rules work
+
+1. **Examples.** Each rule's result, wording and numbers are fixed by tests, at the exact limits.
+2. **Properties.** Thousands of random invoices and orders per run. An approved total is never more than the
+   order's prices, quantities and tax explain, plus the stated allowances. To check these tests, we switched
+   off six checks one at a time, and each was noticed. The first version missed one: random invoices rarely
+   raised both halves of the GST together. The generator now does.
+3. **Mutation testing.** Stryker changes the code in small ways and checks that a test fails. On 29 December 2026 it made 1,133 changes
+   to `src/lib/rules`, and the tests noticed 1,119 (98.8%). The first run noticed 67%. The gaps included real ones:
+   no test noticed when a rule stopped recording its numbers, or when a person was allowed to accept a hold that
+   nobody may accept.
+   Changes to text alone are not made, because the wording is fixed by the examples.
+
+The changes that still go unnoticed cannot change a decision:
+
+| Where | Change | Why it is harmless |
+|---|---|---|
+| `duplicates.ts`, sort (1) and `rules.ts`, sort of numbers (2) | `<` becomes `<=` or `>=` | Two runs never share an ID, two numbers never share a name, and both sides are sorted the same way |
+| `facts.ts`, date pattern (2) | The pattern may match part of the text | The next line turns the date back into text and compares it, so extra characters still fail |
+| `match.ts`, cheapest line (1) | `<` becomes `<=` | Only matters when two order lines fit equally and cost the same |
+| `match.ts`, order period (1) and `rules.ts`, service period (2) | A check for a missing date is removed | A missing date compares as false either way |
+| `money.ts`, rounding (1) | `< 0` becomes `<= 0` | Zero rounds to zero either way |
+| `money.ts`, reusing a formatter (1) | A new one is made every time | Slower, same text |
+| `money.ts`, price in another currency (1) and `rules.ts`, currency message (1) | "and" becomes "or" | Both values are always present or missing together |
+| `rules.ts`, amount on order (1) | A check for a missing amount is removed | The next check, "not above zero", also catches a missing amount |
 
 ## The balance check and the approval are one step
 
@@ -68,6 +103,7 @@ TypeScript is 6.0, not 7, because the current lint tools do not support 7.
 | 29 Dec 2026 | AI reads one clean invoice, `gemini-3.5-flash-lite` | Developer's PC, 4 runs | 3.1, 3.8 and 4.5 s; 6.4 s when the first try failed and was repeated |
 | 29 Dec 2026 | Tokens for that invoice | Same 4 runs | 1,201 in and 1,268 out, for each successful answer |
 | 29 Dec 2026 | All 15 rules on one invoice, compared with 50 earlier ones | Developer's PC, 1,000 runs | median 0.5 ms, slowest 1% 1.6 ms, first run 25 ms (target: under 50 ms) |
+| 29 Dec 2026 | All 16 rules of version 2, same setup | Developer's PC, 1,000 runs | median 0.57 ms, then 0.23 ms after reusing currency formatters. Unit tests: 16 s, then 4.5 s |
 
 All 4 runs gave no hidden text to the AI. The last 3 were compared field by field and were identical
 and correct. This is one clean sample; difficult scans are measured in the evaluation.

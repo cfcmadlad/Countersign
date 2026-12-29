@@ -4,13 +4,12 @@ import { lookAlikeKey } from "../rules/keys.ts";
 import type { Db } from "./client.ts";
 import { findPo, findVendor } from "./identify.ts";
 
-/** Stores what was read, then links the run to its vendor and PO. Safe to repeat. */
+/** Stores what was read, then links the run to its vendor and PO. Safe to repeat: a person's choice is never replaced. */
 export async function saveInvoice(sql: Db, runId: string, fields: ExtractedInvoice) {
   const facts = toFacts(fields);
   const [vendor, po] = await Promise.all([findVendor(sql, facts), findPo(sql, facts)]);
   const row = {
     fields: sql.json(fields),
-    vendorId: vendor?.vendorId ?? null,
     number: facts.number,
     numberKey: facts.number && lookAlikeKey(facts.number),
     invoiceDate: facts.date,
@@ -21,10 +20,14 @@ export async function saveInvoice(sql: Db, runId: string, fields: ExtractedInvoi
     itemsKey: itemsKey(facts.lines),
   };
   await sql.begin(async (tx) => {
-    await tx`insert into invoices ${tx({ runId, ...row })} on conflict (run_id) do update set ${tx(row)}`;
-    await tx`
-      update runs set vendor_id = ${vendor?.vendorId ?? null}, vendor_matched_by = ${vendor?.matchedBy ?? null},
-        po_id = ${po?.poId ?? null}, po_matched_by = ${po?.matchedBy ?? null}
-      where id = ${runId}`;
+    const [run] = await tx<{ vendorId: number | null }[]>`
+      update runs set
+        vendor_id = case when vendor_matched_by = 'person' then vendor_id else ${vendor?.vendorId ?? null} end,
+        vendor_matched_by = case when vendor_matched_by = 'person' then 'person' else ${vendor?.matchedBy ?? null} end,
+        po_id = case when po_matched_by = 'person' then po_id else ${po?.poId ?? null} end,
+        po_matched_by = case when po_matched_by = 'person' then 'person' else ${po?.matchedBy ?? null} end
+      where id = ${runId} returning vendor_id`;
+    const saved = { ...row, vendorId: run!.vendorId };
+    await tx`insert into invoices ${tx({ runId, ...saved })} on conflict (run_id) do update set ${tx(saved)}`;
   });
 }

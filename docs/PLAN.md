@@ -10,7 +10,7 @@ Status: approved on 29 December 2026.
 flowchart TD
     PDF[Invoice PDF] --> S1[1 Receive<br/>type, size, pages, hash]
     S1 -->|invalid file| STOP[Stopped with a clear message]
-    S1 -->|exact copy of an earlier file| REJ
+    S1 -->|exact copy of an approved file| REJ
     S1 --> S2[2 Inspect<br/>text or scan, find hidden text]
     S2 --> S3[3 Read<br/>AI turns page images into fields]
     S3 -->|AI unavailable after retries| RETRY[Stopped, with a Retry button]
@@ -34,24 +34,8 @@ Stage 9, Act, is the three outcome boxes. It never pays anyone or sends an email
 
 ## 2. Rules and who answers
 
-| Rule | Result when it fires | Goes to |
-|---|---|---|
-| Missing invoice number, date or total | Hold, draft email to vendor | Clerk |
-| Line, tax or total arithmetic is wrong | Hold, draft email to vendor | Clerk |
-| Wrong GST type, bad GSTIN format or check digit | Hold, draft email to vendor | Clerk |
-| Foreign vendor with no GST | Note only: tax team to review | None |
-| Unknown vendor | Hold | Clerk |
-| PO closed | Hold | Manager |
-| No PO reference, or several POs fit | Hold, clerk chooses | Clerk |
-| Invoice currency differs from PO currency | Hold, show rate and date | Manager |
-| Running total is over PO value plus tolerance | Hold | Manager |
-| Bank account differs from vendor record | Hold, possible fraud | Manager |
-| Hidden text found | Hold, possible fraud | Manager |
-| Exact copy, or same vendor, date, items, amount and look-alike number | Reject | None |
-| Some duplicate evidence, but mixed | Hold | Clerk |
-
-If several holds fire, the run shows them all and asks one question at a time, most serious first.
-After each answer, every later check runs again.
+See [RULES.md](RULES.md). If several rules hold, the run shows them all and asks one question at a time, most
+serious first. After each answer, every check runs again.
 
 An accepted exception covers only that rule **and the numbers the person saw**. If a manager accepts
 an overrun at 10,10,000 and another invoice is approved in the meantime, the question is asked again.
@@ -73,11 +57,7 @@ Money is a whole number of paise or cents, next to a currency code.
 | `rule_results` | Rule, result, severity, numbers compared, sentence | One set per decision attempt |
 | `approvals` | Run, PO, amount | One per run at most. PO balance is the sum of these |
 | `reviews` | Question, evidence, choices, answer, reason, who, when | Also stores the numbers that were accepted |
-| `email_drafts` | Recipient, subject, body | Never sent |
 | `audit_events` | What, who, when, why | Database blocks updates and deletes |
-| `eval_runs`, `eval_results` | Model, date, scores, failures | Real runs only |
-
-`email_drafts` arrives in phase 5 and the `eval_` tables in phase 6, with the code that uses them.
 
 ```mermaid
 erDiagram
@@ -89,9 +69,7 @@ erDiagram
     runs ||--o{ rule_results : has
     runs ||--o| approvals : "may create"
     runs ||--o{ reviews : "may ask"
-    runs ||--o{ email_drafts : "may draft"
     runs ||--o{ audit_events : records
-    eval_runs ||--o{ eval_results : has
 ```
 
 ## 4. Design choices that need explaining
@@ -125,18 +103,18 @@ erDiagram
 Versions: Next.js 16.5, React 19.3, TypeScript 6.0 (the lint tools do not accept 7 yet), Node 24,
 Zod 4, Tailwind 4, Vitest 5. First model to test: `gemini-3.5-flash-lite`; fallback `gemini-3.8-flash`.
 
-## 6. Phases
+## 6. Steps
 
-| Phase | Done when |
-|---|---|
-| 0 Setup | CI is green, a page is live, Gemini reads one PDF, hidden text is found on Vercel |
-| 1 Rules | Schema and seed data exist, all rules pass boundary and concurrency tests |
-| 2 Normal case | A PDF goes from upload to approval on the live link with stages updating |
-| 3 Dashboard | History, totals, filters and design system are live |
-| 4 Edge cases | Overrun, duplicate, fraud, not sure: each live with tests and a sample |
-| 5 Review | Answer, resume, email drafts and audit export work |
-| 6 Quality | 20-invoice evaluation, failure handling, security, accessibility |
-| 7 Demo | Every sample passes twice on the live link; demo and interview notes written |
+Changed on 29 December 2026. The aim is depth: "Countersign never approves money that the order doesn't
+explain, and I can show how I know."
 
-Target: phases 0 to 1 on 29 December, 2 to 4 on 30 December, 5 to 7 and the video on 31 December.
-1 January is the buffer. If time runs short, cut export, then the quality screen, then mobile polish.
+| Step | Done when | When |
+|---|---|---|
+| 0 Setup, 1 Rules | Done | 29 Dec |
+| 1b Fix the rules | The nine review cases pass, rules are compared with outside sources, property and mutation tests run | 29 Dec |
+| 2 Normal case | Tables exist in Supabase. A PDF goes from upload to decision on the live link | 30 Dec morning |
+| 3 Dashboard, edge cases, review | History and filters, four edge cases, answer and resume | 30 Dec |
+| 4 Evaluation and demo | 22 documents, most of them not made by us, reported in EVALUATION.md. Video | 31 Dec |
+
+1 January is spare. Cut: quality screen, exports, passcode reset, stored email drafts, vendor page, mobile polish
+beyond readable. If time still runs short, cut the FATURA group, then more mutation testing.

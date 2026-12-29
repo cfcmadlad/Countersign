@@ -21,4 +21,6 @@ export const nameKey = (name: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
-export const words = (text: string) => new Set(text.toLowerCase().match(/[a-z0-9]+/g) ?? []);
+/** The words of a description. A final "s" is dropped, so "housings" equals "housing". */
+export const words = (text: string) =>
+  new Set((text.toLowerCase().match(/[a-z0-9]+/g) ?? []).map((word) => word.replace(/(?<=[a-z]{3})s$/, "")));

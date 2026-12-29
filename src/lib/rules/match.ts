@@ -1,20 +1,38 @@
 import type { InvoiceFacts } from "./facts.ts";
 import { words } from "./keys.ts";
 import { formatMoney } from "./money.ts";
-import type { PurchaseOrder } from "./types.ts";
+import type { PoLine, PurchaseOrder } from "./types.ts";
 
 export type PoScore = { poId: number; poNumber: string; score: number; for: string[]; against: string[] };
 
 const POINTS = { currency: 20, items: 40, amount: 25, date: 15 };
 
-/** Share of the invoice's words found in the closest PO line, averaged over the invoice lines. */
+/** More than half of the billed words must be in the order. Exactly half is not enough: two services can share "monthly ... service". */
+export const looksAlike = (similarity: number) => similarity > 0.5;
+
+/** The order line that shares most words with a billed item. On a tie, the cheapest, so a vague text cannot pick the dearer one. */
+export function closestLine(description: string, lines: PoLine[]): { line: PoLine; similarity: number } | null {
+  const billed = words(description);
+  if (billed.size === 0) return null;
+  return lines
+    .map((line) => {
+      const ordered = words(line.description);
+      return { line, similarity: [...billed].filter((word) => ordered.has(word)).length / billed.size };
+    })
+    .reduce<{ line: PoLine; similarity: number } | null>(
+      (best, next) =>
+        !best ||
+        next.similarity > best.similarity ||
+        (next.similarity === best.similarity && next.line.unitPriceMinor < best.line.unitPriceMinor)
+          ? next
+          : best,
+      null,
+    );
+}
+
+/** How well the billed items fit the order, averaged over the invoice lines. */
 function itemSimilarity(invoice: InvoiceFacts, po: PurchaseOrder): number {
-  const poLines = po.lines.map((line) => words(line.description));
-  const scores = invoice.lines.map((line) => {
-    const billed = words(line.description);
-    if (billed.size === 0) return 0;
-    return Math.max(0, ...poLines.map((ordered) => [...billed].filter((word) => ordered.has(word)).length / billed.size));
-  });
+  const scores = invoice.lines.map((line) => closestLine(line.description, po.lines)?.similarity ?? 0);
   return scores.length ? scores.reduce((sum, score) => sum + score, 0) / scores.length : 0;
 }
 
@@ -32,8 +50,8 @@ function scorePo(invoice: InvoiceFacts, po: PurchaseOrder): PoScore {
   const similarity = itemSimilarity(invoice, po);
   score += Math.round(POINTS.items * similarity);
   const items = po.lines.map((line) => line.description).join(", ");
-  reasons[similarity >= 0.5 ? "for" : "against"].push(
-    `${similarity >= 0.5 ? "The items look alike" : "The items look different"} (${Math.round(similarity * 100)}% of the words match). Ordered: ${items}.`,
+  reasons[looksAlike(similarity) ? "for" : "against"].push(
+    `${looksAlike(similarity) ? "The items look alike" : "The items look different"} (${Math.round(similarity * 100)}% of the words match). Ordered: ${items}.`,
   );
 
   const left = po.valueMinor - po.approvedMinor;

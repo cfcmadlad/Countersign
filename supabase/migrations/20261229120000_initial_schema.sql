@@ -44,6 +44,7 @@ create table purchase_orders (
   value_minor bigint not null check (value_minor > 0), -- before tax
   status text not null check (status in ('open', 'closed')),
   recurring boolean not null default false,
+  gst_rate_bps integer not null check (gst_rate_bps between 0 and 10000), -- 1800 = 18%
   start_date date not null,
   end_date date not null check (end_date >= start_date)
 );

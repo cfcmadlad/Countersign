@@ -4,7 +4,7 @@ import { toFacts } from "../rules/facts.ts";
 import { lookAlikeKey } from "../rules/keys.ts";
 import type { FxRate } from "../rules/money.ts";
 import { amountOnPo } from "../rules/rules.ts";
-import type { AcceptedException, Decision, EarlierInvoice, PurchaseOrder, RuleInput, Settings, Vendor } from "../rules/types.ts";
+import type { AcceptedException, Decision, EarlierInvoice, HiddenText, PurchaseOrder, RuleInput, Settings, Vendor } from "../rules/types.ts";
 import type { Db, Transaction } from "./client.ts";
 
 type RunRow = {
@@ -18,7 +18,7 @@ type RunRow = {
   vendorMatchedBy: RuleInput["vendorMatchedBy"];
   poId: number | null;
   poMatchedBy: RuleInput["poMatchedBy"];
-  hiddenText: { text: string }[];
+  hiddenText: HiddenText[];
   fields: ExtractedInvoice;
 };
 
@@ -93,8 +93,9 @@ async function loadInput(tx: Transaction, runId: string, run: RunRow, today: str
     tx<Vendor[]>`
       select id, name, tax_id, country, state, phone, bank_account, bank_code from vendors where id = ${run.vendorId}`,
     tx<PurchaseOrder[]>`
-      select p.id, p.number, p.vendor_id, p.currency, p.value_minor, p.status, p.recurring, p.start_date, p.end_date,
-        coalesce((select jsonb_agg(jsonb_build_object('description', l.description) order by l.line_no)
+      select p.id, p.number, p.vendor_id, p.currency, p.value_minor, p.status, p.recurring, p.start_date, p.end_date, p.gst_rate_bps,
+        coalesce((select jsonb_agg(jsonb_build_object(
+                    'description', l.description, 'quantity', l.quantity::text, 'unitPriceMinor', l.unit_price_minor) order by l.line_no)
                   from po_lines l where l.po_id = p.id), '[]') as lines,
         coalesce((select sum(a.amount_minor) from approvals a where a.po_id = p.id and ${visible("a")}), 0)::bigint as approved_minor
       from purchase_orders p
@@ -116,7 +117,7 @@ async function loadInput(tx: Transaction, runId: string, run: RunRow, today: str
 
   return {
     invoice,
-    hiddenText: run.hiddenText.map((found) => found.text),
+    hiddenText: run.hiddenText,
     today,
     settings: settings[0],
     rates,

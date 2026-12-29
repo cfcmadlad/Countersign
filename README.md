@@ -19,6 +19,8 @@ You need Node 24.
 
 Checks: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
 
+`npm run test:mutation` changes the rules on purpose, to check that the tests notice.
+
 ## Database
 
 The tables are in `supabase/migrations`. On an empty database, apply them with the Supabase CLI
@@ -28,3 +30,14 @@ The tables are in `supabase/migrations`. On an empty database, apply them with t
 refuses to run against anything but localhost:
 
 `docker run -d --name countersign-test-db -e POSTGRES_PASSWORD=test -p 54329:5432 postgres:17-alpine`
+
+## Known limits
+
+| Limit | What it would take |
+|---|---|
+| No goods-received check. We match the invoice to the order (two-way), not to the delivery (three-way) | A table of deliveries, and one more comparison in "Items match the order" |
+| Quantity is checked per invoice, not added up per item across invoices. The order total still caps the money | Store the approved quantity per order line, and add it up like the balance |
+| We do not check that the invoice is addressed to us, or that its date is inside the order period | Read the buyer's name and GSTIN, and add two rules |
+| One GST rate per order | Move the rate to the order line, and check tax line by line |
+| A vendor name that differs from the owner of the GSTIN is not flagged | Compare the names when a vendor is found by tax ID |
+| PDFs with owner restrictions are refused, even though they open normally | A PDF library that can open them without the owner password |

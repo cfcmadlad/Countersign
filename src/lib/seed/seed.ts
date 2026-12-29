@@ -27,6 +27,7 @@ export async function seed(sql: Db) {
           valueMinor: po.lines.reduce((sum, [, quantity, price]) => sum + quantity * price * 100, 0),
           status: po.status ?? "open",
           recurring: po.recurring ?? false,
+          gstRateBps: vendors[po.vendor].country === "IN" ? 1800 : 0,
           startDate: po.startDate,
           endDate: "2027-03-31",
         })),

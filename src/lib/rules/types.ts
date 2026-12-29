@@ -26,6 +26,8 @@ export type Vendor = {
   bankCode: string;
 };
 
+export type PoLine = { description: string; quantity: string; unitPriceMinor: number };
+
 export type PurchaseOrder = {
   id: number;
   number: string;
@@ -36,7 +38,8 @@ export type PurchaseOrder = {
   recurring: boolean;
   startDate: string;
   endDate: string;
-  lines: { description: string }[];
+  gstRateBps: number; // 1800 = 18%, and 0 for foreign vendors
+  lines: PoLine[];
   approvedMinor: number; // already used by approved invoices
 };
 
@@ -54,12 +57,15 @@ export type EarlierInvoice = {
   poId: number | null;
 };
 
+/** Text in the file that a person looking at the page would miss. */
+export type HiddenText = { text: string; reason: "invisible" | "tiny" | "off-page" };
+
 /** A person's "yes, go ahead", valid only while the numbers they saw stay the same. */
 export type AcceptedException = { ruleId: string; numbers: Numbers };
 
 export type RuleInput = {
   invoice: InvoiceFacts;
-  hiddenText: string[];
+  hiddenText: HiddenText[];
   today: string;
   settings: Settings;
   rates: FxRate[];
@@ -73,7 +79,9 @@ export type RuleInput = {
 };
 
 export type Finding = {
-  result: "pass" | "note" | "skipped" | "hold" | "reject";
+  result: "pass" | "note" | "accepted" | "skipped" | "hold" | "reject";
+  /** Who answers, when it is not the rule's usual owner. */
+  owner?: Role;
   sentence: string;
   numbers?: Numbers;
   evidence?: unknown;
@@ -94,7 +102,7 @@ export type RuleResult = {
   name: string;
   severity: Severity;
   owner: Role;
-  result: Finding["result"] | "accepted";
+  result: Finding["result"];
   sentence: string;
   numbers: Numbers;
   evidence: unknown;

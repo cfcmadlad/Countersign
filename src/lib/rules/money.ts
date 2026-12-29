@@ -22,11 +22,22 @@ function divideRounded(top: bigint, bottom: bigint): bigint {
   return (top + half) / bottom;
 }
 
-/** "118000.50" becomes 11800050. Anything that is not an exact amount becomes null. */
-export function parseMoney(text: string | null): number | null {
+function parseScaled(text: string | null, places: number): number | null {
   const decimal = text === null ? null : parseDecimal(text);
-  if (!decimal || decimal.scale > 2) return null;
-  return toSafeNumber(decimal.digits * tenTo(2 - decimal.scale));
+  if (!decimal || decimal.scale > places) return null;
+  return toSafeNumber(decimal.digits * tenTo(places - decimal.scale));
+}
+
+/** "118000.50" becomes 11800050. Anything that is not an exact amount becomes null. */
+export const parseMoney = (text: string | null) => parseScaled(text, 2);
+
+/** "2.5" becomes 2500. Quantities have at most three decimals. */
+export const parseQuantity = (text: string | null) => parseScaled(text, 3);
+
+/** A unit price can have more decimals than a paisa, so it is only checked for being a positive number. */
+export function isPositive(text: string | null): boolean {
+  const decimal = text === null ? null : parseDecimal(text);
+  return decimal !== null && decimal.digits > 0n;
 }
 
 /** Quantity times unit price, in the smallest unit. */
@@ -39,6 +50,10 @@ export function lineTotal(quantity: string | null, unitPrice: string | null): nu
 
 /** A share of an amount in basis points (200 = 2%), rounded down. */
 export const shareOf = (amount: number, basisPoints: number) => Number((BigInt(amount) * BigInt(basisPoints)) / 10000n);
+
+/** A share of an amount in basis points, rounded to the nearest unit. */
+export const roundedShareOf = (amount: number, basisPoints: number) =>
+  Number(divideRounded(BigInt(amount) * BigInt(basisPoints), 10000n));
 
 export type FxRate = { base: string; quote: string; rate: string; date: string };
 export type Converted = { amount: number; rate: FxRate | null };
@@ -58,11 +73,46 @@ export function convert(amount: number, from: string, to: string, rates: FxRate[
   return safe === null ? null : { amount: safe, rate };
 }
 
+/**
+ * Whether a unit price is above an ordered price by more than the tolerance. Compared exactly, without
+ * rounding to a paisa first. Null when a price is unreadable or there is no exchange rate.
+ */
+export function priceIsAbove(
+  unitPrice: { text: string; currency: string },
+  ordered: { minor: number; currency: string },
+  toleranceBps: number,
+  rates: FxRate[],
+): boolean | null {
+  const price = parseDecimal(unitPrice.text);
+  if (!price) return null;
+  let left = price.digits * 100n * 10000n;
+  let right = BigInt(ordered.minor) * BigInt(10000 + toleranceBps) * tenTo(price.scale);
+  if (unitPrice.currency !== ordered.currency) {
+    const rate = convert(1, unitPrice.currency, ordered.currency, rates)?.rate;
+    const decimal = rate && parseDecimal(rate.rate);
+    if (!rate || !decimal) return null;
+    const fromBase = rate.base === unitPrice.currency;
+    left *= fromBase ? decimal.digits : tenTo(decimal.scale);
+    right *= fromBase ? tenTo(decimal.scale) : decimal.digits;
+  }
+  return left > right;
+}
+
+// Creating a formatter is slow compared with a rule, so each one is made once.
+const formatters = new Map<string, Intl.NumberFormat>();
+
 export function formatMoney(amount: number, currency: string): string {
-  return new Intl.NumberFormat(currency === "INR" ? "en-IN" : "en-US", {
-    style: "currency",
-    currency,
-    minimumFractionDigits: amount % 100 === 0 ? 0 : 2,
-    maximumFractionDigits: 2,
-  }).format(amount / 100);
+  const decimals = amount % 100 === 0 ? 0 : 2;
+  const key = `${currency} ${decimals}`;
+  let formatter = formatters.get(key);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(currency === "INR" ? "en-IN" : "en-US", {
+      style: "currency",
+      currency,
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    });
+    formatters.set(key, formatter);
+  }
+  return formatter.format(amount / 100);
 }

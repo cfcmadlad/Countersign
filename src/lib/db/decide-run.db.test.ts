@@ -4,6 +4,7 @@ import { afterAll, beforeAll, expect, test } from "vitest";
 import { seed } from "../seed/seed.ts";
 import { toExtracted } from "../seed/invoice.ts";
 import type { SeedInvoice } from "../seed/data.ts";
+import { clearRejectedCopy } from "./clear-copy.ts";
 import { connect } from "./client.ts";
 import { decideRun } from "./decide-run.ts";
 import { saveInvoice } from "./save-invoice.ts";
@@ -28,8 +29,9 @@ beforeAll(async () => {
 });
 afterAll(() => sql.end());
 
-const kaveri = (number: string, amount: number): SeedInvoice => ({
-  vendor: "kaveri", number, date: "2026-12-20", po: "PO-1042", currency: "INR", tax: "cgst-sgst", lines: [[`Part ${number}`, 1, amount]],
+// Housings cost ₹1,250 each.
+const kaveri = (number: string, housings: number): SeedInvoice => ({
+  vendor: "kaveri", number, date: "2026-12-20", po: "PO-1042", currency: "INR", tax: "cgst-sgst", lines: [["Bearing housing, cast iron", housings, 1250]],
 });
 async function newRun(invoice: SeedInvoice, workspaceId: string) {
   const [run] = await sql<{ id: string }[]>`
@@ -51,7 +53,7 @@ test("two invoices approved at the same moment cannot both use the balance", asy
   // ₹3,35,000 is left up to the limit. Each fits alone, both together do not.
   for (let round = 0; round < 10; round++) {
     const workspace = randomUUID();
-    const runs = await Promise.all([newRun(kaveri(`A-${round}`, 200000), workspace), newRun(kaveri(`C-${round}`, 210000), workspace)]);
+    const runs = await Promise.all([newRun(kaveri(`A-${round}`, 160), workspace), newRun(kaveri(`C-${round}`, 168), workspace)]);
     const decisions = await Promise.all(runs.map((id) => decideRun(sql, id, today)));
     expect(decisions.map((d) => d.decision).sort()).toEqual(["APPROVE", "HOLD"]);
   }
@@ -59,7 +61,7 @@ test("two invoices approved at the same moment cannot both use the balance", asy
 
 test("two copies sent at the same moment are not both approved", async () => {
   const workspace = randomUUID();
-  const original = kaveri("D-1023", 1000);
+  const original = kaveri("D-1023", 1);
   const runs = await Promise.all([newRun(original, workspace), newRun({ ...original, number: "D-1O23" }, workspace)]);
   const decisions = await Promise.all(runs.map((id) => decideRun(sql, id, today)));
   expect(decisions.map((d) => d.decision).sort()).toEqual(["APPROVE", "REJECT"]);
@@ -67,12 +69,12 @@ test("two copies sent at the same moment are not both approved", async () => {
 
 test("one visitor's approvals do not affect another visitor", async () => {
   for (const workspace of [randomUUID(), randomUUID()]) {
-    expect((await decideRun(sql, await newRun(kaveri("E-1", 330000), workspace), today)).decision).toBe("APPROVE");
+    expect((await decideRun(sql, await newRun(kaveri("E-1", 264), workspace), today)).decision).toBe("APPROVE");
   }
 });
 
 test("deciding a finished run again changes nothing", async () => {
-  const id = await newRun(kaveri("F-1", 1000), randomUUID());
+  const id = await newRun(kaveri("F-1", 1), randomUUID());
   const first = await decideRun(sql, id, today);
   expect(await decideRun(sql, id, today)).toEqual(first);
   const [count] = await sql`select (select count(*) from approvals where run_id = ${id}) as approvals, (select count(*) from audit_events where run_id = ${id}) as events`;
@@ -81,14 +83,37 @@ test("deciding a finished run again changes nothing", async () => {
 
 test("an accepted overrun is asked again when the balance has changed", async () => {
   const workspace = randomUUID();
-  const id = await newRun(kaveri("G-1", 340000), workspace);
+  const id = await newRun(kaveri("G-1", 272), workspace);
   const accept = () => sql`update reviews set answer = 'accept', reason = 'Agreed with purchasing', answered_by = 'Finance manager', answered_at = now() where run_id = ${id} and answered_at is null`;
   expect((await decideRun(sql, id, today)).sentence).toContain("₹10,10,000");
   await accept();
-  await decideRun(sql, await newRun(kaveri("G-2", 1000), workspace), today);
-  expect((await decideRun(sql, id, today)).sentence).toContain("₹10,11,000");
+  await decideRun(sql, await newRun(kaveri("G-2", 1), workspace), today);
+  expect((await decideRun(sql, id, today)).sentence).toContain("₹10,11,250");
   await accept();
   expect((await decideRun(sql, id, today)).decision).toBe("APPROVE");
+});
+
+test("case 9: a person's choice of order and vendor survives a repeated save", async () => {
+  const invoice = { ...kaveri("H-1", 1), po: "none" };
+  const id = await newRun(invoice, randomUUID());
+  await sql`update runs set po_id = (select id from purchase_orders where number = 'PO-1043'), po_matched_by = 'person', vendor_matched_by = 'person' where id = ${id}`;
+  await saveInvoice(sql, id, toExtracted(invoice));
+  const [run] = await sql`select p.number, r.po_matched_by, r.vendor_matched_by from runs r left join purchase_orders p on p.id = r.po_id where r.id = ${id}`;
+  expect(run).toEqual({ number: "PO-1043", poMatchedBy: "person", vendorMatchedBy: "person" });
+});
+
+test("a manager clears a rejected copy, with a reason, and every check runs again", async () => {
+  const workspace = randomUUID();
+  await decideRun(sql, await newRun(kaveri("J-1", 200), workspace), today);
+  const copy = await newRun(kaveri("J-1", 200), workspace);
+  expect((await decideRun(sql, copy, today)).decision).toBe("REJECT");
+  await expect(clearRejectedCopy(sql, copy, "Finance manager", " ")).rejects.toThrow();
+  await clearRejectedCopy(sql, copy, "Finance manager", "Second delivery, confirmed with the store");
+  // It is no longer a copy, but two times 200 housings do not fit the order.
+  expect((await decideRun(sql, copy, today)).sentence).toContain("PO-1042 to ₹11,70,000");
+  const events = await sql`select actor, action, reason from audit_events where run_id = ${copy} order by id`;
+  expect(events.map((e) => e.action)).toEqual(["REJECT", "Not a copy of J-1", "HOLD"]);
+  expect(events[1]).toMatchObject({ actor: "Finance manager", reason: "Second delivery, confirmed with the store" });
 });
 
 test("the audit trail cannot be edited or deleted", async () => {
