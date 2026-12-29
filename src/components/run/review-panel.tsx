@@ -35,6 +35,8 @@ export function ReviewPanel({ run, role }: { run: RunView; role: Role }) {
       <h2 className="text-lg font-semibold">{review ? `Question for the ${ROLE_NAMES[asked]}` : "Is it really a copy?"}</h2>
       {!review && <p className="mt-1 text-slate-700">Compare the two. If this is a separate delivery, a Finance manager can reopen it. That clears only this comparison, and every other check runs again.</p>}
       <div className="mt-5 empty:hidden"><Evidence ruleId={ruleId} run={run} /></div>
+      {/* Hidden text and a changed bank account are one story, so both are shown before either is answered. */}
+      {ruleId === "hidden-text" && others.some((r) => r.ruleId === "bank-details") && <div className="mt-5 empty:hidden"><Evidence ruleId="bank-details" run={run} /></div>}
 
       <div className="mt-6 border-t border-slate-200 pt-5">
         {run.isSample ? (

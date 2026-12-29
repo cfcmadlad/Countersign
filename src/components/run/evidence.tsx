@@ -3,6 +3,8 @@ import { Table, TableCell, TableHead, TableRow } from "@/components/ui/table";
 import type { RunView } from "@/lib/db/get-run";
 import type { ExtractedInvoice } from "@/lib/reader/types";
 import type { DuplicateMatch } from "@/lib/rules/duplicates";
+import { toFacts } from "@/lib/rules/facts";
+import { formatMoney } from "@/lib/rules/money";
 import { OrderBar } from "./order-bar";
 import { SourceButton } from "./source";
 
@@ -53,9 +55,13 @@ function Compared({ label, left, right, same = left === right }: { label: string
 function SideBySide({ earlier, fields, same }: { earlier: NonNullable<RunView["earlier"]>; fields: ExtractedInvoice; same: DuplicateMatch["same"] }) {
   const items = (invoice: ExtractedInvoice) => invoice.lineItems.map((l) => `${l.quantity.value ?? "?"} × ${l.description.value ?? "?"}`).join(", ") || "None";
   const period = (invoice: ExtractedInvoice) => (invoice.servicePeriodStart.value ? `${invoice.servicePeriodStart.value} to ${invoice.servicePeriodEnd.value ?? "?"}` : null);
+  const totalText = (invoice: ExtractedInvoice) => {
+    const { total, currency } = toFacts(invoice);
+    return total !== null && currency ? formatMoney(total, currency) : invoice.total.value;
+  };
   const rows: [string, (invoice: ExtractedInvoice) => string | null, boolean?][] = [
     ["Invoice number", (i) => i.invoiceNumber.value], ["Date", (i) => i.invoiceDate.value], ["Items", items, same.items],
-    ["Total", (i) => `${i.currency.value ?? ""} ${i.total.value ?? ""}`, same.total], ["Service period", period], ["Bank account", (i) => i.bankAccountNumber.value && `••••${i.bankAccountNumber.value.slice(-4)}`],
+    ["Total", totalText, same.total], ["Service period", period], ["Bank account", (i) => i.bankAccountNumber.value && `••••${i.bankAccountNumber.value.slice(-4)}`],
   ];
   return (
     <Table>
