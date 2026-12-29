@@ -1,8 +1,9 @@
 import postgres from "postgres";
 
-/** Opens the database. Only server code and scripts may use this. */
-export function connect(url: string, max = 5) {
+/** Opens the database. Only server code and scripts may use this. "onStatement" sees every statement, for counting. */
+export function connect(url: string, max = 5, onStatement?: (text: string) => void) {
   return postgres(url, {
+    ...(onStatement && { debug: (_connection: number, text: string) => onStatement(text) }),
     max,
     ssl: new URL(url).hostname === "localhost" ? false : "require",
     idle_timeout: 20,

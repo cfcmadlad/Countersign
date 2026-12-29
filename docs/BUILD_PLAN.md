@@ -1,0 +1,491 @@
+# Build plan: the last round
+
+## Status
+
+| Step | Status |
+|---|---|
+| 0 Save the plan, set the speed limits | Doing |
+| 1 Close the wrong approvals | To do |
+| 2 Stop holding genuine invoices | To do |
+| 3 Check the AI's values, not only its quotes | To do |
+| 4 Invoices that look real | To do |
+| 5 The run page | To do |
+| 6 The dashboard says why | To do |
+| 7 Plain wording on every screen | To do |
+| 8 Speed, and an honest wait | To do |
+| 9 "Rob this company" | To do |
+| Freeze | To do |
+| 31 December, sealed tests | To do |
+
+## Starting numbers, before any fix
+
+Measured on 30 December 2026 on commit `f308bf5` with `npm run check:speed -- --runs` and the statement test. Lighthouse is
+from 29 December. Run times are the five latest live runs from that evening.
+
+| What | Start | Limit |
+|---|---|---|
+| Database statements for one approved run | 88 | 45 |
+| Our own time per run, without the AI | Middle 1.44 s, slowest 1.97 s | 1.5 s and 2.5 s |
+| Successful AI calls: normal, after an answer, exact copy | 1, 0, 0 | 1, 0, 0 |
+| First byte: home, orders, run | 0.07, 0.06, 0.06 s | 0.2 s |
+| Whole reply: home, orders, run | 0.28, 0.29, 0.26 s | 0.4 s |
+| JavaScript on the home page, compressed | 142 KB | 160 KB |
+| All 16 rules on one invoice | 0.03 ms for a simple one | 1 ms |
+| Lighthouse on a phone: home, orders, run | 94, 98, 97 | 90 |
+
+## Log
+
+Nothing yet.
+
+## The plan
+
+This is the last round of building on Countersign. It combines two independent reviews and a comparison with real invoices. Code freezes at 10 pm on 30 December. 31 December is for the sealed tests, the video and the form.
+
+Findings marked [confirmed] were reproduced on a separate copy of commit f308bf5. For the others, reproduce them first. If one is wrong, tell me and skip it.
+
+### Limits
+
+Work in the order below. Each step gets its own commit and deploy, so any step can be undone.
+
+For every rule fix, write the failing test first.
+
+No new services or paid plans. One new screen, in step 9. No new rules: we are correcting the 16 we have.
+
+Database changes only add things. Don't change or delete existing orders, vendors, amounts already approved or history. The test invoices depend on them.
+
+The six samples and four edge cases must keep the same decisions.
+
+Run only the tests a change affects, plus npm run check:speed from step 0. Run the full set once, at the freeze.
+
+Stay inside the free AI limits, and tell me the AI calls used after each step.
+
+No fake delays, and no claim we haven't measured.
+
+After each step, update docs/BUILD_PLAN.md, then tell me in three plain sentences what changed and why, with the speed numbers. For screens, show before and after at 1440×900 and 390×844.
+
+I say yes in advance to the rule, database and sample changes described here. For anything else, ask.
+
+## Step 0: Save the plan and set the speed limits (first, before any fix)
+
+Save the plan. There is no CLAUDE.md or AGENTS.md yet.
+
+Write this whole plan to docs/BUILD_PLAN.md: every step with its tables, the reason, the "done when", and a status (to do, doing, done with commit hash, dropped and why). Don't shorten it. docs/PLAN.md stays as the original design, with a link to the new file.
+
+Write AGENTS.md, under 60 lines: what the app is, the commands, the limits above, the wording rules, the speed limits, "read docs/BUILD_PLAN.md first and continue at the first step that isn't done".
+
+CLAUDE.md has one line, @AGENTS.md, so there is only one copy to keep right.
+
+The repo is public. Leave out keys, anything from D:\Countersign-sealed, and the questions at the end of this prompt.
+
+Move docs/INTERVIEW.md and docs/DEMO.md to D:\Countersign-private and remove the links to them. They are my own preparation, and Zamp can read the repo. They stay in the git history. Don't rewrite it.
+
+Measure first. Build npm run check:speed. It fails with exit code 1 when a limit is broken. Save the starting numbers in docs/BUILD_PLAN.md.
+
+| What | Now | Limit |
+|---|---|---|
+| Database statements for one approved run | About 85, counted from the code | 45 |
+| Our own time per run, without the AI | 1 to 3 s | Middle value 1.5 s, slowest 2.5 s |
+| Successful AI calls per invoice | 1 | 1. Zero after a person answers, zero for an exact copy |
+| Home, orders and run page, whole reply, from India, warm | 0.24 to 0.37 s | Middle value 0.4 s |
+| First byte of those pages, warm | 0.06 to 0.17 s | Middle value 0.2 s |
+| JavaScript on the home page, compressed | 148 KB | 160 KB |
+| All 16 rules on one invoice | 0.23 ms | 1 ms |
+| Lighthouse performance on a phone | 94, 98 and 97 | 90 on every page |
+
+Count statements in the database test with a fake reader, so it is exact, costs no AI and runs on GitHub. Count BEGIN and COMMIT too.
+
+Measure pages with 10 warm requests each. Take our own time from the saved stage times: five live runs before step 1 and five after step 8, not after every step.
+
+The statement and time limits for a run apply from step 8. Until then, a step may not make them worse than the start. All other limits apply from now.
+
+If a step breaks a limit, fix it before the next step. Don't raise a limit without asking me.
+
+## Step 1: Close the wrong approvals (by 11 am)
+
+All of these are approved today and must not be.
+
+| Problem | Fix |
+|---|---|
+| [confirmed] 50 lines ordered at ₹10 are billed at ₹11 each. The ₹1 rounding allowance hides it. | Compare each line's amount with quantity × ordered price × 1.02, plus one paisa. Keep the ₹1 allowance only for adding up and for the final total. |
+| [confirmed] The bank code changed, but no account number is printed. | Check the code even without an account number. |
+| [confirmed] The same recurring bill with ₹0.50 added and no service period. | Compare totals within the ₹1 allowance, in the code and in the SQL. Hold a recurring bill that has no service period. |
+| [confirmed] The same recurring bill with a made-up period in 2020. | The period must fall inside the order's dates. |
+| [confirmed] The single word "Precision" matches "Precision actuator assembly". | See the matching rule in step 2. |
+| [confirmed] The ₹5,000 cap can be passed. The cap covers the order total, but the 2% on price has no cap of its own. Bill fewer units at 2% more each, and PO-1043 pays ₹13,885 too much with GST. | In the order balance rule, also compare the billed amount with units billed × ordered price. The extra on the whole order may not pass the same allowance. The approved units and amounts are already stored. Leave out lines a person accepted that are not on the order. I tried this: the most that gets through falls to ₹5,902, which is ₹5,000 plus GST and rounding. |
+| [confirmed] White 2.5-point text is only noted, not held. | Check "invisible" before "tiny". |
+
+Also:
+
+[confirmed] A tiny PDF with a huge page size uses hundreds of MB of memory. Lower the drawing scale so that no page goes above 8 million pixels.
+
+[confirmed] Hidden text that crosses a table line is missed. Don't fix it now. Write it down as a known limit.
+
+Change the hidden-text wording. "It had no effect" is more than we can prove, because faint text can still be in the picture the AI sees. Use the sentence in step 7.
+
+README says Countersign "never approves money the order doesn't explain". State the exact promise, including the 2% price tolerance, the order limit and the ₹1 rounding.
+
+## Step 2: Stop holding genuine invoices (by 1 pm)
+
+Real invoices look like this, and we hold them.
+
+[confirmed] Two GST rates on one invoice. Add an optional GST rate to each order line. When it is empty, use the order's rate, so existing orders don't change. Expected GST is the sum over the matched lines. Allow ₹1 of rounding.
+
+[confirmed] Freight. Don't add a rule. If a company agrees to pay freight, it is on the order, so store it as an ordinary order line with its own price and GST rate. Freight that is not on the order is still held, which is correct.
+
+[confirmed] Extra codes in the item name, such as "Pump casing, ductile iron - SKU PC-402 HSN 8413". Match an item when all three are true:
+
+at least 75% of the ordered words are present, or more than half of the billed words are in the order
+
+at least two words are shared, or one if the ordered name has only one word
+
+the two do not carry different numbers: bearing 6206 must never match bearing 6205. Compare only the digits, so "3mm" equals "3 mm"
+
+I tried this on the seeded orders. "Steel, tonne" still matches PO-1046, which the poor scan needs. The large and medium boxes still look alike, so the price check has to separate them. Add a test for that.
+
+[confirmed] No unit price printed. Use amount ÷ quantity.
+
+[confirmed] Dates such as 05/12/2026. When the invoice has a valid GSTIN, read the date as day/month. Otherwise keep asking a person.
+
+[confirmed] "Tax: 0.00" with no subtotal. Treat zero tax like no tax.
+
+[confirmed] Pale "ORIGINAL FOR RECIPIENT" marks. Note them, don't hold, but only for the three exact phrases that GST invoices use: ORIGINAL FOR RECIPIENT, DUPLICATE FOR TRANSPORTER, TRIPLICATE FOR SUPPLIER.
+
+Zamp's guide names two cases we have no test for. Bundled lines, such as "Goods as per PO-1043" for one lump sum, and prices that already include GST. Both should be held, with a reason that says exactly that: "Line amounts include GST. The order is before GST." Add one test for each.
+
+"CU WIRE 1.5SQMM FR" for "Copper wire 1.5 sq mm" stays on hold. A person should decide that one. Say so in the docs.
+
+Then build the attacker for step 9 as plain code with a test, without a screen. It is the best check that steps 1 and 2 worked. The rules for it are in step 9.
+
+## Step 3: Check the AI's values, not only its quotes (by 2 pm)
+
+[confirmed] check-source.ts checks that the copied text is somewhere in the PDF. It never compares that text with the value we use. An invoice number with a missing digit and a wrong date both passed and were approved.
+
+Work the value out again from the copied text, in code. Handle 1,18,000.00, 118,000.00 and 118.000,00. Compare it for the invoice number, date, order number, tax ID, bank account, bank code and amounts. If they differ, mark the field unclear, so the existing rule asks a person.
+
+Match whole words and numbers. src/lib/pdf/find-text.ts already does this.
+
+Check that each line's quantity, unit price and amount appear in the PDF text.
+
+For scans, keep saying that this check is not available.
+
+Done when the wrong values are held and every sample still gets its old decision. If a good invoice is now held, fix the comparison, not the limit.
+
+## Step 4: Invoices that look real (by 4 pm)
+
+Our samples have one or two lines and lots of white space. Real ones have up to 22 lines over two pages, codes, tax tables, stamps and blank boxes.
+
+Redraw the six samples in at least three clearly different layouts, keeping every fact and decision. The Indian ones need: HSN codes, a unit column, bill-to and ship-to, place of supply, tax summary by HSN, amount in words, round-off, declaration, signature block, and some printed but empty boxes. Add an IRN and QR block to one or two. The QR code must say that the invoice is fictional.
+
+Add a long invoice with two tax rates, titled "Tunga, electrical items: 2 pages, PO-1057". Create a new order, PO-1057, for Tunga Electricals with about eight items and a freight line. The invoice runs over two pages, uses 5% and 18% GST, and puts product codes in the item names. Expected: approved.
+
+Add a dollar invoice, titled "Redwood, rotary encoders: PO-1054", from Redwood Motion Controls: 20 rotary encoders on PO-1054, in a US layout with "Invoice #", "Net 30" and "Amount due". Expected: approved, with the foreign vendor note.
+
+Look up every HSN code and GST rate on an official site and save the link. The 12% and 28% rates mostly ended in September 2025, so don't use them.
+
+Write down the expected decision and rule before running each new one. If the app disagrees, show me. Don't change the sample to get a nicer result.
+
+Don't touch the printed set in evaluation/print.
+
+Measure the reading time of the long invoice three times. If the middle time is above 20 seconds, cut it to six items and tell me.
+
+### Tune the reading on real invoices
+
+evaluation/real-tuning has 4 real invoices, photographed, with staples, handwriting and faded print. They are Portuguese, in euros, with 23% tax inside the prices. Licence CC BY 4.0, so they may be in the repo and may go to Gemini. Names and bank details are covered. Keep CREDIT.txt and add the credit to the README.
+
+Run each once and compare number, date, supplier tax ID, net, tax, total and lines with answers.json. They are held because the vendor is unknown, so score only the reading.
+
+You may change the instructions to the AI once, for a general mistake such as decimal commas. Nothing may name these vendors. Afterwards every sample must still read the same.
+
+Eight more real ones stay sealed until after the freeze.
+
+## Step 5: The run page (by 5:30 pm)
+
+When a run is held, the decision box and form fill the first screen. The stages the viewer was watching jump below it, and so does the invoice.
+
+One short headline, with the detail under it.
+
+A compact strip of all nine stages that never moves: running, held, approved or rejected. Selecting a stage opens its details.
+
+The invoice on one side. The question, evidence and answer on the other.
+
+Done when, at 1440×900 on a held run, I can see without scrolling: the headline, all nine stages, the top of the invoice, the question and its main button. Add a Playwright check using PO-1042 and the hidden-text sample (fraud.pdf). On a phone the order is headline, stages, question, invoice.
+
+Show me a simple sketch first and wait for my yes. Work on step 6 while you wait.
+
+## Step 6: The dashboard says why (by 6:30 pm)
+
+One function turns a rule result into a reason of about 45 characters, such as "₹10,000 over order PO-1042" or "Copy of NFS/26-27/107". The AI doesn't write it. Test it for every rule that can hold or reject.
+
+Use it as the run page headline, in the stages and in the history. Show the full sentence once only.
+
+Add a "Result" column to the table. Show the value of held and rejected invoices, and don't call it money saved.
+
+Make the upload area smaller, so the numbers and first rows show without scrolling at 1440×900.
+
+On sample history: hide "Show what was read", the page links and the empty question. Change "Show" to "Hide" when something is open.
+
+On a phone: show each invoice as a card with its status, and remove the empty grey box beside "Typical time".
+
+Fix the .". punctuation.
+
+## Step 7: Plain wording on every screen (by 7:15 pm)
+
+The app must read like software an accounts payable team uses every day, not like a demo or something an AI wrote.
+
+Rules for all text, including new text. Put them in AGENTS.md.
+
+Say what happened, the amount, and the invoice or order number. Then stop.
+
+No slogans, no hints or teasing, no "please", no "looks perfect", no explaining how clever the check is.
+
+One word per thing: invoice, order, vendor, hold, approve, reject. Not "run", "document", "bill" and "question" for the same things.
+
+Buttons start with a verb and name the result.
+
+Numbers and causes in hold and reject reasons stay exact. Shorter must never mean vaguer.
+
+No notices about demos, free plans or made-up data in the app. The README keeps one plain line on each, because they are true and Zamp should know.
+
+### Home and header
+
+| Now | Change to |
+|---|---|
+| Check an invoice | Invoices |
+| AI reads. Rules decide. People handle the exceptions. | Remove. Also from the README, docs and code |
+| Use made-up invoices only. The AI runs on a free plan… | Remove. Suggestion, strike if unwanted: under the upload box, in small text: "Demo app. Don't upload confidential invoices." |
+| Drop a PDF here, or choose a file | Drop an invoice PDF or choose a file |
+| Up to 4 MB and 5 pages | PDF, up to 4 MB, 5 pages |
+| Or try a sample invoice | Sample invoices |
+| Everyday invoice: 100 pump casings, ordered on PO-1043 | Kaveri, pump casings: 100 units, PO-1043 |
+| Third invoice on one order: PO-1042 already has two approved invoices | Kaveri, third invoice on PO-1042: housings and end shields |
+| October bill, sent again: Rescanned, with a number that looks slightly different | Nandi, October housekeeping: scanned copy |
+| December bill: Same vendor and amount as October, for a new month | Nandi, December housekeeping: PO-1048 |
+| Looks perfect: Right vendor, order and amount. Look closer | Name the vendor and item from the PDF, with its order number |
+| Poor scan, no order number: Steel that could belong to two open orders | Palar, steel: scan without an order number |
+| Waiting for me | Needs my review |
+| Typical time, Median of your 3 invoices | Processing time, Median of 3 invoices |
+| Rejected: Nothing paid | Rejected: show the amount |
+| Includes the sample history, except the time and "Waiting for me". | Totals include sample invoices. |
+| Not known | – |
+| Demo role, with the tooltip | Viewing as. No tooltip |
+| Start fresh, "Gives you a new, empty workspace. Nothing is deleted." | Reset, "Clears your invoices from this view" |
+| Page description: "Takes an invoice PDF and gives a clear, reasoned decision." | Invoice checks against purchase orders |
+
+### Invoice page
+
+| Now | Change to |
+|---|---|
+| Checking this invoice… / Checking everything again… | Processing / Rechecking |
+| This run was interrupted. | Processing stopped before it finished. |
+| Waiting for the AP clerk. | Assigned to AP clerk |
+| Question for the AP clerk | Use the short reason from step 6 as the title |
+| Is it really a copy? Compare the two. If this is a separate delivery, a Finance manager can reopen it… | Rejected as a duplicate. A Finance manager can reopen it if this was a separate delivery. |
+| Reason (required) | Reason |
+| Accept the overrun | Approve over limit |
+| I called the vendor. Use this account | Confirm new account by phone |
+| It is not a copy. Continue | Not a duplicate |
+| I compared it. Continue | Values are correct |
+| Accept and continue | Accept |
+| Use this and continue / Save and continue | Use this order (or vendor) / Save |
+| Decline the invoice | Reject invoice |
+| Every check runs again after your answer. | Remove. Show "Rechecking" when it happens |
+| Also found, and asked about next if it still applies | Other issues |
+| Only the Finance manager can answer this. Switch to Finance manager (demo) | Needs the Finance manager. Button: View as Finance manager |
+| This is shared sample history, so it cannot be answered… | Sample invoice, read only |
+| Compare with the document, and correct what is wrong | Check these values against the invoice |
+| 85 of 100, For, Against | 85% match, Matches, Differences |
+| This cannot be accepted, because a needed fact is missing… | Can't be approved without the missing details. Reject it, or ask the vendor for a new invoice. |
+| Draft email to the vendor. Copy it into your own mail. Countersign never sends anything. | Email to vendor. Button: Copy |
+| Who did what, when and why / Entries can be added, but never changed or deleted. | History / remove |
+| Show what was read, Show 4 checks, Went in, Came out | Extracted fields, 4 checks, Input, Output |
+| Read as, On the page, Typed in by a person | Value, Text on invoice, Entered by hand |
+| Click a value under "Read" to see it on the page. | Select a value to find it on the invoice. |
+| This is a scan, so the exact spot is not known. | Scanned page, position not available. |
+| Text that a person cannot see on the page | Hidden text in the PDF |
+
+Stage names: Receive, Inspect PDF, Read fields, Check amounts, Find vendor, Match order, Check risk, Decide, Record result.
+
+### Stage lines
+
+| Now | Change to |
+|---|---|
+| The AI copied the invoice and its 2 items. All 8 key fields were also found in the PDF's own text. | 2 lines read. 8 of 8 key fields match the PDF text. |
+| The check against the PDF's own text is not available, because this is a scan. | Scan: no PDF text to compare with. |
+| Found 2 pieces of text that people cannot easily see. | 2 pieces of hidden or very small text. |
+| Marked as ready to pay. Countersign never pays anyone. | Ready for payment |
+| Closed. Nothing will be paid. | Closed, not payable |
+
+### Decisions and reasons. Keep every number that is there now.
+
+| Now | Change to |
+|---|---|
+| Approved, ready to pay. All checks passed. PO-1043 will have ₹2,00,000 used of ₹6,00,000. | Approved. ₹2,00,000 of ₹6,00,000 billed on PO-1043. |
+| This invoice is fine alone, but it takes PO-1042 to ₹10,10,000 against an order of ₹10,00,000. The limit is ₹10,05,000. | PO-1042 would reach ₹10,10,000. Order value ₹10,00,000, limit ₹10,05,000. |
+| This is a copy of X of DATE, which was approved. The date, items and amount are the same, and the invoice numbers match or look alike. | Duplicate of X, dated DATE, already approved. Same date, items and amount. The invoice numbers match or differ only in similar characters. |
+| This may be a copy of X. These match: … | Possible duplicate of X. Same amount and items. |
+| Bank account changed. Verify before paying. Call X on N, the number on file, not one from the invoice. | Bank account ••••1234 is not the one on file (••••7788). Call X on N, the number on file. |
+| Possible fraud. The bank account changed and the document has hidden text. | Possible fraud: new bank account and hidden text in the same PDF. Then the line above |
+| Hidden text found. Review before paying. People cannot see this text: "…". It had no effect, because the AI only sees what is visible and never decides. | Hidden text in the PDF: "…". Hidden text cannot approve an invoice. |
+| The AI could not read these clearly: total. Please compare them with the document. | Not clearly readable: total. |
+| The invoice has no PO number. 2 open orders from X could fit. Which one is it for? | No PO number. X has 2 open orders that could match. |
+| X is not in the vendor list. | X is not an approved vendor. |
+| Line 1, "…", costs ₹2,500 each, but the order says ₹1,250. | Line 1, "…": ₹2,500 each, ordered at ₹1,250. |
+| The lines add up to A, but the value before tax is B. | Lines total A, value before tax is B. |
+| The total does not add up: A plus B tax is C, but the invoice says D. | A + B tax = C. The invoice total is D. |
+| Foreign vendor with no GST. The tax team should review it. | Foreign vendor, no GST charged. Refer to tax. |
+| Not checked, because the order is not known yet. | Not checked: no order matched. |
+
+Errors: say what failed and what to do. "Something went wrong on our side. Please try again." becomes "Processing failed. Try again." Both daily limit messages become "Daily limit reached. Resets within 24 hours." "We could not find that page" becomes "Page not found".
+
+Treat the text I didn't list the same way, then show me one table of every sentence you changed on your own. Update tests that check the old text, but never loosen what they check. Leave the vendor email drafts as they are: "please" is normal in an email. On the sample PDFs, keep the small "Fictional" footer. It is on the paper, not in the app, and it stops a sample being taken for a real invoice.
+
+Done when a search of the app's text finds no "demo" (except the upload line, if kept, and the emails), "please", "made-up", "fictional" or "never decides".
+
+## Step 8: Speed, and an honest wait (by 8:15 pm)
+
+Pages are already fast. Two things are slow: the free AI, 2 to 14 seconds, which we can't fix, and our own database traffic, which we can.
+
+Use the PDF already in memory instead of downloading it again after the upload.
+
+Each of the four preview stages loads all rule inputs again, in its own transaction. Load the settings and rates once, the vendor and orders once after they are found, and run the previews in memory. The final decision still reloads everything under its lock. Don't weaken that to save a query.
+
+Inside the final decision, read the six inputs with fewer round trips. Write "stage finished" and "next stage started" in one statement.
+
+While a run is live, the browser reloads the whole page for every change, about 125 KB before compression each time. Combine changes that arrive within 300 ms, and send the sample lists and closed details only when opened if that is simple.
+
+Turn on normal link prefetching for "Invoices" and "Orders" only.
+
+Check the AI's response status before reading its content. When the service says how long to wait, follow it. Show the retry button when the inspect stage fails.
+
+While reading, show the seconds and what is really happening: "Reading page 1 of 2", then "Reader busy, attempt 2 of 5". Show the invoice from the first second.
+
+Show reading time and our own time separately. In the docs, replace the 10-second target with what we measured, slow runs included.
+
+Done when every limit in step 0 passes. Show me the table with before, after and limit. If 45 statements needs risky code, stop at the safe number and tell me why.
+
+## Step 9: "Rob this company" (by 9:45 pm)
+
+The one new screen, linked in the header. Steps 1 to 8 must be done first. Choose an order, press the button, and an attacker tries thousands of dishonest invoices against our real rules, live.
+
+### What it does
+
+It starts from a genuine invoice for that order and changes it: higher prices, padded line amounts, split invoices, near-copies, a new account or bank code, tax tricks, added charges, missing details, vague item names, and mixes of these.
+
+It learns. It keeps the attempts that got the most money approved, changes those again, and repeats.
+
+Split invoices keep a running order balance, units billed and earlier invoices in memory.
+
+### What the screen shows
+
+Headline: "Most it got past the rules on PO-1043: ₹5,902". The number climbs while it runs.
+
+Attempts, approved, held, rejected, and which rule stopped how many.
+
+The best attack in one sentence, with its invoice lines.
+
+A tolerance control that runs it again, so a buyer sees what a looser policy costs.
+
+Always visible: "Tests the rules only, not PDF reading or hidden text. This is the most it found, not a proven maximum."
+
+Always visible: "Not covered: goods billed but never delivered, up to ₹X on this order. There are no delivery records to compare with." This is our largest real gap, so show it openly.
+
+### How "got past" is counted
+
+Money approved above units × ordered price plus GST, for units still open on the order.
+
+The whole invoice, if the account or bank code was changed.
+
+Near-copies that fit inside the open order go under "not covered".
+
+### Rules for building it
+
+Import decide and the quantity functions. Never copy a rule.
+
+Run it in a web worker in the browser. No AI, no database writes, no server cost. Load its code only on this page.
+
+Use a fixed random seed, shown on screen, so the same button press gives the same result in the interview.
+
+5,000 attempts in under 3 seconds on my laptop.
+
+Don't tune the attacker or hide a result to get a nicer number. If it finds something new, show me. Fix it only before the freeze and only if the fix is small. Otherwise list it as a known limit.
+
+I tried a small version on a copy of our rules, 5,000 attempts in about 0.8 seconds. Compare yours with these on PO-1043:
+
+| Rules | Most it got through |
+|---|---|
+| Today | ₹7,11,543, by changing only the bank code |
+| After fixing line amounts and bank code | ₹13,885 |
+| After also capping the price extra | ₹5,902 |
+| The same, with tolerance 0% | ₹16, only rounding |
+
+Yours will differ a little. A much larger number after step 1 means a fix is missing.
+
+Smallest version, if time is short: one order, one button, the headline, the table of what stopped it, and the two "always visible" lines. No tolerance control.
+
+## Freeze at 10 pm
+
+Run the full test set and the mutation test once. Commit a summary with the commit hash, because the current 98.7% claim has no saved proof.
+
+Run the eight practice samples once. Record the new freeze commit in docs/EVALUATION.md, and say why we froze again.
+
+Run every sample twice on the live site as a new visitor. Give me a table of decisions and times.
+
+If we are late, drop work in this order: phone layout, the dollar invoice, redrawing the old samples, then use the smallest version of step 9. Never drop steps 0 to 3, step 5, the wording or the freeze.
+
+## 31 December, morning: test on invoices we didn't write
+
+Remove FRIEND.md, evaluation/friend and every mention of a friend's set. Nobody has done that test, so nothing may suggest it. These replace it, kept in D:\Countersign-sealed until now:
+
+| Set | Who wrote it | What it tests |
+|---|---|---|
+| antigravity, 8 invoices | A separate AI session that never saw our code or rules | Decisions |
+| real-final, 8 invoices | Real shops and suppliers in Portugal, photographed. CC BY 4.0, by Cruz and Castelli on Zenodo | Reading only |
+| invoicelm, 10 invoices | A public made-up Indian GST set, CC BY 4.0, by Divya52 on Hugging Face | Reading only |
+| photos, 6 invoices, if I have taken them | Our own invoices, printed and photographed | Decisions on bad pictures |
+
+Don't open any answer file until the app's results are saved and committed. For the Antigravity set, first check that the answer file matches the hash I give you.
+
+Turn each InvoiceLM picture into a one-page PDF. The vendors in both reading sets are not in our list, so score only what was read. Report the two sets separately: number, date, supplier GSTIN, taxes, total and lines.
+
+Run each document once, each in its own fresh practice workspace, so that one invoice can't use up another's order.
+
+Report every mistake as it is. Fix nothing afterwards except a crash, and say so if you do.
+
+If an expected answer looks wrong, keep the score and add a note.
+
+In the report, count wrong approvals first. Say plainly: "The unseen decision invoices were written by an AI, not a person or a real company. We tested reading on 8 real invoices from Portugal, none of them Indian. We have no decisions on real customer invoices." Name the model that wrote them.
+
+Then update README, RULES, CHOICES and LATER in the repo, and INTERVIEW and DEMO in D:\Countersign-private. Keep the video plan under 4 minutes 30 seconds: one invoice approved live, the third invoice on PO-1042, the hidden text case, then "Rob this company". The long invoice is for the interview. Correct the claim of 20 invoices per visitor per day: "Start fresh" resets it, and the shared daily AI limit is the real one.
+
+After this, no code changes unless the live site is broken.
+
+## Only if everything above is finished before 10 pm
+
+In this order: a daily limit per hashed IP address (40, so that one office isn't locked out), no "Accept" button when there is no exchange rate, one screen for the two PO-1042 questions with both acceptances still recorded.
+
+Leave alone: goods receipts, several invoices or copies in one file, two orders on one invoice, credit notes, user accounts. List them as known limits.
+
+## Zamp's guide, checked line by line
+
+Copy this into docs/BUILD_PLAN.md without the last group, and tick each line with proof before we submit.
+
+| Zamp asks for | State |
+|---|---|
+| Real input, real output, runs live on a link | Met |
+| Live view showing each stage as it runs | Met. Steps 5 and 8 make it steady and clear |
+| Dashboard with history, status and outputs | Met in part. Step 6 adds the reason and amounts |
+| Intuitive, well-designed interface | Steps 5 to 7 |
+| Clean PDFs and scans | Met |
+| Different layouts | Step 4 |
+| Itemised or bundled lines | Step 2, point 8 |
+| Tax separate or inside the price | Step 2, point 8 |
+| Order number given, or only implied | Met: the poor scan |
+| Missing number, date or total | Met: held, and a person can type it in |
+| Approved vendors, order amounts, tolerance, duplicates | Met. Step 1 closes the gaps |
+| One order split over several invoices, amounts close but not exact | Met: PO-1042 |
+| Clear, reasoned decision with everything in between visible | Met. Step 7 makes it plain |
+| 2 to 4 edge cases that aren't trivial | Met: four |
+| Assumptions written down | Met: README. Say there that invoices arrive by email in real life, and that we start from the PDF |
+| Know why each tool is there | Met: DECISIONS.md |
+| Runs without breaking in the interview | Freeze check, and the same samples again on the day |
+| No Zamp or Pace tools | Met |

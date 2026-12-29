@@ -1,0 +1,7 @@
+Real invoices and receipts, photographed on a desk by the authors of the dataset.
+
+Source: Francisco Cruz and Mauro Castelli, "Dataset of invoices and receipts including annotation of relevant fields", Zenodo, 2022. https://zenodo.org/records/6371710
+Licence: Creative Commons Attribution 4.0 (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+Changes: 12 of 813 pictures chosen, cropped, made smaller and saved as PDF. Names of people, one bank account, one personal email and one personal tax ID are covered. Answers were typed again from the pictures.
+
+Everything is in Portuguese and in euros. Prices include 23% VAT (IVA).

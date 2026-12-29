@@ -16,6 +16,7 @@
     "samples": "node scripts/make-samples.ts",
     "check:gemini": "node --env-file=.env.local scripts/check-gemini.ts",
     "test:db": "vitest run --project db",
+    "check:speed": "node scripts/check-speed.ts",
     "test:live": "playwright test",
     "evaluate": "node --env-file=.env.local scripts/evaluate.ts",
     "seed": "node --env-file=.env.local scripts/seed.ts",

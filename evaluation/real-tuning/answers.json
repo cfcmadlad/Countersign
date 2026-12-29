@@ -1,0 +1,134 @@
+{
+ "ferragens-combro.pdf": {
+  "invoiceNumber": "A/29567",
+  "date": "2019-03-04",
+  "supplierTaxId": "513350535",
+  "currency": "EUR",
+  "netAmount": 66.26,
+  "vat": 15.24,
+  "total": 81.5,
+  "lines": [
+   {
+    "description": "Chave Universal Especial",
+    "quantity": 9,
+    "unitPrice": 1.5,
+    "amount": 13.5
+   },
+   {
+    "description": "Chave Pontos",
+    "quantity": 6,
+    "unitPrice": 9.0,
+    "amount": 54.0
+   },
+   {
+    "description": "1Cx. Buchas de Plastico",
+    "quantity": 2,
+    "unitPrice": 7.0,
+    "amount": 14.0
+   }
+  ],
+  "originalFile": "20210428_150825.jpg"
+ },
+ "rogerio-pais.pdf": {
+  "invoiceNumber": "FS 1A1901/3839",
+  "date": "2019-05-15",
+  "supplierTaxId": "500544000",
+  "currency": "EUR",
+  "netAmount": 66.99,
+  "vat": 15.41,
+  "total": 82.4,
+  "lines": [
+   {
+    "description": "Misturadora pedal",
+    "quantity": 1,
+    "unitPrice": null,
+    "amount": 69.0
+   },
+   {
+    "description": "Cimento Escuro 1 Kg",
+    "quantity": 3,
+    "unitPrice": 1.6,
+    "amount": 4.8
+   },
+   {
+    "description": "Areia amarela 5 lts",
+    "quantity": 2,
+    "unitPrice": 2.2,
+    "amount": 4.4
+   },
+   {
+    "description": "Gamelas p\\ argamassa",
+    "quantity": 1,
+    "unitPrice": null,
+    "amount": 4.2
+   }
+  ],
+  "originalFile": "20210428_223411.jpg"
+ },
+ "m-bricolage.pdf": {
+  "invoiceNumber": "FS 201901208/029843",
+  "date": "2019-07-16",
+  "supplierTaxId": "506848558",
+  "currency": "EUR",
+  "netAmount": 94.82,
+  "vat": 21.81,
+  "total": 116.63,
+  "lines": [
+   {
+    "description": "REMOVEDOR BOLORES E FUNGOS UHU 0.5L",
+    "quantity": null,
+    "unitPrice": null,
+    "amount": 3.99
+   },
+   {
+    "description": "PO ANTI-BARATAS E FORMIGAS 100 GRS",
+    "quantity": null,
+    "unitPrice": null,
+    "amount": 2.99
+   },
+   {
+    "description": "FECHO NADIRE A FACE F/ZINC N1",
+    "quantity": null,
+    "unitPrice": null,
+    "amount": 4.09
+   },
+   {
+    "description": "MINI CHAVEIRO C/COMB ACCESS CNM5401EURD",
+    "quantity": 3,
+    "unitPrice": 32.99,
+    "amount": 98.97
+   },
+   {
+    "description": "ARMADILHA P/ BARATAS",
+    "quantity": null,
+    "unitPrice": null,
+    "amount": 6.49
+   },
+   {
+    "description": "SACO PLASTICO LEVE UNIDADE",
+    "quantity": null,
+    "unitPrice": null,
+    "amount": 0.1
+   }
+  ],
+  "originalFile": "20210323_173522.jpg"
+ },
+ "autovidreira.pdf": {
+  "invoiceNumber": "FR N.129",
+  "date": "2019-05-31",
+  "supplierTaxId": "500483310",
+  "currency": "EUR",
+  "netAmount": 70.0,
+  "vat": 16.1,
+  "total": 86.1,
+  "lines": [
+   {
+    "description": "Espelho 4mm",
+    "quantity": 1,
+    "unitPrice": 86.1,
+    "amount": 86.1
+   }
+  ],
+  "originalFile": "20210428_205331.jpg"
+ }
+}

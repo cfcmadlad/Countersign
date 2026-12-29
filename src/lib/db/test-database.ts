@@ -4,7 +4,7 @@ import { connect, type Db } from "./client.ts";
 
 const url = process.env.TEST_DATABASE_URL ?? "postgres://postgres:test@localhost:54329/postgres";
 if (new URL(url).hostname !== "localhost") throw new Error("These tests erase the database, so they only run on localhost.");
-export const testDatabase = () => connect(url, 10);
+export const testDatabase = (onStatement?: (text: string) => void) => connect(url, 10, onStatement);
 
 /** Erases the local test database, then applies the real migrations and the sample history. */
 export async function emptyDatabaseWithHistory(sql: Db) {

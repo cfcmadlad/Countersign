@@ -46,12 +46,12 @@ again**, so an answer can never skip one.
 
 | Document | For |
 |---|---|
-| [DEMO.md](docs/DEMO.md) | What to click, in order |
 | [EVALUATION.md](docs/EVALUATION.md) | How well it works, and what is not tested yet |
 | [DECISIONS.md](DECISIONS.md) | Why it is built this way, with measurements |
 | [RULES.md](docs/RULES.md) | Every rule, compared with Oracle and CGST Rule 46 |
 | [CHOICES.md](docs/CHOICES.md) | Smaller choices that were not in the brief |
 | [PLAN.md](docs/PLAN.md) | Full process map and data model |
+| [BUILD_PLAN.md](docs/BUILD_PLAN.md) | The last round of work, step by step, with speed limits |
 
 ## Run it
 
