@@ -22,18 +22,19 @@ type RunRow = {
   fields: ExtractedInvoice;
 };
 
+/** Runs the rules without locking or saving anything, so a stage can show its own checks before the decision. */
+export async function previewRules(sql: Db, runId: string, today: string) {
+  return sql.begin(async (tx) => decide(await loadInput(tx, runId, await loadRun(tx, runId), today)).results);
+}
+
 /**
  * Decides one run. The vendor and the PO stay locked from the first read to the approval, so two
  * invoices approved at the same moment cannot both use the same balance.
  */
 export async function decideRun(sql: Db, runId: string, today: string): Promise<{ decision: Decision; sentence: string }> {
   return sql.begin(async (tx) => {
-    const [run] = await tx<RunRow[]>`
-      select r.workspace_id, r.status, r.decision, r.sentence, r.attempt, r.created_at, r.vendor_id, r.vendor_matched_by,
-             r.po_id, r.po_matched_by, r.hidden_text, i.fields
-      from runs r join invoices i on i.run_id = r.id
-      where r.id = ${runId} for update of r`;
-    if (!run) throw new Error(`Run ${runId} has no invoice to decide on.`);
+    await tx`select 1 from runs where id = ${runId} for update`;
+    const run = await loadRun(tx, runId);
     // A retry after a lost connection must not decide twice.
     if (run.status === "done") return { decision: run.decision!, sentence: run.sentence! };
 
@@ -79,6 +80,15 @@ export async function decideRun(sql: Db, runId: string, today: string): Promise<
     await tx`insert into audit_events ${tx({ runId, actor: "Rules engine", action: outcome.decision, reason: outcome.sentence })}`;
     return { decision: outcome.decision, sentence: outcome.sentence };
   });
+}
+
+async function loadRun(tx: Transaction, runId: string): Promise<RunRow> {
+  const [run] = await tx<RunRow[]>`
+    select r.workspace_id, r.status, r.decision, r.sentence, r.attempt, r.created_at, r.vendor_id, r.vendor_matched_by,
+           r.po_id, r.po_matched_by, r.hidden_text, i.fields
+    from runs r join invoices i on i.run_id = r.id where r.id = ${runId}`;
+  if (!run) throw new Error(`Run ${runId} has no invoice to decide on.`);
+  return run;
 }
 
 async function loadInput(tx: Transaction, runId: string, run: RunRow, today: string): Promise<RuleInput> {

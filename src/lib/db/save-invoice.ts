@@ -1,13 +1,14 @@
 import type { ExtractedInvoice } from "../reader/types.ts";
-import { itemsKey, toFacts } from "../rules/facts.ts";
+import { itemsKey, toFacts, type InvoiceFacts } from "../rules/facts.ts";
 import { lookAlikeKey } from "../rules/keys.ts";
 import type { Db } from "./client.ts";
 import { findPo, findVendor } from "./identify.ts";
 
-/** Stores what was read, then links the run to its vendor and PO. Safe to repeat: a person's choice is never replaced. */
-export async function saveInvoice(sql: Db, runId: string, fields: ExtractedInvoice) {
+// Each function is safe to repeat, and a person's choice of vendor or order is never replaced.
+
+/** Stores what was read. */
+export async function saveFields(sql: Db, runId: string, fields: ExtractedInvoice): Promise<InvoiceFacts> {
   const facts = toFacts(fields);
-  const [vendor, po] = await Promise.all([findVendor(sql, facts), findPo(sql, facts)]);
   const row = {
     fields: sql.json(fields),
     number: facts.number,
@@ -19,15 +20,34 @@ export async function saveInvoice(sql: Db, runId: string, fields: ExtractedInvoi
     totalMinor: facts.total,
     itemsKey: itemsKey(facts.lines),
   };
-  await sql.begin(async (tx) => {
-    const [run] = await tx<{ vendorId: number | null }[]>`
+  await sql`insert into invoices ${sql({ runId, ...row })} on conflict (run_id) do update set ${sql(row)}`;
+  return facts;
+}
+
+export async function linkVendor(sql: Db, runId: string, facts: InvoiceFacts) {
+  const vendor = await findVendor(sql, facts);
+  await sql`
+    with run as (
       update runs set
         vendor_id = case when vendor_matched_by = 'person' then vendor_id else ${vendor?.vendorId ?? null} end,
-        vendor_matched_by = case when vendor_matched_by = 'person' then 'person' else ${vendor?.matchedBy ?? null} end,
-        po_id = case when po_matched_by = 'person' then po_id else ${po?.poId ?? null} end,
-        po_matched_by = case when po_matched_by = 'person' then 'person' else ${po?.matchedBy ?? null} end
-      where id = ${runId} returning vendor_id`;
-    const saved = { ...row, vendorId: run!.vendorId };
-    await tx`insert into invoices ${tx({ runId, ...saved })} on conflict (run_id) do update set ${tx(saved)}`;
-  });
+        vendor_matched_by = case when vendor_matched_by = 'person' then 'person' else ${vendor?.matchedBy ?? null} end
+      where id = ${runId} returning id, vendor_id
+    )
+    update invoices i set vendor_id = run.vendor_id from run where i.run_id = run.id`;
+}
+
+export async function linkPo(sql: Db, runId: string, facts: InvoiceFacts) {
+  const po = await findPo(sql, facts);
+  await sql`
+    update runs set
+      po_id = case when po_matched_by = 'person' then po_id else ${po?.poId ?? null} end,
+      po_matched_by = case when po_matched_by = 'person' then 'person' else ${po?.matchedBy ?? null} end
+    where id = ${runId}`;
+}
+
+/** All three at once, for the sample history and tests. */
+export async function saveInvoice(sql: Db, runId: string, fields: ExtractedInvoice) {
+  const facts = await saveFields(sql, runId, fields);
+  await linkVendor(sql, runId, facts);
+  await linkPo(sql, runId, facts);
 }

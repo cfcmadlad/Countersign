@@ -2,6 +2,7 @@ import path from "node:path";
 import { createCanvas } from "@napi-rs/canvas";
 import { PDFDocument } from "pdf-lib";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
+import { PublicError } from "../errors.ts";
 
 // Finds text that a computer can read in a PDF but a person cannot see on the page.
 // We draw each page, then look at the pixels where every piece of text should be.
@@ -13,6 +14,7 @@ export type Inspection = {
   pageCount: number;
   kind: "text" | "scan";
   hidden: HiddenText[];
+  visibleText: string; // empty for a scan
   images: PageImage[];
 };
 
@@ -33,12 +35,12 @@ export async function inspectPdf(file: Uint8Array, maxPages: number): Promise<In
   try {
     const [pdf, textPdf] = await Promise.all([task.promise, textTask.promise]);
     if (pdf.numPages > maxPages) {
-      throw new Error(`This PDF has ${pdf.numPages} pages. The limit is ${maxPages}.`);
+      throw new PublicError(`This PDF has ${pdf.numPages} pages. The limit is ${maxPages}.`);
     }
 
     const hidden: HiddenText[] = [];
     const images: PageImage[] = [];
-    let hasText = false;
+    const visible: string[] = [];
 
     for (let number = 1; number <= pdf.numPages; number++) {
       const page = await pdf.getPage(number);
@@ -55,7 +57,6 @@ export async function inspectPdf(file: Uint8Array, maxPages: number): Promise<In
       const textPage = await textPdf.getPage(number);
       for (const item of (await textPage.getTextContent()).items) {
         if (!("str" in item) || !/[\p{L}\p{N}]/u.test(item.str)) continue;
-        hasText = true;
         const [a, b, c, d, x, y] = item.transform as [number, number, number, number, number, number];
         const size = Math.hypot(c, d);
         const direction = Math.hypot(a, b) || 1;
@@ -75,13 +76,14 @@ export async function inspectPdf(file: Uint8Array, maxPages: number): Promise<In
         };
         const reason = whyHidden(box, size, pixels, canvas.width, canvas.height);
         if (reason) hidden.push({ text: item.str, page: number, reason });
+        else visible.push(item.str);
       }
 
       images.push({ page: number, mimeType: "image/jpeg", data: await canvas.encode("jpeg", 90) });
       page.cleanup();
     }
 
-    return { pageCount: pdf.numPages, kind: hasText ? "text" : "scan", hidden, images };
+    return { pageCount: pdf.numPages, kind: visible.length || hidden.length ? "text" : "scan", hidden, visibleText: visible.join(" "), images };
   } finally {
     await Promise.all([task.destroy(), textTask.destroy()]);
   }
@@ -102,7 +104,7 @@ async function enlargePages(file: Uint8Array): Promise<Uint8Array> {
     }
     return await pdf.save();
   } catch {
-    throw new Error("This PDF is locked or damaged, so it cannot be checked. Ask for an unlocked copy.");
+    throw new PublicError("This PDF is locked or damaged, so it cannot be checked. Ask for an unlocked copy.");
   }
 }
 

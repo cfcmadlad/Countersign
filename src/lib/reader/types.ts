@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PublicError } from "../errors.ts";
 import type { PageImage } from "../pdf/inspect.ts";
 
 const field = (meaning: string) =>
@@ -53,8 +54,9 @@ export type ReadResult = {
 // The one interface between the app and any AI provider.
 export type InvoiceReader = (pages: PageImage[]) => Promise<ReadResult>;
 
-export class ReaderError extends Error {
+export class ReaderError extends PublicError {
   readonly reason: "rate-limited" | "unavailable" | "invalid-answer" | "refused";
+  attempts = 1; // failed calls also count toward the daily limit
   constructor(reason: ReaderError["reason"], message: string) {
     super(message);
     this.reason = reason;

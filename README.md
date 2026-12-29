@@ -19,6 +19,9 @@ You need Node 24.
 2. Copy `.env.example` to `.env.local` and fill it in. The file says where to find each key.
 3. `npm run dev`, then open http://localhost:3000
 
+If uploads fail with a certificate error, an antivirus program is probably checking your web traffic. Run
+`$env:NODE_USE_SYSTEM_CA=1` first, so that Node trusts the same certificates as Windows.
+
 Checks: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
 
 `npm run test:mutation` changes the rules on purpose, to check that the tests notice.

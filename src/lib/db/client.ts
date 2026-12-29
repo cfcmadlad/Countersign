@@ -4,6 +4,9 @@ import postgres from "postgres";
 export function connect(url: string, max = 5) {
   return postgres(url, {
     max,
+    ssl: new URL(url).hostname === "localhost" ? false : "require",
+    idle_timeout: 20,
+    max_pipeline: 1, // the pooler can lose replies when one connection sends several queries at once, and then hangs
     prepare: false, // Supabase's transaction pooler does not support prepared statements
     transform: postgres.camel,
     types: {

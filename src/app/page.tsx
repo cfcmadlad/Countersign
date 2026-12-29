@@ -1,13 +1,14 @@
+import { UploadForm } from "@/components/upload-form";
+
 export default function Home() {
   return (
-    <main className="mx-auto max-w-2xl px-6 py-20">
-      <h1 className="text-3xl font-semibold tracking-tight">Countersign</h1>
-      <p className="mt-3 text-lg text-slate-600">AI reads. Rules decide. People handle the exceptions.</p>
-      <p className="mt-8">
-        This app is being built. The first working part finds text hidden inside a PDF.{" "}
-        <a className="font-medium text-blue-700 underline" href="/api/checks/hidden-text">
-          Run the hidden-text check
-        </a>
+    <main className="mx-auto max-w-2xl px-4 py-14 sm:px-6">
+      <h1 className="text-3xl font-semibold tracking-tight">Check an invoice</h1>
+      <p className="mt-2 text-lg text-slate-600">AI reads. Rules decide. People handle the exceptions.</p>
+      <UploadForm />
+      <p className="mt-6 text-sm text-slate-600">
+        <strong className="font-medium text-slate-800">Use made-up invoices only.</strong> The AI runs on a free plan, where Google may review what is
+        sent. The companies, orders and bank accounts in this demo are fictional.
       </p>
     </main>
   );

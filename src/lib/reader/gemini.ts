@@ -38,6 +38,7 @@ export function geminiReader({ apiKey, model, waitsMs = WAITS_MS }: Settings): I
       try {
         return { ...(await readOnce(pages, apiKey, model)), attempts: attempt };
       } catch (error) {
+        if (error instanceof ReaderError) error.attempts = attempt;
         const pause = waitsMs[attempt - 1];
         const canRetry = error instanceof ReaderError && error.reason !== "refused";
         if (!canRetry || pause === undefined) throw error;

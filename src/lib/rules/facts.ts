@@ -37,7 +37,7 @@ export function realDate(text: string | null): string | null {
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(text) ? text : null;
 }
 
-const KEY_FIELDS = {
+export const KEY_FIELDS = {
   vendorTaxId: "tax ID",
   invoiceNumber: "invoice number",
   invoiceDate: "invoice date",

@@ -1,32 +1,16 @@
-import { readdir, readFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { seed } from "../seed/seed.ts";
 import { toExtracted } from "../seed/invoice.ts";
 import type { SeedInvoice } from "../seed/data.ts";
 import { clearRejectedCopy } from "./clear-copy.ts";
-import { connect } from "./client.ts";
 import { decideRun } from "./decide-run.ts";
 import { saveInvoice } from "./save-invoice.ts";
+import { emptyDatabaseWithHistory, testDatabase } from "./test-database.ts";
 
-const url = process.env.TEST_DATABASE_URL ?? "postgres://postgres:test@localhost:54329/postgres";
-if (new URL(url).hostname !== "localhost") throw new Error("These tests erase the database, so they only run on localhost.");
-const sql = connect(url, 10);
+const sql = testDatabase();
 const today = "2026-12-29";
 
-beforeAll(async () => {
-  // Supabase provides these roles and the publication. Plain Postgres does not.
-  await sql.unsafe(`
-    set client_min_messages = warning;
-    drop schema public cascade; create schema public; grant usage on schema public to public;
-    do $$ begin create role anon; exception when duplicate_object then null; end $$;
-    do $$ begin create role authenticated; exception when duplicate_object then null; end $$;
-    drop publication if exists supabase_realtime; create publication supabase_realtime;`);
-  for (const file of (await readdir("supabase/migrations")).sort()) {
-    await sql.unsafe(await readFile(`supabase/migrations/${file}`, "utf8"));
-  }
-  await seed(sql);
-});
+beforeAll(() => emptyDatabaseWithHistory(sql));
 afterAll(() => sql.end());
 
 // Housings cost ₹1,250 and shields ₹900. The history leaves 156 housings, 150 shields and ₹3,35,000 up to the limit.
