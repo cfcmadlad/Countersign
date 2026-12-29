@@ -30,3 +30,10 @@ package. All AI code sits behind one interface, `InvoiceReader`, so the provider
 ## Versions held back
 
 TypeScript is 6.0, not 7, because the current lint tools do not support 7.
+
+## Measurements
+
+| Date | What | Where | Result |
+|---|---|---|---|
+| 29 Dec 2026 | Draw one page and check for hidden text | Vercel, Mumbai | 615 ms first time, then 270 and 288 ms |
+| 29 Dec 2026 | Picture sent to the AI | One page | 85 KB |
