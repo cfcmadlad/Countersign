@@ -37,3 +37,11 @@ TypeScript is 6.0, not 7, because the current lint tools do not support 7.
 |---|---|---|---|
 | 29 Dec 2026 | Draw one page and check for hidden text | Vercel, Mumbai | 615 ms first time, then 270 and 288 ms |
 | 29 Dec 2026 | Picture sent to the AI | One page | 85 KB |
+| 29 Dec 2026 | AI reads one clean invoice, `gemini-3.5-flash-lite` | Developer's PC, 4 runs | 3.1, 3.8 and 4.5 s; 6.4 s when the first try failed and was repeated |
+| 29 Dec 2026 | Tokens for that invoice | Same 4 runs | 1,201 in and 1,268 out, for each successful answer |
+
+All 4 runs gave no hidden text to the AI. The last 3 were compared field by field and were identical
+and correct. This is one clean sample; difficult scans are measured in the evaluation.
+
+**Target for a whole run: under 10 seconds** for a one-page invoice when the AI answers first time.
+Reading takes up to about 5 seconds, which leaves 5 for everything else.
