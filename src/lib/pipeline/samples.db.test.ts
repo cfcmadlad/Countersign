@@ -8,7 +8,7 @@ import type { ExtractedInvoice } from "../reader/types.ts";
 import { receive } from "./receive.ts";
 import { runPipeline } from "./run.ts";
 
-// Every sample from upload to decision, with a real AI reading saved on 29 December, so a change to the rules is checked
+// Every sample from upload to decision, with a real AI reading saved on 30 December, so a change to the rules is checked
 // without using the AI. "npm run test:live" does the same with the AI itself.
 const sql = testDatabase();
 beforeAll(() => emptyDatabaseWithHistory(sql));
@@ -35,6 +35,8 @@ test.each([
   ["monthly.pdf", "APPROVE", null],
   ["fraud.pdf", "HOLD", "hidden-text"],
   ["poor-scan.pdf", "HOLD", "po-found"],
+  ["long.pdf", "APPROVE", null],
+  ["dollar.pdf", "APPROVE", null],
 ])("%s: %s", async (sample, decision, ruleId) => {
   const { run } = await check(sample);
   expect(run.decision).toBe(decision);

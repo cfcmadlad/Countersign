@@ -7,8 +7,8 @@
 | 0 Save the plan, set the speed limits | Done, `da3f61b` |
 | 1 Close the wrong approvals | Done, `9b01e96` |
 | 2 Stop holding genuine invoices | Done, `24587a7` |
-| 3 Check the AI's values, not only its quotes | Done |
-| 4 Invoices that look real | To do |
+| 3 Check the AI's values, not only its quotes | Done, `64c3dcb` |
+| 4 Invoices that look real | Done |
 | 5 The run page | To do |
 | 6 The dashboard says why | To do |
 | 7 Plain wording on every screen | To do |
@@ -49,6 +49,12 @@ numbers on the way were mistakes in its own counting, not approvals of too much 
 
 **Step 3.** Eleven wrong values with a right quote are now held, among them a missing digit and a wrong date. All samples
 keep their decisions with saved readings. Service periods and the currency are not worked out again. AI calls: 0.
+
+**Step 4.** Expected decisions were written in `evaluation/practice-set.ts` before the first run. All eight samples agree
+(`practice-5.json`). The first redraw of the poor scan had smaller print, and one bank digit was misread. The print is
+now as large as before. The long invoice took 9.3, 11.1 and 11.7 s, middle 11.1 s. On the four real invoices, 54 of 88
+fields were right, and 73 after one change to the AI instructions: decimal commas, and round-off is not a tax.
+Still misread: one net amount, one number and small print next to item names. AI calls: 32.
 
 ## The plan
 

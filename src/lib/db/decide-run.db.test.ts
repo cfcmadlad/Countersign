@@ -55,12 +55,12 @@ test("two copies sent at the same moment are not both approved", async () => {
 test("440 units and then 360 more are not both approved when 440 were ordered", async () => {
   const workspace = randomUUID();
   const boxes = (number: string, quantity: number): SeedInvoice => ({
-    vendor: "tunga", number, date: "2026-12-20", po: "PO-1057", currency: "INR", tax: "cgst-sgst", lines: [["Terminal box", quantity, 100]],
+    vendor: "tunga", number, date: "2026-12-20", po: "PO-1099", currency: "INR", tax: "cgst-sgst", lines: [["Terminal box", quantity, 100]],
   });
   // An order with room for the money of both invoices, so that only the quantity can stop the second one.
   const [order] = await sql`
     insert into purchase_orders (number, number_key, vendor_id, currency, value_minor, status, gst_rate_bps, start_date, end_date)
-    select 'PO-1057', 'PO1057', id, 'INR', 14400000, 'open', 1800, '2026-11-01', '2027-03-31' from vendors where name like 'Tunga%' returning id`;
+    select 'PO-1099', 'PO1099', id, 'INR', 14400000, 'open', 1800, '2026-11-01', '2027-03-31' from vendors where name like 'Tunga%' returning id`;
   await sql`insert into po_lines values (${order!.id}, 1, 'Terminal box', 440, 10000), (${order!.id}, 2, 'Cooling fan', 1000, 10000)`;
 
   // A held invoice uses nothing up: this one bills 441.

@@ -1,0 +1,243 @@
+{
+  "group": "real-tuning",
+  "date": "2026-12-29T18:54:04.682Z",
+  "model": "gemini-3.5-flash-lite",
+  "commit": "64c3dcb",
+  "results": [
+    {
+      "file": "ferragens-combro.pdf",
+      "asExpected": null,
+      "compared": 20,
+      "wrong": [
+        {
+          "key": "currency",
+          "printed": "EUR",
+          "read": null
+        }
+      ],
+      "values": {
+        "vendorName": "JMTD-FERRAGENS DO COMBRO LDA",
+        "vendorTaxId": "513350535",
+        "invoiceNumber": "A/29567",
+        "invoiceDate": "2019-03-04",
+        "servicePeriodStart": null,
+        "servicePeriodEnd": null,
+        "poReference": null,
+        "currency": null,
+        "taxableValue": "66.26",
+        "cgst": null,
+        "sgst": null,
+        "igst": null,
+        "otherTax": "15.24",
+        "total": "81.50",
+        "bankAccountNumber": null,
+        "bankCode": null,
+        "line 1 description": "Chave Universal Especial",
+        "line 1 quantity": "9",
+        "line 1 unitPrice": "1.50",
+        "line 1 amount": "13.50",
+        "line 2 description": "Chave Pontos",
+        "line 2 quantity": "6",
+        "line 2 unitPrice": "9.00",
+        "line 2 amount": "54.00",
+        "line 3 description": "1Cx. Buchas de Plastico",
+        "line 3 quantity": "2",
+        "line 3 unitPrice": "7.00",
+        "line 3 amount": "14.00",
+        "items": "3"
+      }
+    },
+    {
+      "file": "rogerio-pais.pdf",
+      "asExpected": null,
+      "compared": 24,
+      "wrong": [
+        {
+          "key": "line 1 description",
+          "printed": "Misturadora pedal",
+          "read": "1 Misturadora pedal t\\ITA"
+        },
+        {
+          "key": "line 1 unitPrice",
+          "printed": null,
+          "read": "69.00"
+        },
+        {
+          "key": "line 2 description",
+          "printed": "Cimento Escuro 1 Kg",
+          "read": "3 Cimento Escuro 1 Kg"
+        },
+        {
+          "key": "line 3 description",
+          "printed": "Areia amarela 5 lts",
+          "read": "2 Areia amarela 5 lts"
+        },
+        {
+          "key": "line 4 description",
+          "printed": "Gamelas p\\ argamassa",
+          "read": "1 Gamelas p\\ argamassa pe"
+        },
+        {
+          "key": "line 4 unitPrice",
+          "printed": null,
+          "read": "4.20"
+        }
+      ],
+      "values": {
+        "vendorName": "ROGERIO PAIS, LDA",
+        "vendorTaxId": "500544000",
+        "invoiceNumber": "FS 1A1901/3839",
+        "invoiceDate": "2019-05-15",
+        "servicePeriodStart": null,
+        "servicePeriodEnd": null,
+        "poReference": null,
+        "currency": "EUR",
+        "taxableValue": "66.99",
+        "cgst": null,
+        "sgst": null,
+        "igst": null,
+        "otherTax": "15.41",
+        "total": "82.40",
+        "bankAccountNumber": null,
+        "bankCode": null,
+        "line 1 description": "1 Misturadora pedal t\\ITA",
+        "line 1 quantity": "1.00",
+        "line 1 unitPrice": "69.00",
+        "line 1 amount": "69.00",
+        "line 2 description": "3 Cimento Escuro 1 Kg",
+        "line 2 quantity": "3.00",
+        "line 2 unitPrice": "1.60",
+        "line 2 amount": "4.80",
+        "line 3 description": "2 Areia amarela 5 lts",
+        "line 3 quantity": "2.00",
+        "line 3 unitPrice": "2.20",
+        "line 3 amount": "4.40",
+        "line 4 description": "1 Gamelas p\\ argamassa pe",
+        "line 4 quantity": "1.00",
+        "line 4 unitPrice": "4.20",
+        "line 4 amount": "4.20",
+        "items": "4"
+      }
+    },
+    {
+      "file": "m-bricolage.pdf",
+      "asExpected": null,
+      "compared": 32,
+      "wrong": [
+        {
+          "key": "taxableValue",
+          "printed": "94.82",
+          "read": "116.63"
+        },
+        {
+          "key": "line 1 description",
+          "printed": "REMOVEDOR BOLORES E FUNGOS UHU 0.5L",
+          "read": "REMOVEDOR BOLORES E FUNGOS UHU 0.5L J* 4026700435405"
+        },
+        {
+          "key": "line 2 description",
+          "printed": "PO ANTI-BARATAS E FORMIGAS 100 GRS",
+          "read": "PO ANTI-BARATAS E FORMIGAS 100 GRS J 5600389560031"
+        },
+        {
+          "key": "line 3 description",
+          "printed": "FECHO NADIRE A FACE F/ZINC N1",
+          "read": "FECHO NADIRE A FACE F/ZINC N1 J 56003943310981"
+        },
+        {
+          "key": "line 4 description",
+          "printed": "MINI CHAVEIRO C/COMB ACCESS CNM5401EURD",
+          "read": "MINI CHAVEIRO C/COMB ACCESS CNM5401EURD J 3520190922380"
+        },
+        {
+          "key": "line 5 description",
+          "printed": "ARMADILHA P/ BARATAS",
+          "read": "ARMADILHA P/ BARATAS J 5605313060991"
+        },
+        {
+          "key": "line 6 description",
+          "printed": "SACO PLASTICO LEVE UNIDADE",
+          "read": "SACO PLASTICO LEVE UNIDADE J 200049514500"
+        }
+      ],
+      "values": {
+        "vendorName": "M BRICOLAGE S.A.",
+        "vendorTaxId": "506848558",
+        "invoiceNumber": "FS 201901208/029843",
+        "invoiceDate": "2019-07-16",
+        "servicePeriodStart": null,
+        "servicePeriodEnd": null,
+        "poReference": null,
+        "currency": "EUR",
+        "taxableValue": "116.63",
+        "cgst": null,
+        "sgst": null,
+        "igst": null,
+        "otherTax": "21.81",
+        "total": "116.63",
+        "bankAccountNumber": null,
+        "bankCode": null,
+        "line 1 description": "REMOVEDOR BOLORES E FUNGOS UHU 0.5L J* 4026700435405",
+        "line 1 quantity": null,
+        "line 1 unitPrice": null,
+        "line 1 amount": "3.99",
+        "line 2 description": "PO ANTI-BARATAS E FORMIGAS 100 GRS J 5600389560031",
+        "line 2 quantity": null,
+        "line 2 unitPrice": null,
+        "line 2 amount": "2.99",
+        "line 3 description": "FECHO NADIRE A FACE F/ZINC N1 J 56003943310981",
+        "line 3 quantity": null,
+        "line 3 unitPrice": null,
+        "line 3 amount": "4.09",
+        "line 4 description": "MINI CHAVEIRO C/COMB ACCESS CNM5401EURD J 3520190922380",
+        "line 4 quantity": "3.00",
+        "line 4 unitPrice": "32.99",
+        "line 4 amount": "98.97",
+        "line 5 description": "ARMADILHA P/ BARATAS J 5605313060991",
+        "line 5 quantity": null,
+        "line 5 unitPrice": null,
+        "line 5 amount": "6.49",
+        "line 6 description": "SACO PLASTICO LEVE UNIDADE J 200049514500",
+        "line 6 quantity": null,
+        "line 6 unitPrice": null,
+        "line 6 amount": "0.10",
+        "items": "6"
+      }
+    },
+    {
+      "file": "autovidreira.pdf",
+      "asExpected": null,
+      "compared": 12,
+      "wrong": [
+        {
+          "key": "invoiceNumber",
+          "printed": "FR N.129",
+          "read": "FR 2019S/129"
+        }
+      ],
+      "values": {
+        "vendorName": "Autovidreira, LDA",
+        "vendorTaxId": "500483310",
+        "invoiceNumber": "FR 2019S/129",
+        "invoiceDate": "2019-05-31",
+        "servicePeriodStart": null,
+        "servicePeriodEnd": null,
+        "poReference": null,
+        "currency": "EUR",
+        "taxableValue": "70.00",
+        "cgst": null,
+        "sgst": null,
+        "igst": null,
+        "otherTax": "16.10",
+        "total": "86.10",
+        "bankAccountNumber": null,
+        "bankCode": null,
+        "line 1 description": "Espelho 4mm",
+        "line 1 quantity": "1.00",
+        "line 1 unitPrice": "86.10",
+        "line 1 amount": "86.10",
+        "items": "1"
+      }
+    }
+  ]
+}

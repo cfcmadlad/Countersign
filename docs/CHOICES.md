@@ -114,3 +114,7 @@ comparing others. Technical reasons are in [DECISIONS.md](../DECISIONS.md).
 | 75 | The value is compared with its copied text on scans too | Only on PDFs with text | It needs no PDF text, and catches the AI contradicting itself. The other half stays "not available" on a scan |
 | 76 | An amount such as 118.000 with three digits after the separator is read as thousands | Ask a person | Our currencies have two decimals, so three digits are never cents |
 | 77 | The PDF check uses its own whole-word search, not `find-text.ts` | Use the same function | That one works on pieces with positions, and refuses "INR2,000", where letters touch the amount |
+| 78 | Freight is a line of the order, with the service code 9965 | A freight rule | An ordered line already has a quantity, price and limit. A rule of its own would be a seventeenth rule |
+| 79 | Three Indian layouts: boxed form, colour band, letterhead. A fourth for the dollar invoice | One layout per vendor | These are the common shapes, and the scans need the larger print of the letterhead |
+| 80 | The samples have their own drawing code. The printed test set keeps the old one | Change the old one | The printed set must not change before it is photographed |
+| 81 | The QR code is drawn by a small library that only the scripts use | Draw a fake pattern | A fake pattern cannot say that the invoice is fictional |

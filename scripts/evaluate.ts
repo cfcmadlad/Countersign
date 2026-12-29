@@ -1,6 +1,6 @@
 // Runs one group of test invoices through the real pipeline and the real AI, on the local test database.
-//   npm run evaluate practice | photos | friend | fatura
-// Every group except practice is run after the rules and AI instructions are frozen and committed. Each run is kept.
+//   npm run evaluate practice | real-tuning | photos | friend | fatura
+// Practice and real-tuning are for improving the reading. Every other group is run after the rules and AI instructions are frozen and committed. Each run is kept.
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
@@ -16,6 +16,7 @@ import { geminiReader } from "../src/lib/reader/gemini.ts";
 import type { ExtractedField, ExtractedInvoice } from "../src/lib/reader/types.ts";
 import { toExtracted } from "../src/lib/seed/invoice.ts";
 import type { PrintedInvoice } from "./draw-invoice.ts";
+import type { SampleInvoice } from "./draw-sample.ts";
 
 type Values = Record<string, string | null>;
 type Item = { file: string; path: string; expected?: Expected; fields?: Values };
@@ -33,12 +34,12 @@ function flatten(invoice: ExtractedInvoice): Values {
   return { ...values, items: String(lineItems.length) };
 }
 
-function printedValues({ bankAccount, ...invoice }: PrintedInvoice): Values {
+function printedValues({ bankAccount, ...invoice }: PrintedInvoice | SampleInvoice): Values {
   const values = flatten(toExtracted({ ...invoice, po: invoice.po ?? "" }));
   return { ...values, poReference: invoice.po, ...(bankAccount && { bankAccountNumber: bankAccount }) };
 }
 
-const ours = (folder: string, set: { file: string; invoice: PrintedInvoice; expected: Expected }[], rename = (file: string) => file): Item[] =>
+const ours = (folder: string, set: { file: string; invoice: PrintedInvoice | SampleInvoice; expected: Expected }[], rename = (file: string) => file): Item[] =>
   set.map(({ file, invoice, expected }) => ({ file: rename(file), path: `${folder}/${rename(file)}.pdf`, expected, fields: printedValues(invoice) }));
 
 const groups: Record<string, () => Item[]> = {
@@ -48,24 +49,51 @@ const groups: Record<string, () => Item[]> = {
   friend: () => [1, 2, 3, 4, 5, 6].map((n) => ({ file: `friend-${n}`, path: `evaluation/friend/friend-${n}.pdf` })),
   fatura: () => faturaSet.map(({ file, fields }) => ({ file, path: `evaluation/fatura/${file}.pdf`, fields })),
 };
-const items = groups[group]?.();
-if (!items) throw new Error(`Choose a group: ${Object.keys(groups).join(", ")}.`);
-if (group !== "practice" && git("status", "--porcelain", "src")) throw new Error("Commit the frozen rules and AI instructions first.");
+/** The answers typed from the pictures of the real invoices. Their only tax is Portuguese VAT, which is our "other tax". */
+type RealAnswer = {
+  invoiceNumber: string; date: string; supplierTaxId: string; currency: string; netAmount: number; vat: number; total: number;
+  lines: { description: string; quantity: number | null; unitPrice: number | null; amount: number }[];
+};
+async function realInvoices(): Promise<Item[]> {
+  const answers = JSON.parse(await readFile("evaluation/real-tuning/answers.json", "utf8")) as Record<string, RealAnswer>;
+  const text = (n: number | null) => n?.toFixed(2) ?? null;
+  return Object.entries(answers).map(([file, a]) => ({
+    file, path: `evaluation/real-tuning/${file}`,
+    fields: {
+      invoiceNumber: a.invoiceNumber, invoiceDate: a.date, vendorTaxId: a.supplierTaxId, currency: a.currency,
+      taxableValue: text(a.netAmount), otherTax: text(a.vat), total: text(a.total), items: String(a.lines.length),
+      ...Object.fromEntries(a.lines.flatMap((line, i) => [
+        [`line ${i + 1} description`, line.description], [`line ${i + 1} quantity`, text(line.quantity)],
+        [`line ${i + 1} unitPrice`, text(line.unitPrice)], [`line ${i + 1} amount`, text(line.amount)],
+      ])),
+    },
+  }));
+}
+const readingOnly = group === "fatura" || group === "real-tuning";
+const items = group === "real-tuning" ? await realInvoices() : groups[group]?.();
+if (!items) throw new Error(`Choose a group: ${[...Object.keys(groups), "real-tuning"].join(", ")}.`);
+if (group !== "practice" && group !== "real-tuning" && git("status", "--porcelain", "src")) throw new Error("Commit the frozen rules and AI instructions first.");
 
 // Letter case, spaces and the commas in an amount do not matter: 1,80,000.00 equals 180000. Everything else must be exact.
 const tidy = (text: string | null) =>
-  text && /^[1-9][\d,]*(\.\d+)?$/.test(text) ? String(Number(text.replaceAll(",", ""))) : (text?.replaceAll(/\s+/g, " ").trim().toLowerCase() ?? null);
+  text && /^(0|[1-9][\d,]*)(\.\d+)?$/.test(text) ? String(Number(text.replaceAll(",", ""))) : (text?.replaceAll(/\s+/g, " ").trim().toLowerCase() ?? null);
 const same = (a: string | null, b: string | null) => tidy(a) === tidy(b);
 
-const read = geminiReader({ apiKey, model });
+const gemini = geminiReader({ apiKey, model });
+const readings: Record<string, ExtractedInvoice> = {}; // what the AI returned, before any check of ours
 const sql = testDatabase();
-await emptyDatabaseWithHistory(sql);
+if (!readingOnly) await emptyDatabaseWithHistory(sql);
 
 async function runOne({ file, path, expected, fields }: Item) {
+  const read: typeof gemini = async (pages) => {
+    const result = await gemini(pages);
+    readings[`${file}.pdf`] = result.invoice;
+    return result;
+  };
   const pdf = new Uint8Array(await readFile(path));
   let values: Values;
   let outcome: { decision: string | null; askedOf: string | null; sentence: string | null; seconds: number } | undefined;
-  if (group === "fatura") {
+  if (readingOnly) {
     values = flatten((await read((await inspectPdf(pdf, 5)).images)).invoice);
   } else {
     // Every invoice starts in a workspace of its own, with only the sample history.
@@ -95,3 +123,5 @@ let name = `evaluation/results/${group}`;
 for (let i = 2; existsSync(`${name}.json`); i++) name = `evaluation/results/${group}-${i}`;
 await writeFile(`${name}.json`, JSON.stringify({ group, date: new Date().toISOString(), model, commit: git("rev-parse", "--short", "HEAD"), results }, null, 2) + "\n");
 console.log(`Saved to ${name}.json`);
+// The tests replay these readings, so that a change to the rules is checked against every sample without the AI.
+if (group === "practice") await writeFile("evaluation/sample-readings.json", JSON.stringify(readings, null, 1) + "\n");

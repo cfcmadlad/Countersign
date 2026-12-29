@@ -4,7 +4,7 @@ Takes an invoice PDF and gives a clear, reasoned decision: approve, hold or reje
 
 **AI reads. Rules decide. People handle the exceptions.**
 
-**Try it: https://invoice-desk-delta.vercel.app** (no login, six samples ready to click)
+**Try it: https://invoice-desk-delta.vercel.app** (no login, eight samples ready to click)
 
 ## The problem
 
@@ -115,3 +115,9 @@ refuses to run against anything but localhost:
 ## Credits
 
 Four pages in `evaluation/fatura` come from [FATURA](https://zenodo.org/records/10371464), licence CC BY 4.0.
+
+The four real invoices in `evaluation/real-tuning` come from Francisco Cruz and Mauro Castelli,
+[Dataset of invoices and receipts including annotation of relevant fields](https://zenodo.org/records/6371710), 2022,
+licence CC BY 4.0. They were cropped and made smaller, and personal details are covered.
+
+GST codes and rates on the samples: [docs/HSN.md](docs/HSN.md).

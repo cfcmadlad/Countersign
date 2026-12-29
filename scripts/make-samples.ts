@@ -1,12 +1,12 @@
 import { writeFile } from "node:fs/promises";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
-import { drawInvoice } from "./draw-invoice.ts";
+import { drawSample } from "./draw-sample.ts";
 import { practiceSet } from "../evaluation/practice-set.ts";
 import { scan } from "./scan.ts";
 import { vendors } from "../src/lib/seed/data.ts";
 
 for (const { file, worn, invoice } of practiceSet) {
-  const pdf = await drawInvoice(invoice);
+  const pdf = await drawSample(invoice);
   await writeFile(`public/samples/${file}.pdf`, worn ? await scan(pdf, worn) : pdf);
 }
 

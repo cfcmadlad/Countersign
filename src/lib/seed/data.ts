@@ -38,7 +38,8 @@ export type VendorKey = keyof typeof vendors;
 
 type SeedPo = {
   number: string; vendor: VendorKey; currency: string; status?: "closed"; recurring?: true; startDate: string;
-  lines: [description: string, quantity: number, unitPrice: number][]; // unit price in rupees or dollars
+  // The unit price is in rupees or dollars. The GST rate is only given when it is not the usual 18%.
+  lines: [description: string, quantity: number, unitPrice: number, gstRate?: number][];
 };
 export const purchaseOrders: SeedPo[] = [
   { number: "PO-1042", vendor: "kaveri", currency: "INR", startDate: "2026-10-01", lines: [["Bearing housing, cast iron", 440, 1250], ["Motor end shield", 500, 900]] },
@@ -56,12 +57,26 @@ export const purchaseOrders: SeedPo[] = [
   { number: "PO-1054", vendor: "redwood", currency: "USD", startDate: "2026-12-01", lines: [["Rotary encoder RE-40", 40, 240]] },
   { number: "PO-1055", vendor: "alderbay", currency: "USD", recurring: true, startDate: "2026-04-01", lines: [["CAD software subscription, monthly", 12, 1200]] },
   { number: "PO-1056", vendor: "nandi", currency: "INR", recurring: true, startDate: "2026-04-01", lines: [["Monthly security guard service", 12, 30000]] },
+  {
+    number: "PO-1057", vendor: "tunga", currency: "INR", startDate: "2026-12-05",
+    lines: [
+      ["MCB 3 pole, C curve, 32 A", 24, 640],
+      ["Contactor 3 pole, 25 A, 230 V coil", 10, 1850],
+      ["Copper control cable 4 core, 1.5 sq mm", 500, 78],
+      ["PVC conduit 25 mm, 3 m length", 120, 92],
+      ["LED batten light 20 W", 40, 320],
+      ["PVC insulating tape 19 mm, roll", 100, 18],
+      ["Solar lantern 10 W", 20, 1450, 5],
+      ["Solar panel 100 W", 12, 3200, 5],
+      ["Freight and delivery", 1, 2500],
+    ],
+  },
 ];
 
 export type SeedInvoice = {
   vendor: VendorKey; number: string; date: string; po: string; currency: "INR" | "USD";
   tax: "cgst-sgst" | "igst" | "none"; period?: [start: string, end: string];
-  lines: [description: string, quantity: number, unitPrice: number][];
+  lines: [description: string, quantity: number, unitPrice: number, gstRate?: number][];
 };
 // Oldest first. The decisions are not written here: the seed script runs the real rules on each one.
 export const pastInvoices: SeedInvoice[] = [

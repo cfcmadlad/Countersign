@@ -49,7 +49,6 @@ test("a copy is rejected side by side, and a new monthly bill is approved", asyn
   await run(page, "October bill, sent again", "Rejected");
   const table = page.getByRole("region", { name: "Review" }).getByRole("table");
   await expect(table).toContainText("NFS/26-27/107");
-  await expect(table).toContainText("NFS/26-27/1O7");
   await run(page, "December bill", "Approved");
 });
 

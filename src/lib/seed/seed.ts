@@ -34,9 +34,9 @@ export async function seed(sql: Db) {
       )} returning id, number`;
     await tx`insert into po_lines ${tx(
       purchaseOrders.flatMap((po) =>
-        po.lines.map(([description, quantity, price], index) => ({
+        po.lines.map(([description, quantity, price, gstRate], index) => ({
           poId: poRows.find((row) => row.number === po.number)!.id,
-          lineNo: index + 1, description, quantity, unitPriceMinor: price * 100,
+          lineNo: index + 1, description, quantity, unitPriceMinor: price * 100, gstRateBps: gstRate === undefined ? null : gstRate * 100,
         })),
       ),
     )}`;

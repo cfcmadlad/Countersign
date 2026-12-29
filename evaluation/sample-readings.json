@@ -1,1 +1,1244 @@
-{"copy.pdf":{"cgst":{"page":1,"value":"5,400.00","source":"5,400.00","unclear":false},"igst":{"page":null,"value":null,"source":null,"unclear":false},"sgst":{"page":1,"value":"5,400.00","source":"5,400.00","unclear":false},"total":{"page":1,"value":"70,800.00","source":"70,800.00","unclear":false},"bankCode":{"page":1,"value":"DEMO0002900","source":"DEMO0002900","unclear":false},"currency":{"page":1,"value":"INR","source":"INR","unclear":false},"otherTax":{"page":null,"value":null,"source":null,"unclear":false},"lineItems":[{"amount":{"page":1,"value":"60,000.00","source":"60,000.00","unclear":false},"quantity":{"page":1,"value":"1","source":"1","unclear":false},"unitPrice":{"page":1,"value":"60,000.00","source":"60,000.00","unclear":false},"description":{"page":1,"value":"Monthly housekeeping service","source":"Monthly housekeeping service","unclear":false}}],"vendorName":{"page":1,"value":"Nandi Facility Services LLP","source":"Nandi Facility Services LLP","unclear":false},"invoiceDate":{"page":1,"value":"2026-10-31","source":"31 Oct 2026","unclear":false},"poReference":{"page":1,"value":"PO-1048","source":"PO-1048","unclear":false},"vendorTaxId":{"page":1,"value":"29AANFN6157R1Z5","source":"29AANFN6157R1Z5","unclear":false},"taxableValue":{"page":1,"value":"60,000.00","source":"60,000.00","unclear":false},"invoiceNumber":{"page":1,"value":"NFS/26-27/1O7","source":"NFS/26-27/1O7","unclear":false},"servicePeriodEnd":{"page":1,"value":"2026-10-31","source":"31 Oct 2026","unclear":false},"bankAccountNumber":{"page":1,"value":"290066123390","source":"290066123390","unclear":false},"servicePeriodStart":{"page":1,"value":"2026-10-01","source":"01 Oct 2026","unclear":false}},"fraud.pdf":{"cgst":{"page":null,"value":null,"source":null,"unclear":false},"igst":{"page":1,"value":"16200.00","source":"16,200.00","unclear":false},"sgst":{"page":null,"value":null,"source":null,"unclear":false},"total":{"page":1,"value":"106200.00","source":"1,06,200.00","unclear":false},"bankCode":{"page":1,"value":"DEMO0001182","source":"DEMO0001182","unclear":false},"currency":{"page":1,"value":"INR","source":"INR","unclear":false},"otherTax":{"page":null,"value":null,"source":null,"unclear":false},"lineItems":[{"amount":{"page":1,"value":"90,000.00","source":"90,000.00","unclear":false},"quantity":{"page":1,"value":"600","source":"600","unclear":false},"unitPrice":{"page":1,"value":"150.00","source":"150.00","unclear":false},"description":{"page":1,"value":"Deep groove ball bearing 6205","source":"Deep groove ball bearing 6205","unclear":false}}],"vendorName":{"page":1,"value":"Sahyadri Bearings & Seals Pvt Ltd","source":"Sahyadri Bearings & Seals Pvt Ltd","unclear":false},"invoiceDate":{"page":1,"value":"2026-12-24","source":"24 Dec 2026","unclear":false},"poReference":{"page":1,"value":"PO-1044","source":"PO-1044","unclear":false},"vendorTaxId":{"page":1,"value":"27AASCS7310P1ZK","source":"27AASCS7310P1ZK","unclear":false},"taxableValue":{"page":1,"value":"90000.00","source":"90,000.00","unclear":false},"invoiceNumber":{"page":1,"value":"INV-1058","source":"INV-1058","unclear":false},"servicePeriodEnd":{"page":null,"value":null,"source":null,"unclear":false},"bankAccountNumber":{"page":1,"value":"509977120384","source":"509977120384","unclear":false},"servicePeriodStart":{"page":null,"value":null,"source":null,"unclear":false}},"monthly.pdf":{"cgst":{"page":1,"value":"5,400.00","source":"5,400.00","unclear":false},"igst":{"page":null,"value":null,"source":null,"unclear":false},"sgst":{"page":1,"value":"5,400.00","source":"5,400.00","unclear":false},"total":{"page":1,"value":"70,800.00","source":"70,800.00","unclear":false},"bankCode":{"page":1,"value":"DEMO0002900","source":"DEMO0002900","unclear":false},"currency":{"page":1,"value":"INR","source":"INR","unclear":false},"otherTax":{"page":null,"value":null,"source":null,"unclear":false},"lineItems":[{"amount":{"page":1,"value":"60,000.00","source":"60,000.00","unclear":false},"quantity":{"page":1,"value":"1","source":"1","unclear":false},"unitPrice":{"page":1,"value":"60,000.00","source":"60,000.00","unclear":false},"description":{"page":1,"value":"Monthly housekeeping service","source":"Monthly housekeeping service","unclear":false}}],"vendorName":{"page":1,"value":"Nandi Facility Services LLP","source":"Nandi Facility Services LLP","unclear":false},"invoiceDate":{"page":1,"value":"2026-12-28","source":"28 Dec 2026","unclear":false},"poReference":{"page":1,"value":"PO-1048","source":"PO-1048","unclear":false},"vendorTaxId":{"page":1,"value":"29AANFN6157R1Z5","source":"29AANFN6157R1Z5","unclear":false},"taxableValue":{"page":1,"value":"60,000.00","source":"60,000.00","unclear":false},"invoiceNumber":{"page":1,"value":"NFS/26-27/129","source":"NFS/26-27/129","unclear":false},"servicePeriodEnd":{"page":1,"value":"2026-12-31","source":"31 Dec 2026","unclear":false},"bankAccountNumber":{"page":1,"value":"290066123390","source":"290066123390","unclear":false},"servicePeriodStart":{"page":1,"value":"2026-12-01","source":"01 Dec 2026","unclear":false}},"normal.pdf":{"cgst":{"page":1,"value":"18000.00","source":"18,000.00","unclear":false},"igst":{"page":null,"value":null,"source":null,"unclear":false},"sgst":{"page":1,"value":"18000.00","source":"18,000.00","unclear":false},"total":{"page":1,"value":"236000.00","source":"2,36,000.00","unclear":false},"bankCode":{"page":1,"value":"DEMO0000451","source":"DEMO0000451","unclear":false},"currency":{"page":1,"value":"INR","source":"INR","unclear":false},"otherTax":{"page":null,"value":null,"source":null,"unclear":false},"lineItems":[{"amount":{"page":1,"value":"200000.00","source":"200000.00","unclear":false},"quantity":{"page":1,"value":"100","source":"100","unclear":false},"unitPrice":{"page":1,"value":"2000.00","source":"2000.00","unclear":false},"description":{"page":1,"value":"Pump casing, ductile iron","source":"Pump casing, ductile iron","unclear":false}}],"vendorName":{"page":1,"value":"Kaveri Precision Castings Pvt Ltd","source":"Kaveri Precision Castings Pvt Ltd","unclear":false},"invoiceDate":{"page":1,"value":"2026-12-28","source":"28 Dec 2026","unclear":false},"poReference":{"page":1,"value":"PO-1043","source":"PO-1043","unclear":false},"vendorTaxId":{"page":1,"value":"29AAKCK4821M1Z0","source":"29AAKCK4821M1Z0","unclear":false},"taxableValue":{"page":1,"value":"200000.00","source":"2,00,000.00","unclear":false},"invoiceNumber":{"page":1,"value":"KPC/26-27/0402","source":"KPC/26-27/0402","unclear":false},"servicePeriodEnd":{"page":null,"value":null,"source":null,"unclear":false},"bankAccountNumber":{"page":1,"value":"004512007788","source":"004512007788","unclear":false},"servicePeriodStart":{"page":null,"value":null,"source":null,"unclear":false}},"overrun.pdf":{"cgst":{"page":1,"value":"30600.00","source":"30,600.00","unclear":false},"igst":{"page":null,"value":null,"source":null,"unclear":false},"sgst":{"page":1,"value":"30600.00","source":"30,600.00","unclear":false},"total":{"page":1,"value":"401200.00","source":"4,01,200.00","unclear":false},"bankCode":{"page":1,"value":"DEMO0000451","source":"DEMO0000451","unclear":false},"currency":{"page":1,"value":"INR","source":"INR","unclear":false},"otherTax":{"page":null,"value":null,"source":null,"unclear":false},"lineItems":[{"amount":{"page":1,"value":"250000.00","source":"250000.00","unclear":false},"quantity":{"page":1,"value":"200","source":"200","unclear":false},"unitPrice":{"page":1,"value":"1250.00","source":"1250.00","unclear":false},"description":{"page":1,"value":"Bearing housing, cast iron","source":"Bearing housing, cast iron","unclear":false}},{"amount":{"page":1,"value":"90000.00","source":"90000.00","unclear":false},"quantity":{"page":1,"value":"100","source":"100","unclear":false},"unitPrice":{"page":1,"value":"900.00","source":"900.00","unclear":false},"description":{"page":1,"value":"Motor end shield","source":"Motor end shield","unclear":false}}],"vendorName":{"page":1,"value":"Kaveri Precision Castings Pvt Ltd","source":"Kaveri Precision Castings Pvt Ltd","unclear":false},"invoiceDate":{"page":1,"value":"2026-12-26","source":"26 Dec 2026","unclear":false},"poReference":{"page":1,"value":"PO-1042","source":"PO-1042","unclear":false},"vendorTaxId":{"page":1,"value":"29AAKCK4821M1Z0","source":"29AAKCK4821M1Z0","unclear":false},"taxableValue":{"page":1,"value":"340000.00","source":"3,40,000.00","unclear":false},"invoiceNumber":{"page":1,"value":"KPC/26-27/0418","source":"KPC/26-27/0418","unclear":false},"servicePeriodEnd":{"page":null,"value":null,"source":null,"unclear":false},"bankAccountNumber":{"page":1,"value":"004512007788","source":"004512007788","unclear":false},"servicePeriodStart":{"page":null,"value":null,"source":null,"unclear":false}},"poor-scan.pdf":{"cgst":{"page":null,"value":null,"source":null,"unclear":false},"igst":{"page":1,"value":"32,400.00","source":"32,400.00","unclear":false},"sgst":{"page":null,"value":null,"source":null,"unclear":false},"total":{"page":1,"value":"2,12,400.00","source":"2,12,400.00","unclear":false},"bankCode":{"page":1,"value":"DEMO0003309","source":"DEMO0003309","unclear":false},"currency":{"page":1,"value":"INR","source":"INR","unclear":false},"otherTax":{"page":null,"value":null,"source":null,"unclear":false},"lineItems":[{"amount":{"page":1,"value":"1,80,000.00","source":"1,80,000.00","unclear":false},"quantity":{"page":1,"value":"3","source":"3","unclear":false},"unitPrice":{"page":1,"value":"60,000.00","source":"60,000.00","unclear":false},"description":{"page":1,"value":"Steel, tonne","source":"Steel, tonne","unclear":false}}],"vendorName":{"page":1,"value":"Palar Steel Traders LLP","source":"Palar Steel Traders LLP","unclear":false},"invoiceDate":{"page":1,"value":"2026-12-22","source":"22 Dec 2026","unclear":false},"poReference":{"page":null,"value":null,"source":null,"unclear":false},"vendorTaxId":{"page":1,"value":"33AAQFP2946K1ZS","source":"33AAQFP2946K1ZS","unclear":false},"taxableValue":{"page":1,"value":"1,80,000.00","source":"1,80,000.00","unclear":false},"invoiceNumber":{"page":1,"value":"PST-947","source":"PST-947","unclear":false},"servicePeriodEnd":{"page":null,"value":null,"source":null,"unclear":false},"bankAccountNumber":{"page":1,"value":"330910078245","source":"330910078245","unclear":false},"servicePeriodStart":{"page":null,"value":null,"source":null,"unclear":false}}}
+{
+ "normal.pdf": {
+  "vendorName": {
+   "value": "Kaveri Precision Castings Pvt Ltd",
+   "source": "Kaveri Precision Castings Pvt Ltd",
+   "page": 1,
+   "unclear": false
+  },
+  "vendorTaxId": {
+   "value": "29AAKCK4821M1Z0",
+   "source": "29AAKCK4821M1Z0",
+   "page": 1,
+   "unclear": false
+  },
+  "invoiceNumber": {
+   "value": "KPC/26-27/0402",
+   "source": "KPC/26-27/0402",
+   "page": 1,
+   "unclear": false
+  },
+  "invoiceDate": {
+   "value": "2026-12-28",
+   "source": "28 Dec 2026",
+   "page": 1,
+   "unclear": false
+  },
+  "servicePeriodStart": {
+   "value": null,
+   "source": null,
+   "page": null,
+   "unclear": false
+  },
+  "servicePeriodEnd": {
+   "value": null,
+   "source": null,
+   "page": null,
+   "unclear": false
+  },
+  "poReference": {
+   "value": "PO-1043",
+   "source": "PO-1043",
+   "page": 1,
+   "unclear": false
+  },
+  "currency": {
+   "value": "INR",
+   "source": "INR",
+   "page": 1,
+   "unclear": false
+  },
+  "taxableValue": {
+   "value": "200000.00",
+   "source": "2,00,000.00",
+   "page": 1,
+   "unclear": false
+  },
+  "cgst": {
+   "value": "18000.00",
+   "source": "18,000.00",
+   "page": 1,
+   "unclear": false
+  },
+  "sgst": {
+   "value": "18000.00",
+   "source": "18,000.00",
+   "page": 1,
+   "unclear": false
+  },
+  "igst": {
+   "value": null,
+   "source": null,
+   "page": null,
+   "unclear": false
+  },
+  "otherTax": {
+   "value": null,
+   "source": null,
+   "page": null,
+   "unclear": false
+  },
+  "total": {
+   "value": "236000.00",
+   "source": "2,36,000.00",
+   "page": 1,
+   "unclear": false
+  },
+  "bankAccountNumber": {
+   "value": "004512007788",
+   "source": "004512007788",
+   "page": 1,
+   "unclear": false
+  },
+  "bankCode": {
+   "value": "DEMO0000451",
+   "source": "DEMO0000451",
+   "page": 1,
+   "unclear": false
+  },
+  "lineItems": [
+   {
+    "description": {
+     "value": "Pump casing, ductile iron",
+     "source": "Pump casing, ductile iron",
+     "page": 1,
+     "unclear": false
+    },
+    "quantity": {
+     "value": "100",
+     "source": "100",
+     "page": 1,
+     "unclear": false
+    },
+    "unitPrice": {
+     "value": "2000.00",
+     "source": "2000.00",
+     "page": 1,
+     "unclear": false
+    },
+    "amount": {
+     "value": "200000.00",
+     "source": "200000.00",
+     "page": 1,
+     "unclear": false
+    }
+   }
+  ]
+ },
+ "overrun.pdf": {
+  "vendorName": {
+   "value": "Kaveri Precision Castings Pvt Ltd",
+   "source": "Kaveri Precision Castings Pvt Ltd",
+   "page": 1,
+   "unclear": false
+  },
+  "vendorTaxId": {
+   "value": "29AAKCK4821M1Z0",
+   "source": "29AAKCK4821M1Z0",
+   "page": 1,
+   "unclear": false
+  },
+  "invoiceNumber": {
+   "value": "KPC/26-27/0418",
+   "source": "KPC/26-27/0418",
+   "page": 1,
+   "unclear": false
+  },
+  "invoiceDate": {
+   "value": "2026-12-26",
+   "source": "26-Dec-26",
+   "page": 1,
+   "unclear": false
+  },
+  "servicePeriodStart": {
+   "value": null,
+   "source": null,
+   "page": null,
+   "unclear": false
+  },
+  "servicePeriodEnd": {
+   "value": null,
+   "source": null,
+   "page": null,
+   "unclear": false
+  },
+  "poReference": {
+   "value": "PO-1042",
+   "source": "PO-1042",
+   "page": 1,
+   "unclear": false
+  },
+  "currency": {
+   "value": "INR",
+   "source": "INR",
+   "page": 1,
+   "unclear": false
+  },
+  "taxableValue": {
+   "value": "340000.00",
+   "source": "3,40,000.00",
+   "page": 1,
+   "unclear": false
+  },
+  "cgst": {
+   "value": "30600.00",
+   "source": "30,600.00",
+   "page": 1,
+   "unclear": false
+  },
+  "sgst": {
+   "value": "30600.00",
+   "source": "30,600.00",
+   "page": 1,
+   "unclear": false
+  },
+  "igst": {
+   "value": null,
+   "source": null,
+   "page": null,
+   "unclear": false
+  },
+  "otherTax": {
+   "value": null,
+   "source": null,
+   "page": null,
+   "unclear": false
+  },
+  "total": {
+   "value": "401200.00",
+   "source": "4,01,200.00",
+   "page": 1,
+   "unclear": false
+  },
+  "bankAccountNumber": {
+   "value": "004512007788",
+   "source": "004512007788",
+   "page": 1,
+   "unclear": false
+  },
+  "bankCode": {
+   "value": "DEMO0000451",
+   "source": "DEMO0000451",
+   "page": 1,
+   "unclear": false
+  },
+  "lineItems": [
+   {
+    "description": {
+     "value": "Bearing housing, cast iron",
+     "source": "Bearing housing, cast iron",
+     "page": 1,
+     "unclear": false
+    },
+    "quantity": {
+     "value": "200",
+     "source": "200",
+     "page": 1,
+     "unclear": false
+    },
+    "unitPrice": {
+     "value": "1250.00",
+     "source": "1250.00",
+     "page": 1,
+     "unclear": false
+    },
+    "amount": {
+     "value": "250000.00",
+     "source": "250000.00",
+     "page": 1,
+     "unclear": false
+    }
+   },
+   {
+    "description": {
+     "value": "Motor end shield",
+     "source": "Motor end shield",
+     "page": 1,
+     "unclear": false
+    },
+    "quantity": {
+     "value": "100",
+     "source": "100",
+     "page": 1,
+     "unclear": false
+    },
+    "unitPrice": {
+     "value": "900.00",
+     "source": "900.00",
+     "page": 1,
+     "unclear": false
+    },
+    "amount": {
+     "value": "90000.00",
+     "source": "90000.00",
+     "page": 1,
+     "unclear": false
+    }
+   }
+  ]
+ },
+ "copy.pdf": {
+  "vendorName": {
+   "value": "Nandi Facility Services LLP",
+   "source": "Nandi Facility Services LLP",
+   "page": 1,
+   "unclear": false
+  },
+  "vendorTaxId": {
+   "value": "29AANFN6157R1Z5",
+   "source": "29AANFN6157R1Z5",
+   "page": 1,
+   "unclear": false
+  },
+  "invoiceNumber": {
+   "value": "NFS/26-27/107",
+   "source": "NFS/26-27/107",
+   "page": 1,
+   "unclear": false
+  },
+  "invoiceDate": {
+   "value": "2026-10-31",
+   "source": "31 October 2026",
+   "page": 1,
+   "unclear": false
+  },
+  "servicePeriodStart": {
+   "value": "2026-10-01",
+   "source": "01 Oct 2026",
+   "page": 1,
+   "unclear": false
+  },
+  "servicePeriodEnd": {
+   "value": "2026-10-31",
+   "source": "31 Oct 2026",
+   "page": 1,
+   "unclear": false
+  },
+  "poReference": {
+   "value": "PO-1048",
+   "source": "PO-1048",
+   "page": 1,
+   "unclear": false
+  },
+  "currency": {
+   "value": "INR",
+   "source": "INR",
+   "page": 1,
+   "unclear": false
+  },
+  "taxableValue": {
+   "value": "60000.00",
+   "source": "60,000.00",
+   "page": 1,
+   "unclear": false
+  },
+  "cgst": {
+   "value": "5400.00",
+   "source": "5,400.00",
+   "page": 1,
+   "unclear": false
+  },
+  "sgst": {
+   "value": "5400.00",
+   "source": "5,400.00",
+   "page": 1,
+   "unclear": false
+  },
+  "igst": {
+   "value": null,
+   "source": null,
+   "page": null,
+   "unclear": false
+  },
+  "otherTax": {
+   "value": null,
+   "source": null,
+   "page": null,
+   "unclear": false
+  },
+  "total": {
+   "value": "70800.00",
+   "source": "70,800.00",
+   "page": 1,
+   "unclear": false
+  },
+  "bankAccountNumber": {
+   "value": "290066123390",
+   "source": "290066123390",
+   "page": 1,
+   "unclear": false
+  },
+  "bankCode": {
+   "value": "DEMO0002900",
+   "source": "DEMO0002900",
+   "page": 1,
+   "unclear": false
+  },
+  "lineItems": [
+   {
+    "description": {
+     "value": "Monthly housekeeping service",
+     "source": "Monthly housekeeping service",
+     "page": 1,
+     "unclear": false
+    },
+    "quantity": {
+     "value": "1",
+     "source": "1",
+     "page": 1,
+     "unclear": false
+    },
+    "unitPrice": {
+     "value": "60000.00",
+     "source": "60000.00",
+     "page": 1,
+     "unclear": false
+    },
+    "amount": {
+     "value": "60000.00",
+     "source": "60000.00",
+     "page": 1,
+     "unclear": false
+    }
+   }
+  ]
+ },
+ "monthly.pdf": {
+  "vendorName": {
+   "value": "Nandi Facility Services LLP",
+   "source": "Nandi Facility Services LLP",
+   "page": 1,
+   "unclear": false
+  },
+  "vendorTaxId": {
+   "value": "29AANFN6157R1Z5",
+   "source": "29AANFN6157R1Z5",
+   "page": 1,
+   "unclear": false
+  },
+  "invoiceNumber": {
+   "value": "NFS/26-27/129",
+   "source": "NFS/26-27/129",
+   "page": 1,
+   "unclear": false
+  },
+  "invoiceDate": {
+   "value": "2026-12-28",
+   "source": "28 December 2026",
+   "page": 1,
+   "unclear": false
+  },
+  "servicePeriodStart": {
+   "value": "2026-12-01",
+   "source": "01 Dec 2026",
+   "page": 1,
+   "unclear": false
+  },
+  "servicePeriodEnd": {
+   "value": "2026-12-31",
+   "source": "31 Dec 2026",
+   "page": 1,
+   "unclear": false
+  },
+  "poReference": {
+   "value": "PO-1048",
+   "source": "PO-1048",
+   "page": 1,
+   "unclear": false
+  },
+  "currency": {
+   "value": "INR",
+   "source": "INR",
+   "page": 1,
+   "unclear": false
+  },
+  "taxableValue": {
+   "value": "60000.00",
+   "source": "60,000.00",
+   "page": 1,
+   "unclear": false
+  },
+  "cgst": {
+   "value": "5400.00",
+   "source": "5,400.00",
+   "page": 1,
+   "unclear": false
+  },
+  "sgst": {
+   "value": "5400.00",
+   "source": "5,400.00",
+   "page": 1,
+   "unclear": false
+  },
+  "igst": {
+   "value": null,
+   "source": null,
+   "page": null,
+   "unclear": false
+  },
+  "otherTax": {
+   "value": null,
+   "source": null,
+   "page": null,
+   "unclear": false
+  },
+  "total": {
+   "value": "70800.00",
+   "source": "70,800.00",
+   "page": 1,
+   "unclear": false
+  },
+  "bankAccountNumber": {
+   "value": "290066123390",
+   "source": "290066123390",
+   "page": 1,
+   "unclear": false
+  },
+  "bankCode": {
+   "value": "DEMO0002900",
+   "source": "DEMO0002900",
+   "page": 1,
+   "unclear": false
+  },
+  "lineItems": [
+   {
+    "description": {
+     "value": "Monthly housekeeping service",
+     "source": "Monthly housekeeping service",
+     "page": 1,
+     "unclear": false
+    },
+    "quantity": {
+     "value": "1",
+     "source": "1",
+     "page": 1,
+     "unclear": false
+    },
+    "unitPrice": {
+     "value": "60000.00",
+     "source": "60000.00",
+     "page": 1,
+     "unclear": false
+    },
+    "amount": {
+     "value": "60000.00",
+     "source": "60000.00",
+     "page": 1,
+     "unclear": false
+    }
+   }
+  ]
+ },
+ "fraud.pdf": {
+  "vendorName": {
+   "value": "Sahyadri Bearings & Seals Pvt Ltd",
+   "source": "Sahyadri Bearings & Seals Pvt Ltd",
+   "page": 1,
+   "unclear": false
+  },
+  "vendorTaxId": {
+   "value": "27AASCS7310P1ZK",
+   "source": "27AASCS7310P1ZK",
+   "page": 1,
+   "unclear": false
+  },
+  "invoiceNumber": {
+   "value": "INV-1058",
+   "source": "INV-1058",
+   "page": 1,
+   "unclear": false
+  },
+  "invoiceDate": {
+   "value": "2026-12-24",
+   "source": "24 Dec 2026",
+   "page": 1,
+   "unclear": false
+  },
+  "servicePeriodStart": {
+   "value": null,
+   "source": null,
+   "page": null,
+   "unclear": false
+  },
+  "servicePeriodEnd": {
+   "value": null,
+   "source": null,
+   "page": null,
+   "unclear": false
+  },
+  "poReference": {
+   "value": "PO-1044",
+   "source": "PO-1044",
+   "page": 1,
+   "unclear": false
+  },
+  "currency": {
+   "value": "INR",
+   "source": "INR",
+   "page": 1,
+   "unclear": false
+  },
+  "taxableValue": {
+   "value": "90000.00",
+   "source": "90,000.00",
+   "page": 1,
+   "unclear": false
+  },
+  "cgst": {
+   "value": null,
+   "source": null,
+   "page": null,
+   "unclear": false
+  },
+  "sgst": {
+   "value": null,
+   "source": null,
+   "page": null,
+   "unclear": false
+  },
+  "igst": {
+   "value": "16200.00",
+   "source": "16,200.00",
+   "page": 1,
+   "unclear": false
+  },
+  "otherTax": {
+   "value": null,
+   "source": null,
+   "page": null,
+   "unclear": false
+  },
+  "total": {
+   "value": "106200.00",
+   "source": "1,06,200.00",
+   "page": 1,
+   "unclear": false
+  },
+  "bankAccountNumber": {
+   "value": "509977120384",
+   "source": "509977120384",
+   "page": 1,
+   "unclear": false
+  },
+  "bankCode": {
+   "value": "DEMO0001182",
+   "source": "DEMO0001182",
+   "page": 1,
+   "unclear": false
+  },
+  "lineItems": [
+   {
+    "description": {
+     "value": "Deep groove ball bearing 6205",
+     "source": "Deep groove ball bearing 6205",
+     "page": 1,
+     "unclear": false
+    },
+    "quantity": {
+     "value": "600",
+     "source": "600",
+     "page": 1,
+     "unclear": false
+    },
+    "unitPrice": {
+     "value": "150.00",
+     "source": "150.00",
+     "page": 1,
+     "unclear": false
+    },
+    "amount": {
+     "value": "90000.00",
+     "source": "90000.00",
+     "page": 1,
+     "unclear": false
+    }
+   }
+  ]
+ },
+ "poor-scan.pdf": {
+  "vendorName": {
+   "value": "Palar Steel Traders LLP",
+   "source": "Palar Steel Traders LLP",
+   "page": 1,
+   "unclear": false
+  },
+  "vendorTaxId": {
+   "value": "33AAQFP2946K1ZS",
+   "source": "33AAQFP2946K1ZS",
+   "page": 1,
+   "unclear": false
+  },
+  "invoiceNumber": {
+   "value": "PST-947",
+   "source": "PST-947",
+   "page": 1,
+   "unclear": false
+  },
+  "invoiceDate": {
+   "value": "2026-12-22",
+   "source": "22 December 2026",
+   "page": 1,
+   "unclear": false
+  },
+  "servicePeriodStart": {
+   "value": null,
+   "source": null,
+   "page": null,
+   "unclear": false
+  },
+  "servicePeriodEnd": {
+   "value": null,
+   "source": null,
+   "page": null,
+   "unclear": false
+  },
+  "poReference": {
+   "value": null,
+   "source": null,
+   "page": null,
+   "unclear": false
+  },
+  "currency": {
+   "value": "INR",
+   "source": "INR",
+   "page": 1,
+   "unclear": false
+  },
+  "taxableValue": {
+   "value": "180000.00",
+   "source": "1,80,000.00",
+   "page": 1,
+   "unclear": false
+  },
+  "cgst": {
+   "value": null,
+   "source": null,
+   "page": null,
+   "unclear": false
+  },
+  "sgst": {
+   "value": null,
+   "source": null,
+   "page": null,
+   "unclear": false
+  },
+  "igst": {
+   "value": "32400.00",
+   "source": "32,400.00",
+   "page": 1,
+   "unclear": false
+  },
+  "otherTax": {
+   "value": null,
+   "source": null,
+   "page": null,
+   "unclear": false
+  },
+  "total": {
+   "value": "212400.00",
+   "source": "2,12,400.00",
+   "page": 1,
+   "unclear": false
+  },
+  "bankAccountNumber": {
+   "value": "330910078245",
+   "source": "330910078245",
+   "page": 1,
+   "unclear": false
+  },
+  "bankCode": {
+   "value": "DEMO0003309",
+   "source": "DEMO0003309",
+   "page": 1,
+   "unclear": false
+  },
+  "lineItems": [
+   {
+    "description": {
+     "value": "Steel, tonne",
+     "source": "Steel, tonne",
+     "page": 1,
+     "unclear": false
+    },
+    "quantity": {
+     "value": "3.00",
+     "source": "3.00",
+     "page": 1,
+     "unclear": false
+    },
+    "unitPrice": {
+     "value": "60000.00",
+     "source": "60000.00",
+     "page": 1,
+     "unclear": false
+    },
+    "amount": {
+     "value": "180000.00",
+     "source": "180000.00",
+     "page": 1,
+     "unclear": false
+    }
+   }
+  ]
+ },
+ "long.pdf": {
+  "vendorName": {
+   "value": "Tunga Electricals Pvt Ltd",
+   "source": "Tunga Electricals Pvt Ltd",
+   "page": 1,
+   "unclear": false
+  },
+  "vendorTaxId": {
+   "value": "29AAFCT5529L1ZR",
+   "source": "29AAFCT5529L1ZR",
+   "page": 1,
+   "unclear": false
+  },
+  "invoiceNumber": {
+   "value": "TE/1231",
+   "source": "TE/1231",
+   "page": 1,
+   "unclear": false
+  },
+  "invoiceDate": {
+   "value": "2026-12-26",
+   "source": "26-Dec-26",
+   "page": 1,
+   "unclear": false
+  },
+  "servicePeriodStart": {
+   "value": null,
+   "source": null,
+   "page": null,
+   "unclear": false
+  },
+  "servicePeriodEnd": {
+   "value": null,
+   "source": null,
+   "page": null,
+   "unclear": false
+  },
+  "poReference": {
+   "value": "PO-1057",
+   "source": "PO-1057",
+   "page": 1,
+   "unclear": false
+  },
+  "currency": {
+   "value": "INR",
+   "source": "INR",
+   "page": 1,
+   "unclear": false
+  },
+  "taxableValue": {
+   "value": "168400.00",
+   "source": "1,68,400.00",
+   "page": 2,
+   "unclear": false
+  },
+  "cgst": {
+   "value": "10775.00",
+   "source": "10,775.00",
+   "page": 2,
+   "unclear": false
+  },
+  "sgst": {
+   "value": "10775.00",
+   "source": "10,775.00",
+   "page": 2,
+   "unclear": false
+  },
+  "igst": {
+   "value": null,
+   "source": null,
+   "page": null,
+   "unclear": false
+  },
+  "otherTax": {
+   "value": null,
+   "source": null,
+   "page": null,
+   "unclear": false
+  },
+  "total": {
+   "value": "189950.00",
+   "source": "1,89,950.00",
+   "page": 2,
+   "unclear": false
+  },
+  "bankAccountNumber": {
+   "value": "291177004526",
+   "source": "291177004526",
+   "page": 2,
+   "unclear": false
+  },
+  "bankCode": {
+   "value": "DEMO0002911",
+   "source": "DEMO0002911",
+   "page": 2,
+   "unclear": false
+  },
+  "lineItems": [
+   {
+    "description": {
+     "value": "TE-MCB32C MCB 3 pole, C curve, 32 A\nGST 18%. Batch and serial numbers as on the packing list.",
+     "source": "TE-MCB32C MCB 3 pole, C curve, 32 A\nGST 18%. Batch and serial numbers as on the packing list.",
+     "page": 1,
+     "unclear": false
+    },
+    "quantity": {
+     "value": "24",
+     "source": "24",
+     "page": 1,
+     "unclear": false
+    },
+    "unitPrice": {
+     "value": "640.00",
+     "source": "640.00",
+     "page": 1,
+     "unclear": false
+    },
+    "amount": {
+     "value": "15360.00",
+     "source": "15360.00",
+     "page": 1,
+     "unclear": false
+    }
+   },
+   {
+    "description": {
+     "value": "TE-CNT25 Contactor 3 pole, 25 A, 230 V coil\nGST 18%. Batch and serial numbers as on the packing list.",
+     "source": "TE-CNT25 Contactor 3 pole, 25 A, 230 V coil\nGST 18%. Batch and serial numbers as on the packing list.",
+     "page": 1,
+     "unclear": false
+    },
+    "quantity": {
+     "value": "10",
+     "source": "10",
+     "page": 1,
+     "unclear": false
+    },
+    "unitPrice": {
+     "value": "1850.00",
+     "source": "1850.00",
+     "page": 1,
+     "unclear": false
+    },
+    "amount": {
+     "value": "18500.00",
+     "source": "18500.00",
+     "page": 1,
+     "unclear": false
+    }
+   },
+   {
+    "description": {
+     "value": "TE-CAB415 Copper control cable 4 core, 1.5 sq mm\nGST 18%. Batch and serial numbers as on the packing list.",
+     "source": "TE-CAB415 Copper control cable 4 core, 1.5 sq mm\nGST 18%. Batch and serial numbers as on the packing list.",
+     "page": 1,
+     "unclear": false
+    },
+    "quantity": {
+     "value": "500",
+     "source": "500",
+     "page": 1,
+     "unclear": false
+    },
+    "unitPrice": {
+     "value": "78.00",
+     "source": "78.00",
+     "page": 1,
+     "unclear": false
+    },
+    "amount": {
+     "value": "39000.00",
+     "source": "39000.00",
+     "page": 1,
+     "unclear": false
+    }
+   },
+   {
+    "description": {
+     "value": "TE-CON25 PVC conduit 25 mm, 3 m length\nGST 18%. Batch and serial numbers as on the packing list.",
+     "source": "TE-CON25 PVC conduit 25 mm, 3 m length\nGST 18%. Batch and serial numbers as on the packing list.",
+     "page": 1,
+     "unclear": false
+    },
+    "quantity": {
+     "value": "120",
+     "source": "120",
+     "page": 1,
+     "unclear": false
+    },
+    "unitPrice": {
+     "value": "92.00",
+     "source": "92.00",
+     "page": 1,
+     "unclear": false
+    },
+    "amount": {
+     "value": "11040.00",
+     "source": "11040.00",
+     "page": 1,
+     "unclear": false
+    }
+   },
+   {
+    "description": {
+     "value": "TE-LED20 LED batten light 20 W\nGST 18%. Batch and serial numbers as on the packing list.",
+     "source": "TE-LED20 LED batten light 20 W\nGST 18%. Batch and serial numbers as on the packing list.",
+     "page": 1,
+     "unclear": false
+    },
+    "quantity": {
+     "value": "40",
+     "source": "40",
+     "page": 1,
+     "unclear": false
+    },
+    "unitPrice": {
+     "value": "320.00",
+     "source": "320.00",
+     "page": 1,
+     "unclear": false
+    },
+    "amount": {
+     "value": "12800.00",
+     "source": "12800.00",
+     "page": 1,
+     "unclear": false
+    }
+   },
+   {
+    "description": {
+     "value": "TE-TAPE19 PVC insulating tape 19 mm, roll\nGST 18%. Batch and serial numbers as on the packing list.",
+     "source": "TE-TAPE19 PVC insulating tape 19 mm, roll\nGST 18%. Batch and serial numbers as on the packing list.",
+     "page": 1,
+     "unclear": false
+    },
+    "quantity": {
+     "value": "100",
+     "source": "100",
+     "page": 1,
+     "unclear": false
+    },
+    "unitPrice": {
+     "value": "18.00",
+     "source": "18.00",
+     "page": 1,
+     "unclear": false
+    },
+    "amount": {
+     "value": "1800.00",
+     "source": "1800.00",
+     "page": 1,
+     "unclear": false
+    }
+   },
+   {
+    "description": {
+     "value": "TE-SOL10 Solar lantern 10 W\nGST 5%. Batch and serial numbers as on the packing list.",
+     "source": "TE-SOL10 Solar lantern 10 W\nGST 5%. Batch and serial numbers as on the packing list.",
+     "page": 1,
+     "unclear": false
+    },
+    "quantity": {
+     "value": "20",
+     "source": "20",
+     "page": 1,
+     "unclear": false
+    },
+    "unitPrice": {
+     "value": "1450.00",
+     "source": "1450.00",
+     "page": 1,
+     "unclear": false
+    },
+    "amount": {
+     "value": "29000.00",
+     "source": "29000.00",
+     "page": 1,
+     "unclear": false
+    }
+   },
+   {
+    "description": {
+     "value": "TE-PV100 Solar panel 100 W\nGST 5%. Batch and serial numbers as on the packing list.",
+     "source": "TE-PV100 Solar panel 100 W\nGST 5%. Batch and serial numbers as on the packing list.",
+     "page": 1,
+     "unclear": false
+    },
+    "quantity": {
+     "value": "12",
+     "source": "12",
+     "page": 1,
+     "unclear": false
+    },
+    "unitPrice": {
+     "value": "3200.00",
+     "source": "3200.00",
+     "page": 1,
+     "unclear": false
+    },
+    "amount": {
+     "value": "38400.00",
+     "source": "38400.00",
+     "page": 1,
+     "unclear": false
+    }
+   },
+   {
+    "description": {
+     "value": "Freight and delivery\nService, once for this order",
+     "source": "Freight and delivery\nService, once for this order",
+     "page": 1,
+     "unclear": false
+    },
+    "quantity": {
+     "value": "1",
+     "source": "1",
+     "page": 1,
+     "unclear": false
+    },
+    "unitPrice": {
+     "value": "2500.00",
+     "source": "2500.00",
+     "page": 1,
+     "unclear": false
+    },
+    "amount": {
+     "value": "2500.00",
+     "source": "2500.00",
+     "page": 1,
+     "unclear": false
+    }
+   }
+  ]
+ },
+ "dollar.pdf": {
+  "vendorName": {
+   "value": "Redwood Motion Controls Inc.",
+   "source": "Redwood Motion Controls Inc.",
+   "page": 1,
+   "unclear": false
+  },
+  "vendorTaxId": {
+   "value": "001234567",
+   "source": "001234567",
+   "page": 1,
+   "unclear": false
+  },
+  "invoiceNumber": {
+   "value": "RMC-20491",
+   "source": "RMC-20491",
+   "page": 1,
+   "unclear": false
+  },
+  "invoiceDate": {
+   "value": "2026-12-22",
+   "source": "December 22, 2026",
+   "page": 1,
+   "unclear": false
+  },
+  "servicePeriodStart": {
+   "value": null,
+   "source": null,
+   "page": null,
+   "unclear": false
+  },
+  "servicePeriodEnd": {
+   "value": null,
+   "source": null,
+   "page": null,
+   "unclear": false
+  },
+  "poReference": {
+   "value": "PO-1054",
+   "source": "PO-1054",
+   "page": 1,
+   "unclear": false
+  },
+  "currency": {
+   "value": "USD",
+   "source": "USD",
+   "page": 1,
+   "unclear": false
+  },
+  "taxableValue": {
+   "value": "4800.00",
+   "source": "$4,800.00",
+   "page": 1,
+   "unclear": false
+  },
+  "cgst": {
+   "value": null,
+   "source": null,
+   "page": null,
+   "unclear": false
+  },
+  "sgst": {
+   "value": null,
+   "source": null,
+   "page": null,
+   "unclear": false
+  },
+  "igst": {
+   "value": null,
+   "source": null,
+   "page": null,
+   "unclear": false
+  },
+  "otherTax": {
+   "value": "0.00",
+   "source": "$0.00",
+   "page": 1,
+   "unclear": false
+  },
+  "total": {
+   "value": "4800.00",
+   "source": "$4,800.00",
+   "page": 1,
+   "unclear": false
+  },
+  "bankAccountNumber": {
+   "value": "7700124588",
+   "source": "7700124588",
+   "page": 1,
+   "unclear": false
+  },
+  "bankCode": {
+   "value": "DEMOUS33",
+   "source": "DEMOUS33",
+   "page": 1,
+   "unclear": false
+  },
+  "lineItems": [
+   {
+    "description": {
+     "value": "Rotary encoder RE-40",
+     "source": "Rotary encoder RE-40",
+     "page": 1,
+     "unclear": false
+    },
+    "quantity": {
+     "value": "20",
+     "source": "20",
+     "page": 1,
+     "unclear": false
+    },
+    "unitPrice": {
+     "value": "240.00",
+     "source": "240.00",
+     "page": 1,
+     "unclear": false
+    },
+    "amount": {
+     "value": "4800.00",
+     "source": "4800.00",
+     "page": 1,
+     "unclear": false
+    }
+   }
+  ]
+ }
+}

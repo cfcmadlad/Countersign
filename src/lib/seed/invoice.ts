@@ -1,13 +1,13 @@
 import type { ExtractedInvoice } from "../reader/types.ts";
 import { vendors, type SeedInvoice } from "./data.ts";
 
-/** Writes a made-up invoice in the same form the AI returns. GST is 18%. */
+/** Writes a made-up invoice in the same form the AI returns. GST is 18%, unless a line says otherwise. */
 export function toExtracted(invoice: SeedInvoice): ExtractedInvoice {
   const field = (value: string | null) => ({ value, source: value, page: value === null ? null : 1, unclear: false });
   const money = (minor: number | null) => field(minor === null ? null : (minor / 100).toFixed(2));
   const vendor = vendors[invoice.vendor];
   const taxable = invoice.lines.reduce((sum, [, quantity, price]) => sum + quantity * price * 100, 0);
-  const tax = invoice.tax === "none" ? 0 : Math.round((taxable * 18) / 100);
+  const tax = invoice.tax === "none" ? 0 : Math.round(invoice.lines.reduce((sum, [, quantity, price, gstRate = 18]) => sum + quantity * price * gstRate, 0));
   const split = invoice.tax === "cgst-sgst";
   return {
     vendorName: field(vendor.name),
