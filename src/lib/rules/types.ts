@@ -26,7 +26,13 @@ export type Vendor = {
   bankCode: string;
 };
 
-export type PoLine = { description: string; quantity: string; unitPriceMinor: number };
+export type PoLine = {
+  lineNo: number;
+  description: string;
+  quantity: string;
+  unitPriceMinor: number;
+  approvedQuantity: string; // already billed by approved invoices
+};
 
 export type PurchaseOrder = {
   id: number;

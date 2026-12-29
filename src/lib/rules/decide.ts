@@ -2,7 +2,7 @@ import { RULES, wasAccepted } from "./rules.ts";
 import type { Outcome, RuleInput, RuleResult } from "./types.ts";
 
 /** Change this whenever a rule changes. Every run stores it. */
-export const RULES_VERSION = "2";
+export const RULES_VERSION = "3";
 
 const SEVERITY_ORDER = ["critical", "high", "medium"];
 

@@ -1,6 +1,9 @@
 # The rules
 
-Rules version 2. The code is [src/lib/rules/rules.ts](../src/lib/rules/rules.ts), in this order.
+**Frozen on 29 December 2026 at version 3.** From here a rule changes only if it gives a wrong decision. Other ideas
+go into [LATER.md](LATER.md).
+
+The code is [src/lib/rules/rules.ts](../src/lib/rules/rules.ts), in this order.
 
 Every rule runs on every invoice. **Reject** beats **hold**, and hold beats approve. A check that could not run
 holds the invoice. If several rules hold, the most serious question is asked first, then the order below.
@@ -30,11 +33,11 @@ holds the invoice. If several rules hold, the most serious question is asked fir
 | | Any other tax | Hold | Manager | Yes | Our policy |
 | | Foreign vendor with no GST | Note: tax team to review | | | Brief |
 | Order is open | The order is closed | Hold | Manager | Yes | Oracle: Final Matching (similar idea) |
+| Order balance | Approved so far plus this invoice is above the order plus 2%, at most ₹5,000 | Hold | Manager | Yes | Oracle: AMT ORD, MAX AMT ORD |
 | Items match the order | An item is not on the order, has no quantity or price, or is a credit. Or no items are listed | Hold | Clerk | Yes | Oracle: Matching Required (similar idea) |
 | | Unit price is more than 2% above the ordered price | Hold | Manager | Yes | Oracle: Price |
-| | Quantity on this invoice is above the ordered quantity | Hold | Manager | Yes | Oracle: Qty Ord |
+| | Quantity on this invoice plus quantity already on approved invoices is above the ordered quantity | Hold | Manager | Yes | Oracle: Qty Ord |
 | Currency | Invoice and order currencies differ | Hold | Manager | Yes, if there is a rate | Oracle: No Rate, for a missing rate |
-| Order balance | Approved so far plus this invoice is above the order plus 2%, at most ₹5,000 | Hold | Manager | Yes | Oracle: AMT ORD, MAX AMT ORD |
 
 If one rule finds problems for both roles, the manager answers. All problems are listed in one question, so
 accepting one can never hide another.
@@ -48,7 +51,8 @@ Source: Oracle Fusion Cloud Financials 26C,
 | Oracle hold | Us | Note |
 |---|---|---|
 | Price | Covered | Oracle compares an average price. We compare every line |
-| Qty Ord, Max Qty Ord | Partly | Per invoice, not added up across invoices. No quantity tolerance |
+| Qty Ord | Covered | Per order line, added up across approved invoices |
+| Max Qty Ord | Left out | We allow no extra quantity at all |
 | AMT ORD, MAX AMT ORD | Covered | Order balance, added up across invoices |
 | Invalid PO, Matching Required | Covered | Purchase order found, items match the order |
 | Tax Variance, Tax Amount Range | Covered | GST charged |

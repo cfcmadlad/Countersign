@@ -66,6 +66,7 @@ create table runs (
   file_name text not null,
   file_hash text not null,
   file_path text,
+  file_size integer not null default 0, -- bytes in storage
   page_count integer,
   hidden_text jsonb not null default '[]',
   status text not null default 'running' check (status in ('running', 'waiting', 'done', 'failed')),
@@ -148,6 +149,17 @@ create table approvals (
 );
 create index on approvals (po_id, workspace_id);
 
+-- How many units of each ordered item an approved invoice used up.
+create table approval_lines (
+  run_id uuid not null references approvals on delete cascade,
+  po_id integer not null,
+  line_no integer not null,
+  quantity numeric(14, 3) not null check (quantity > 0),
+  primary key (run_id, po_id, line_no),
+  foreign key (po_id, line_no) references po_lines
+);
+create index on approval_lines (po_id, line_no);
+
 create table reviews (
   id bigint generated always as identity primary key,
   run_id uuid not null references runs on delete cascade,
@@ -177,19 +189,25 @@ create table audit_events (
 );
 create index on audit_events (run_id, id);
 
--- The audit trail is append-only. Only the passcode-protected demo reset may delete, never edit.
+-- The audit trail is append-only. Nobody may edit or delete it, not even the server.
 create function protect_audit_events() returns trigger
 language plpgsql set search_path = '' as $$
 begin
-  if tg_op = 'DELETE' and current_setting('countersign.reset', true) = 'on' then
-    return old;
-  end if;
   raise exception 'The audit trail cannot be changed.';
 end $$;
 create trigger audit_events_no_change before update or delete on audit_events
   for each row execute function protect_audit_events();
 create trigger audit_events_no_truncate before truncate on audit_events
   for each statement execute function protect_audit_events();
+
+-- A private place for the uploaded PDFs. Only Supabase has the storage schema, the test database does not.
+do $$
+begin
+  if exists (select from pg_namespace where nspname = 'storage') then
+    insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+    values ('invoices', 'invoices', false, 4194304, array['application/pdf']);
+  end if;
+end $$;
 
 -- Only the server reads and writes. The browser may follow the progress of a run and nothing else.
 do $$

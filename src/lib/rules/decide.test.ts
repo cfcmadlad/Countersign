@@ -128,7 +128,7 @@ describe("vendor and order", () => {
     expect(outcome.results.find((r) => r.ruleId === "po-balance")?.result).toBe("skipped");
   });
   test("without a PO number both orders are shown with reasons, best first", () => {
-    const large = { ...po, id: 11, number: "PO-2", lines: [{ description: "Bearing housing, large", quantity: "10", unitPriceMinor: 5000_00 }], valueMinor: 50000_00 };
+    const large = { ...po, id: 11, number: "PO-2", lines: [{ lineNo: 1, description: "Bearing housing, large", quantity: "10", unitPriceMinor: 5000_00, approvedQuantity: "0" }], valueMinor: 50000_00 };
     const { question } = decide(withInvoice({ poReference: null }, { po: null, poMatchedBy: null, openPos: [large, po] }));
     expect(question).toMatchObject({ ruleId: "po-found", owner: "clerk", numbers: { candidates: "PO-1, PO-2" } });
     const scores = question!.evidence as { for: string[]; against: string[] }[];

@@ -19,13 +19,14 @@ comparing others. Technical reasons are in [DECISIONS.md](../DECISIONS.md).
 | 10 | A check that could not run holds the invoice | Ignore it; show a note | Silence would look like a pass |
 | 11 | An Indian vendor charging no GST is held | Note only | Every Indian vendor in the sample data is GST registered |
 | 12 | An invoice with no tax and only a total uses the total as its value before tax | Hold it as incomplete | Common on foreign invoices, and it is the same number |
-
 | 25 | A rule names every problem it finds in one question | Report the first problem only (version 1) | Accepting "line 1 is not on the order" used to accept an overpriced line 2 without showing it |
 | 26 | If one question holds problems for both roles, the manager answers | Ask the clerk first, then the manager | One person sees the whole picture |
 | 27 | Quantities are added up per ordered item within an invoice | Check each line alone | Splitting 700 housings over two lines would pass |
 | 28 | Credits, discounts and zero amounts go to the clerk | Subtract them | A negative line could hide a quantity that is too high |
 | 29 | GST that is too low is held as well as too high | Hold only when too high | The brief for this rule said "isn't that share". Too little GST is also wrong on a tax invoice |
 | 30 | When a clerk says "not a copy", that also covers one earlier invoice only | Clear the whole duplicate check | A second, stronger match would stay hidden |
+| 35 | If an invoice breaks both the order total and the ordered quantity, the total is asked about first | Quantity first; one joint question | The money is the bigger question. It does mean two answers for one overrun |
+| 36 | A line a clerk accepted although it is not on the order uses up money but no units | Let the clerk pick the order line | There is no order line to count it against |
 
 ## Numbers I picked
 
@@ -35,7 +36,6 @@ comparing others. Technical reasons are in [DECISIONS.md](../DECISIONS.md).
 | 14 | Match score: items 40, amount 25, currency 20, date 15 | Equal weights | Items say most about which order it is. The score only sorts the choices |
 | 15 | 20 runs per visitor and 400 AI calls a day | Use the full 500 free calls | Leaves some for the demo. The limits are stored now and enforced in phase 2 |
 | 16 | Run-time target of 10 seconds | Not weighed | Reading took 3 to 5 seconds in the first test |
-
 | 31 | A billed item matches an order line when more than half of its words are in it | Half or more; exact text; ask the AI | "Monthly security guard service" shares exactly half its words with "Monthly housekeeping service" |
 | 32 | A final "s" is ignored when comparing words | Compare words exactly | "Housings" and "housing" are the same item |
 | 33 | If a vague description fits two order lines equally, the cheaper one is used | The first one; ask a person | "Box" must not be paid at the price of the large box without a question |

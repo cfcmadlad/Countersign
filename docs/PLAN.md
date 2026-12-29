@@ -56,6 +56,7 @@ Money is a whole number of paise or cents, next to a currency code.
 | `invoices` | Extracted fields, each with source text, page and unclear flag | One per run. Look-alike-safe number is indexed |
 | `rule_results` | Rule, result, severity, numbers compared, sentence | One set per decision attempt |
 | `approvals` | Run, PO, amount | One per run at most. PO balance is the sum of these |
+| `approval_lines` | Units used per order line | Added up like the amount, approved invoices only |
 | `reviews` | Question, evidence, choices, answer, reason, who, when | Also stores the numbers that were accepted |
 | `audit_events` | What, who, when, why | Database blocks updates and deletes |
 
@@ -68,6 +69,7 @@ erDiagram
     runs ||--o| invoices : reads
     runs ||--o{ rule_results : has
     runs ||--o| approvals : "may create"
+    approvals ||--o{ approval_lines : "uses units"
     runs ||--o{ reviews : "may ask"
     runs ||--o{ audit_events : records
 ```
@@ -105,8 +107,7 @@ Zod 4, Tailwind 4, Vitest 5. First model to test: `gemini-3.5-flash-lite`; fallb
 
 ## 6. Steps
 
-Changed on 29 December 2026. The aim is depth: "Countersign never approves money that the order doesn't
-explain, and I can show how I know."
+Changed on 29 December 2026. The aim is depth: "Countersign never approves money the order doesn't explain, unless a named person accepts it in writing."
 
 | Step | Done when | When |
 |---|---|---|
@@ -115,6 +116,10 @@ explain, and I can show how I know."
 | 2 Normal case | Tables exist in Supabase. A PDF goes from upload to decision on the live link | 30 Dec morning |
 | 3 Dashboard, edge cases, review | History and filters, four edge cases, answer and resume | 30 Dec |
 | 4 Evaluation and demo | 22 documents, most of them not made by us, reported in EVALUATION.md. Video | 31 Dec |
+
+The result in step 4 is stated with its uncertainty. Only an invoice that should not be approved can be wrongly
+approved. If 8 of the 12 unseen invoices are like that, zero wrong approvals shows only that the true rate is
+probably below about 31%.
 
 1 January is spare. Cut: quality screen, exports, passcode reset, stored email drafts, vendor page, mobile polish
 beyond readable. If time still runs short, cut the FATURA group, then more mutation testing.

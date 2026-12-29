@@ -29,9 +29,10 @@ beforeAll(async () => {
 });
 afterAll(() => sql.end());
 
-// Housings cost ₹1,250 each.
-const kaveri = (number: string, housings: number): SeedInvoice => ({
-  vendor: "kaveri", number, date: "2026-12-20", po: "PO-1042", currency: "INR", tax: "cgst-sgst", lines: [["Bearing housing, cast iron", housings, 1250]],
+// Housings cost ₹1,250 and shields ₹900. The history leaves 156 housings, 150 shields and ₹3,35,000 up to the limit.
+const kaveri = (number: string, housings: number, shields = 0): SeedInvoice => ({
+  vendor: "kaveri", number, date: "2026-12-20", po: "PO-1042", currency: "INR", tax: "cgst-sgst", 
+  lines: [["Bearing housing, cast iron", housings, 1250], ...(shields ? [["Motor end shield", shields, 900] as [string, number, number]] : [])],
 });
 async function newRun(invoice: SeedInvoice, workspaceId: string) {
   const [run] = await sql<{ id: string }[]>`
@@ -50,10 +51,10 @@ test("the sample history is decided by the real rules", async () => {
 });
 
 test("two invoices approved at the same moment cannot both use the balance", async () => {
-  // ₹3,35,000 is left up to the limit. Each fits alone, both together do not.
+  // Each fits alone, both together do not.
   for (let round = 0; round < 10; round++) {
     const workspace = randomUUID();
-    const runs = await Promise.all([newRun(kaveri(`A-${round}`, 160), workspace), newRun(kaveri(`C-${round}`, 168), workspace)]);
+    const runs = await Promise.all([newRun(kaveri(`A-${round}`, 90, 100), workspace), newRun(kaveri(`C-${round}`, 100, 90), workspace)]);
     const decisions = await Promise.all(runs.map((id) => decideRun(sql, id, today)));
     expect(decisions.map((d) => d.decision).sort()).toEqual(["APPROVE", "HOLD"]);
   }
@@ -67,9 +68,34 @@ test("two copies sent at the same moment are not both approved", async () => {
   expect(decisions.map((d) => d.decision).sort()).toEqual(["APPROVE", "REJECT"]);
 });
 
+test("440 units and then 360 more are not both approved when 440 were ordered", async () => {
+  const workspace = randomUUID();
+  const boxes = (number: string, quantity: number): SeedInvoice => ({
+    vendor: "tunga", number, date: "2026-12-20", po: "PO-1057", currency: "INR", tax: "cgst-sgst", lines: [["Terminal box", quantity, 100]],
+  });
+  // An order with room for the money of both invoices, so that only the quantity can stop the second one.
+  const [order] = await sql`
+    insert into purchase_orders (number, number_key, vendor_id, currency, value_minor, status, gst_rate_bps, start_date, end_date)
+    select 'PO-1057', 'PO1057', id, 'INR', 14400000, 'open', 1800, '2026-11-01', '2027-03-31' from vendors where name like 'Tunga%' returning id`;
+  await sql`insert into po_lines values (${order!.id}, 1, 'Terminal box', 440, 10000), (${order!.id}, 2, 'Cooling fan', 1000, 10000)`;
+
+  // A held invoice uses nothing up: this one bills 441.
+  expect((await decideRun(sql, await newRun(boxes("Q-0", 441), workspace), today)).decision).toBe("HOLD");
+  expect((await decideRun(sql, await newRun(boxes("Q-1", 440), workspace), today)).decision).toBe("APPROVE");
+  const second = await newRun(boxes("Q-2", 360), workspace);
+  expect(await decideRun(sql, second, today)).toEqual({
+    decision: "HOLD",
+    sentence: 'Held. The invoice bills 360 of "Terminal box", but 440 were ordered and 440 are already on approved invoices.',
+  });
+  const [failed] = await sql`select array_agg(rule_id) as rules from rule_results where run_id = ${second} and result = 'hold'`;
+  expect(failed!.rules).toEqual(["items-match"]);
+  // Another visitor's approvals do not count.
+  expect((await decideRun(sql, await newRun(boxes("Q-3", 360), randomUUID()), today)).decision).toBe("APPROVE");
+});
+
 test("one visitor's approvals do not affect another visitor", async () => {
   for (const workspace of [randomUUID(), randomUUID()]) {
-    expect((await decideRun(sql, await newRun(kaveri("E-1", 264), workspace), today)).decision).toBe("APPROVE");
+    expect((await decideRun(sql, await newRun(kaveri("E-1", 156), workspace), today)).decision).toBe("APPROVE");
   }
 });
 
@@ -83,12 +109,15 @@ test("deciding a finished run again changes nothing", async () => {
 
 test("an accepted overrun is asked again when the balance has changed", async () => {
   const workspace = randomUUID();
-  const id = await newRun(kaveri("G-1", 272), workspace);
+  const id = await newRun(kaveri("G-1", 156, 162), workspace);
   const accept = () => sql`update reviews set answer = 'accept', reason = 'Agreed with purchasing', answered_by = 'Finance manager', answered_at = now() where run_id = ${id} and answered_at is null`;
-  expect((await decideRun(sql, id, today)).sentence).toContain("₹10,10,000");
+  expect((await decideRun(sql, id, today)).sentence).toContain("₹10,10,800");
   await accept();
   await decideRun(sql, await newRun(kaveri("G-2", 1), workspace), today);
-  expect((await decideRun(sql, id, today)).sentence).toContain("₹10,11,250");
+  expect((await decideRun(sql, id, today)).sentence).toContain("₹10,12,050");
+  await accept();
+  // The units are a separate question from the money.
+  expect((await decideRun(sql, id, today)).sentence).toContain("bills 156");
   await accept();
   expect((await decideRun(sql, id, today)).decision).toBe("APPROVE");
 });
@@ -104,13 +133,13 @@ test("case 9: a person's choice of order and vendor survives a repeated save", a
 
 test("a manager clears a rejected copy, with a reason, and every check runs again", async () => {
   const workspace = randomUUID();
-  await decideRun(sql, await newRun(kaveri("J-1", 200), workspace), today);
-  const copy = await newRun(kaveri("J-1", 200), workspace);
+  await decideRun(sql, await newRun(kaveri("J-1", 100), workspace), today);
+  const copy = await newRun(kaveri("J-1", 100), workspace);
   expect((await decideRun(sql, copy, today)).decision).toBe("REJECT");
   await expect(clearRejectedCopy(sql, copy, "Finance manager", " ")).rejects.toThrow();
   await clearRejectedCopy(sql, copy, "Finance manager", "Second delivery, confirmed with the store");
-  // It is no longer a copy, but two times 200 housings do not fit the order.
-  expect((await decideRun(sql, copy, today)).sentence).toContain("PO-1042 to ₹11,70,000");
+  // It is no longer a copy, but two times 100 housings do not fit the order.
+  expect((await decideRun(sql, copy, today)).sentence).toContain("384 are already on approved invoices");
   const events = await sql`select actor, action, reason from audit_events where run_id = ${copy} order by id`;
   expect(events.map((e) => e.action)).toEqual(["REJECT", "Not a copy of J-1", "HOLD"]);
   expect(events[1]).toMatchObject({ actor: "Finance manager", reason: "Second delivery, confirmed with the store" });

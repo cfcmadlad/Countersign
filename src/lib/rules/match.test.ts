@@ -4,7 +4,7 @@ import { closestLine, looksAlike, scorePos } from "./match.ts";
 import { invoice, po } from "./test-invoice.ts";
 import type { PoLine } from "./types.ts";
 
-const line = (description: string, unitPriceMinor = 1): PoLine => ({ description, quantity: "1", unitPriceMinor });
+const line = (description: string, unitPriceMinor = 1): PoLine => ({ lineNo: 1, description, quantity: "1", unitPriceMinor, approvedQuantity: "0" });
 
 test("keys", () => {
   expect(referenceKey("po 10/42")).toBe("PO1042");

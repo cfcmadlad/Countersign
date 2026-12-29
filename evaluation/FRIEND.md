@@ -44,14 +44,14 @@ make them look different from each other. Handwriting on paper is welcome for on
 
 | Order | Vendor | Items, quantity and price each, before tax | Already paid, before tax |
 |---|---|---|---|
-| PO-1042 | Kaveri | Bearing housing, cast iron: 440 at ₹1,250. Motor end shield: 500 at ₹900 | ₹6,70,000 |
+| PO-1042 | Kaveri | Bearing housing, cast iron: 440 at ₹1,250. Motor end shield: 500 at ₹900 | ₹6,70,000 (284 housings, 350 end shields) |
 | PO-1043 | Kaveri | Pump casing, ductile iron: 300 at ₹2,000 | Nothing |
-| PO-1044 | Sahyadri | Deep groove ball bearing 6205: 3,000 at ₹150 | ₹1,50,000 |
-| PO-1046 | Palar | Hot rolled steel sheet 3 mm: 20 tonnes at ₹60,000 | ₹4,80,000 |
-| PO-1047 | Palar | Mild steel round bar 25 mm: 10 tonnes at ₹80,000 | ₹3,20,000 |
+| PO-1044 | Sahyadri | Deep groove ball bearing 6205: 3,000 at ₹150 | ₹1,50,000 (1,000 bearings) |
+| PO-1046 | Palar | Hot rolled steel sheet 3 mm: 20 tonnes at ₹60,000 | ₹4,80,000 (8 tonnes) |
+| PO-1047 | Palar | Mild steel round bar 25 mm: 10 tonnes at ₹80,000 | ₹3,20,000 (4 tonnes) |
 | PO-1048 | Nandi | Monthly housekeeping service: 12 months at ₹60,000 | October and November |
 | PO-1051 | Tunga | Copper winding wire: 500 kg at ₹1,100 | Nothing |
-| PO-1053 | Redwood | Servo drive SD-200: 20 at $1,200 | $9,600 |
+| PO-1053 | Redwood | Servo drive SD-200: 20 at $1,200 | $9,600 (8 drives) |
 | PO-1054 | Redwood | Rotary encoder RE-40: 40 at $240 | Nothing |
 
 ## Some invoices already paid

@@ -12,10 +12,10 @@ export const foreign: Vendor = { ...vendor, id: 2, country: "US", state: null, t
 export const po: PurchaseOrder = {
   id: 10, number: "PO-1", vendorId: 1, currency: "INR", valueMinor: 1000000_00, status: "open", recurring: false,
   startDate: "2026-10-01", endDate: "2027-03-31", gstRateBps: 1800,
-  lines: [{ description: "Bearing housing", quantity: "1000", unitPriceMinor: 1000_00 }], approvedMinor: 0,
+  lines: [{ lineNo: 1, description: "Bearing housing", quantity: "1000", unitPriceMinor: 1000_00, approvedQuantity: "0" }], approvedMinor: 0,
 };
 // One expensive item, for tests about the order total rather than its lines.
-export const lot: PurchaseOrder = { ...po, lines: [{ description: "Bearing housing", quantity: "1", unitPriceMinor: 2000000_00 }] };
+export const lot: PurchaseOrder = { ...po, lines: [{ lineNo: 1, description: "Bearing housing", quantity: "1", unitPriceMinor: 2000000_00, approvedQuantity: "0" }] };
 export const invoice: InvoiceFacts = {
   vendorName: "Test Castings", vendorTaxId: vendor.taxId, number: "INV-1023", date: "2026-12-10", periodStart: null, periodEnd: null,
   poReference: "PO-1", currency: "INR", lines: [{ description: "Bearing housing", quantity: "100", unitPrice: "1000", amount: 100000_00 }],

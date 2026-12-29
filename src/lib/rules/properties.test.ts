@@ -23,7 +23,7 @@ const order = fc
     return {
       id: 1, number: "PO-1", vendorId: 1, currency: "INR", valueMinor, status: "open", recurring, gstRateBps: rate,
       startDate: "2026-10-01", endDate: "2027-03-31", approvedMinor: shareOf(valueMinor, usedShare),
-      lines: lines.map((l) => ({ description: ITEMS[l.item]!, quantity: String(l.quantity), unitPriceMinor: l.price })),
+      lines: lines.map((l, i) => ({ lineNo: i + 1, description: ITEMS[l.item]!, quantity: String(l.quantity), unitPriceMinor: l.price, approvedQuantity: "0" })),
     };
   });
 
@@ -108,18 +108,21 @@ test("an approved total is never more than the order explains", () => {
   expect(approved).toBeGreaterThan(200); // otherwise this test would prove nothing
 });
 
-test("approvals on one order never pass its limit", () => {
+test("approvals on one order never pass its total or its quantities", () => {
   let approved = 0;
   fc.assert(
     fc.property(order.chain((po) => fc.record({ po: fc.constant({ ...po, approvedMinor: 0 }), invoices: fc.array(billedFor(po), { minLength: 2, maxLength: 12 }) })), ({ po, invoices }) => {
       const limit = po.valueMinor + Math.min(po.valueMinor * 0.02, 5000_00);
       let used = 0;
+      const units = new Map<string, number>();
       for (const billed of invoices) {
         const invoice = invoiceFor(po, billed);
-        if (decide(inputFor({ ...po, approvedMinor: used }, invoice)).decision !== "APPROVE") continue;
+        if (decide(inputFor({ ...po, approvedMinor: used, lines: po.lines.map((l) => ({ ...l, approvedQuantity: String(units.get(l.description) ?? 0) })) }, invoice)).decision !== "APPROVE") continue;
         approved++;
         used += invoice.taxable!;
         expect(used).toBeLessThanOrEqual(limit);
+        for (const b of billed) units.set(b.description, (units.get(b.description) ?? 0) + b.quantity);
+        for (const l of po.lines) expect(units.get(l.description) ?? 0).toBeLessThanOrEqual(Number(l.quantity));
       }
     }),
     { numRuns: 1500 },

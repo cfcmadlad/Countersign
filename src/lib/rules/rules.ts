@@ -3,7 +3,7 @@ import { gstinProblem } from "./gstin.ts";
 import { referenceKey } from "./keys.ts";
 import { closestLine, looksAlike, scorePos } from "./match.ts";
 import { convert, formatMoney, isPositive, lineTotal, parseQuantity, priceIsAbove, roundedShareOf, shareOf } from "./money.ts";
-import type { Finding, Numbers, PoLine, Role, Rule, RuleInput } from "./types.ts";
+import type { Finding, Numbers, PoLine, PurchaseOrder, Role, Rule, RuleInput } from "./types.ts";
 
 const pass = (sentence: string, numbers?: Numbers, evidence?: unknown): Finding => ({ result: "pass", sentence, numbers, evidence });
 const note = (sentence: string, numbers?: Numbers): Finding => ({ result: "note", sentence, numbers });
@@ -199,6 +199,29 @@ function poOpen(input: RuleInput): Finding {
   return po.status === "open" ? pass(`${po.number} is open.`, numbers) : hold(`${po.number} is closed.`, numbers);
 }
 
+/** The order line an invoice line is for, or null if nothing on the order looks like it. */
+function orderedLine(description: string, po: PurchaseOrder): PoLine | null {
+  const closest = closestLine(description, po.lines);
+  return closest && looksAlike(closest.similarity) ? closest.line : null;
+}
+
+/**
+ * Billed units per order line, in thousandths. An approval uses these up, just as it uses up the amount.
+ * Several invoice lines for one item are added up, so splitting it does not hide the excess.
+ */
+export function quantitiesOnPo(input: RuleInput): Map<PoLine, number> {
+  const billed = new Map<PoLine, number>();
+  const po = usablePo(input);
+  if (!po) return billed;
+  for (const line of input.invoice.lines) {
+    const ordered = orderedLine(line.description, po);
+    const quantity = parseQuantity(line.quantity);
+    const isCredit = (line.unitPrice !== null && !isPositive(line.unitPrice)) || (line.amount !== null && line.amount <= 0);
+    if (ordered && quantity !== null && quantity > 0 && !isCredit) billed.set(ordered, (billed.get(ordered) ?? 0) + quantity);
+  }
+  return billed;
+}
+
 function itemsMatchOrder(input: RuleInput): Finding {
   const po = usablePo(input);
   const { currency, lines } = input.invoice;
@@ -209,22 +232,19 @@ function itemsMatchOrder(input: RuleInput): Finding {
   }
 
   const problems: Problem[] = [];
-  const billed = new Map<PoLine, number>();
   const compared = lines.map((line, index) => {
     const label = `Line ${index + 1}, "${line.description}",`;
-    const closest = closestLine(line.description, po.lines);
-    if (!closest || !looksAlike(closest.similarity)) {
+    const ordered = orderedLine(line.description, po);
+    if (!ordered) {
       problems.push({ owner: "clerk", text: `${label} is not on ${po.number}.` });
       return { billed: line, ordered: null };
     }
-    const ordered = closest.line;
     const quantity = parseQuantity(line.quantity);
     if (quantity === null || line.unitPrice === null || line.amount === null) {
       problems.push({ owner: "clerk", text: `${label} needs a readable quantity, unit price and amount to compare with ${po.number}.` });
     } else if (quantity <= 0 || !isPositive(line.unitPrice) || line.amount <= 0) {
       problems.push({ owner: "clerk", text: `${label} is not a normal charge. It may be a credit or a discount.` });
     } else {
-      billed.set(ordered, (billed.get(ordered) ?? 0) + quantity);
       const price = formatMoney(lineTotal("1", line.unitPrice) ?? 0, currency);
       const orderedPrice = formatMoney(ordered.unitPriceMinor, po.currency);
       const above = priceIsAbove({ text: line.unitPrice, currency }, { minor: ordered.unitPriceMinor, currency: po.currency }, tolerance, input.rates);
@@ -233,10 +253,11 @@ function itemsMatchOrder(input: RuleInput): Finding {
     }
     return { billed: line, ordered };
   });
-  // Added up per order line, so splitting one item over several lines does not hide the excess.
-  for (const [ordered, quantity] of billed) {
-    if (quantity > parseQuantity(ordered.quantity)!) {
-      problems.push({ owner: "manager", text: `The invoice bills ${quantity / 1000} of "${ordered.description}", but ${Number(ordered.quantity)} were ordered.` });
+  for (const [ordered, quantity] of quantitiesOnPo(input)) {
+    const approved = parseQuantity(ordered.approvedQuantity)!;
+    if (approved + quantity > parseQuantity(ordered.quantity)!) {
+      const already = approved > 0 ? ` and ${approved / 1000} are already on approved invoices` : "";
+      problems.push({ owner: "manager", text: `The invoice bills ${quantity / 1000} of "${ordered.description}", but ${Number(ordered.quantity)} were ordered${already}.` });
     }
   }
   const numbers = { po: po.number, linesCompared: lines.length, priceTolerancePercent: tolerance / 100 };
@@ -381,7 +402,7 @@ export const RULES: Rule[] = [
   { id: "gstin", name: "GST number", severity: "medium", owner: "clerk", canAccept: true, check: gstNumber },
   { id: "gst-charged", name: "GST charged", severity: "medium", owner: "clerk", canAccept: true, check: gstCharged },
   { id: "po-open", name: "Order is open", severity: "medium", owner: "manager", canAccept: true, check: poOpen },
+  { id: "po-balance", name: "Order balance", severity: "medium", owner: "manager", canAccept: true, check: poBalance },
   { id: "items-match", name: "Items match the order", severity: "medium", owner: "clerk", canAccept: true, check: itemsMatchOrder },
   { id: "currency", name: "Currency", severity: "medium", owner: "manager", canAccept: true, check: sameCurrency },
-  { id: "po-balance", name: "Order balance", severity: "medium", owner: "manager", canAccept: true, check: poBalance },
 ];

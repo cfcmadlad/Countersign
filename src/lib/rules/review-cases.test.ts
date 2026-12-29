@@ -10,8 +10,8 @@ const po: PurchaseOrder = {
   id: 1042, number: "PO-1042", vendorId: 1, currency: "INR", valueMinor: 1000000_00, status: "open", recurring: false, gstRateBps: 1800,
   startDate: "2026-10-01", endDate: "2027-03-31", approvedMinor: 0,
   lines: [
-    { description: "Bearing housing, cast iron", quantity: "440", unitPriceMinor: 1250_00 },
-    { description: "Motor end shield", quantity: "500", unitPriceMinor: 900_00 },
+    { lineNo: 1, description: "Bearing housing, cast iron", quantity: "440", unitPriceMinor: 1250_00, approvedQuantity: "0" },
+    { lineNo: 2, description: "Motor end shield", quantity: "500", unitPriceMinor: 900_00, approvedQuantity: "0" },
   ],
 };
 

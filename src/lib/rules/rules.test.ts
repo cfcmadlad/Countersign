@@ -30,9 +30,9 @@ test("who answers each rule, and which holds a person may accept", () => {
       "gstin: medium, clerk, can be accepted",
       "gst-charged: medium, clerk, can be accepted",
       "po-open: medium, manager, can be accepted",
+      "po-balance: medium, manager, can be accepted",
       "items-match: medium, clerk, can be accepted",
       "currency: medium, manager, can be accepted",
-      "po-balance: medium, manager, can be accepted",
     ]
   `);
 });
@@ -171,7 +171,7 @@ describe("order", () => {
 });
 
 describe("items match the order", () => {
-  const two: PurchaseOrder = { ...po, lines: [...po.lines, { description: "Motor end shield", quantity: "2.5", unitPriceMinor: 900_00 }] };
+  const two: PurchaseOrder = { ...po, lines: [...po.lines, { lineNo: 2, description: "Motor end shield", quantity: "2.5", unitPriceMinor: 900_00, approvedQuantity: "0" }] };
   const items = (...lines: InvoiceLine[]) => say({ ...withLines(...lines), po: two }, "items-match");
 
   test("price at the 2% tolerance and just above", () => {

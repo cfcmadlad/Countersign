@@ -4,6 +4,8 @@ Takes an invoice PDF and gives a clear, reasoned decision: approve, hold or reje
 
 **AI reads. Rules decide. People handle the exceptions.**
 
+Countersign never approves money the order doesn't explain, unless a named person accepts it in writing.
+
 Work in progress. See [the plan](docs/PLAN.md) for the process map and data model, and
 [DECISIONS.md](DECISIONS.md) for why it is built this way.
 
@@ -36,7 +38,6 @@ refuses to run against anything but localhost:
 | Limit | What it would take |
 |---|---|
 | No goods-received check. We match the invoice to the order (two-way), not to the delivery (three-way) | A table of deliveries, and one more comparison in "Items match the order" |
-| Quantity is checked per invoice, not added up per item across invoices. The order total still caps the money | Store the approved quantity per order line, and add it up like the balance |
 | We do not check that the invoice is addressed to us, or that its date is inside the order period | Read the buyer's name and GSTIN, and add two rules |
 | One GST rate per order | Move the rate to the order line, and check tax line by line |
 | A vendor name that differs from the owner of the GSTIN is not flagged | Compare the names when a vendor is found by tax ID |

@@ -49,6 +49,12 @@ Every line is now compared with the order's items, prices and quantities, and ta
   the fake. Otherwise a fraudster who sends a fake first gets the real vendor rejected.
 - **A person's choice of vendor or order is never overwritten** when a step is repeated.
 
+## What version 3 added
+
+Units are now added up per order line across approved invoices. Before, 440 housings and then 360 more could both be
+approved against 440 ordered, if the order total had room. Held invoices use nothing up. The order balance is
+asked about before the units, because money is the bigger question. The rules are frozen at this version.
+
 ## How we know the rules work
 
 1. **Examples.** Each rule's result, wording and numbers are fixed by tests, at the exact limits.
@@ -61,6 +67,8 @@ Every line is now compared with the order's items, prices and quantities, and ta
    no test noticed when a rule stopped recording its numbers, or when a person was allowed to accept a hold that
    nobody may accept.
    Changes to text alone are not made, because the wording is fixed by the examples.
+
+These figures are for version 2. The run is repeated once the live pipeline works.
 
 The changes that still go unnoticed cannot change a decision:
 

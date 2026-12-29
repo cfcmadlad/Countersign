@@ -3,7 +3,7 @@ import { decide, RULES_VERSION } from "../rules/decide.ts";
 import { toFacts } from "../rules/facts.ts";
 import { lookAlikeKey } from "../rules/keys.ts";
 import type { FxRate } from "../rules/money.ts";
-import { amountOnPo } from "../rules/rules.ts";
+import { amountOnPo, quantitiesOnPo } from "../rules/rules.ts";
 import type { AcceptedException, Decision, EarlierInvoice, HiddenText, PurchaseOrder, RuleInput, Settings, Vendor } from "../rules/types.ts";
 import type { Db, Transaction } from "./client.ts";
 
@@ -55,6 +55,10 @@ export async function decideRun(sql: Db, runId: string, today: string): Promise<
     if (outcome.decision === "APPROVE") {
       if (amount === null || run.poId === null) throw new Error("An approval needs an order and an amount.");
       await tx`insert into approvals ${tx({ runId, poId: run.poId, workspaceId: run.workspaceId, amountMinor: amount })}`;
+      const quantities = [...quantitiesOnPo(input)].map(([line, thousandths]) => ({
+        runId, poId: run.poId, lineNo: line.lineNo, quantity: thousandths / 1000,
+      }));
+      if (quantities.length) await tx`insert into approval_lines ${tx(quantities)}`;
     }
     const question = outcome.question;
     if (question) {
@@ -93,10 +97,16 @@ async function loadInput(tx: Transaction, runId: string, run: RunRow, today: str
     tx<Vendor[]>`
       select id, name, tax_id, country, state, phone, bank_account, bank_code from vendors where id = ${run.vendorId}`,
     tx<PurchaseOrder[]>`
+      with used as (
+        select q.po_id, q.line_no, sum(q.quantity) as quantity from approval_lines q join approvals a on a.run_id = q.run_id
+        where ${visible("a")} and q.po_id in (select id from purchase_orders where id = ${run.poId} or vendor_id = ${run.vendorId})
+        group by q.po_id, q.line_no
+      )
       select p.id, p.number, p.vendor_id, p.currency, p.value_minor, p.status, p.recurring, p.start_date, p.end_date, p.gst_rate_bps,
         coalesce((select jsonb_agg(jsonb_build_object(
-                    'description', l.description, 'quantity', l.quantity::text, 'unitPriceMinor', l.unit_price_minor) order by l.line_no)
-                  from po_lines l where l.po_id = p.id), '[]') as lines,
+                    'lineNo', l.line_no, 'description', l.description, 'quantity', l.quantity::text, 'unitPriceMinor', l.unit_price_minor,
+                    'approvedQuantity', coalesce(used.quantity, 0)::text) order by l.line_no)
+                  from po_lines l left join used using (po_id, line_no) where l.po_id = p.id), '[]') as lines,
         coalesce((select sum(a.amount_minor) from approvals a where a.po_id = p.id and ${visible("a")}), 0)::bigint as approved_minor
       from purchase_orders p
       where p.id = ${run.poId} or (p.vendor_id = ${run.vendorId} and p.status = 'open')`,
