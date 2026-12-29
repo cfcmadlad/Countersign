@@ -1,1 +1,15 @@
 @import "tailwindcss";
+
+/* The names shadcn/ui components use. Blue is the only accent. */
+@theme {
+  --color-background: #fff;
+  --color-foreground: var(--color-slate-900);
+  --color-primary: var(--color-blue-700);
+  --color-primary-foreground: #fff;
+  --color-muted: var(--color-slate-100);
+  --color-muted-foreground: var(--color-slate-600);
+  --color-destructive: var(--color-red-700);
+  --color-border: var(--color-slate-200);
+  --color-input: var(--color-slate-400);
+  --color-ring: var(--color-blue-600);
+}

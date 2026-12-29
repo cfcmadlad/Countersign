@@ -1,13 +1,13 @@
 import type { ExtractedInvoice } from "../reader/types.ts";
 import { itemsKey, toFacts, type InvoiceFacts } from "../rules/facts.ts";
 import { lookAlikeKey } from "../rules/keys.ts";
-import type { Db } from "./client.ts";
+import type { Db, Queries } from "./client.ts";
 import { findPo, findVendor } from "./identify.ts";
 
 // Each function is safe to repeat, and a person's choice of vendor or order is never replaced.
 
 /** Stores what was read. */
-export async function saveFields(sql: Db, runId: string, fields: ExtractedInvoice): Promise<InvoiceFacts> {
+export async function saveFields(sql: Queries, runId: string, fields: ExtractedInvoice): Promise<InvoiceFacts> {
   const facts = toFacts(fields);
   const row = {
     fields: sql.json(fields),

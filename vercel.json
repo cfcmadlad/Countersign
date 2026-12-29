@@ -1,5 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "regions": ["bom1"]
+  "regions": ["bom1"],
+  "schedules": {
+    "keep-database-awake": { "schedule": "30 3 * * *", "path": "/api/keep-alive", "requestMethod": "GET" }
+  }
 }

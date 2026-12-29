@@ -14,6 +14,7 @@ const LOOKS = {
   pass: { label: "Passed", icon: CircleCheck, tone: "text-emerald-800" },
   note: { label: "Note", icon: Info, tone: "text-slate-700" },
   accepted: { label: "Accepted", icon: UserCheck, tone: "text-emerald-800" },
+  notNeeded: { label: "Skipped", icon: CircleDashed, tone: "text-slate-500" },
   skipped: { label: "Not run", icon: CircleDashed, tone: "text-amber-900" },
   hold: { label: "Hold", icon: PauseCircle, tone: "text-amber-900" },
   reject: { label: "Reject", icon: CircleAlert, tone: "text-red-800" },

@@ -19,4 +19,6 @@ export function connect(url: string, max = 5) {
 }
 
 export type Db = ReturnType<typeof connect>;
+/** A connection or a transaction: anything that can run a query. */
+export type Queries = Db extends postgres.Sql<infer Types> ? postgres.ISql<Types> : never;
 export type Transaction = Parameters<Extract<Parameters<Db["begin"]>[1], (...args: never[]) => unknown>>[0];

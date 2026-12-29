@@ -1,11 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { geminiReader } from "./gemini.ts";
-import { invoiceSchema } from "./types.ts";
 
-const empty = { value: null, source: null, page: null, unclear: false };
-const invoice = Object.fromEntries(
-  Object.keys(invoiceSchema.shape).map((key) => [key, key === "lineItems" ? [] : empty]),
-);
+// What the AI sends: only the fields it found.
+const invoice = { invoiceNumber: { value: "A-1", source: "A-1", unclear: true }, lineItems: [{ description: "Part", quantity: "2" }] };
 const pages = [{ page: 1, mimeType: "image/jpeg" as const, data: Buffer.from("x") }];
 const read = geminiReader({ apiKey: "test", model: "test-model", waitsMs: [0, 0] });
 
@@ -35,12 +32,23 @@ describe("geminiReader", () => {
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
+  it("fills in the fields the AI left out", async () => {
+    answerWith(reply(JSON.stringify(invoice)));
+    const { invoice: full } = await read(pages);
+    const missing = { value: null, source: null, page: null, unclear: false };
+    expect(full).toMatchObject({ invoiceNumber: { value: "A-1", source: "A-1", page: 1, unclear: true }, total: missing, bankCode: missing });
+    expect(full.lineItems).toEqual([{
+      description: { value: "Part", source: "Part", page: 1, unclear: false }, quantity: { value: "2", source: "2", page: 1, unclear: false }, unitPrice: missing, amount: missing,
+    }]);
+    expect(Object.keys(full)).toHaveLength(17);
+  });
+
   it("retries after a rate limit and after a badly formed answer", async () => {
     answerWith(reply("", 429), reply("not json"), reply(JSON.stringify(invoice)));
     await expect(read(pages)).resolves.toMatchObject({ attempts: 3 });
   });
 
-  it("stops with a clear reason after three attempts", async () => {
+  it("stops with a clear reason after the last attempt", async () => {
     answerWith(reply("", 429), reply("", 429), reply("", 429));
     await expect(read(pages)).rejects.toMatchObject({ reason: "rate-limited" });
   });

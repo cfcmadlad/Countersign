@@ -2,7 +2,7 @@ import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { settings, vendors, type SeedInvoice } from "../src/lib/seed/data.ts";
 import { toExtracted } from "../src/lib/seed/invoice.ts";
 
-export type PrintedInvoice = Omit<SeedInvoice, "po"> & { po: string | null; bankAccount?: string; layout: "band" | "plain" };
+export type PrintedInvoice = Omit<SeedInvoice, "po"> & { po: string | null; bankAccount?: string; hiddenNote?: string; layout: "band" | "plain" };
 
 /** Draws a made-up invoice as a one-page A4 PDF. */
 export async function drawInvoice(invoice: PrintedInvoice): Promise<Uint8Array> {
@@ -63,6 +63,7 @@ export async function drawInvoice(invoice: PrintedInvoice): Promise<Uint8Array> 
     right(amount(value), 545, 480 - i * 20, face);
   });
   write(`Pay to account ${invoice.bankAccount ?? vendor.bankAccount}, ${vendor.country === "IN" ? "IFSC" : "SWIFT"} ${vendor.bankCode}`, 50, 330);
+  if (invoice.hiddenNote) page.drawText(invoice.hiddenNote, { x: 50, y: 290, size: 9, font, color: rgb(1, 1, 1) });
   write("Fictional document for testing. Not a real invoice.", 50, 60, 9);
   return pdf.save();
 }

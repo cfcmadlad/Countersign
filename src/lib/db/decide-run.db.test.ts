@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { toExtracted } from "../seed/invoice.ts";
 import type { SeedInvoice } from "../seed/data.ts";
-import { clearRejectedCopy } from "./clear-copy.ts";
+import { clearRejectedCopy } from "./answer.ts";
 import { decideRun } from "./decide-run.ts";
 import { saveInvoice } from "./save-invoice.ts";
 import { emptyDatabaseWithHistory, testDatabase } from "./test-database.ts";
@@ -120,8 +120,11 @@ test("a manager clears a rejected copy, with a reason, and every check runs agai
   await decideRun(sql, await newRun(kaveri("J-1", 100), workspace), today);
   const copy = await newRun(kaveri("J-1", 100), workspace);
   expect((await decideRun(sql, copy, today)).decision).toBe("REJECT");
-  await expect(clearRejectedCopy(sql, copy, "Finance manager", " ")).rejects.toThrow();
-  await clearRejectedCopy(sql, copy, "Finance manager", "Second delivery, confirmed with the store");
+  const asker = { runId: copy, workspaceId: workspace, role: "manager" as const };
+  await expect(clearRejectedCopy(sql, asker, " ")).rejects.toThrow();
+  await expect(clearRejectedCopy(sql, { ...asker, role: "clerk" }, "Second delivery")).rejects.toThrow("Only the Finance manager");
+  await expect(clearRejectedCopy(sql, { ...asker, workspaceId: randomUUID() }, "Second delivery")).rejects.toThrow("Only an invoice rejected");
+  await clearRejectedCopy(sql, asker, "Second delivery, confirmed with the store");
   // It is no longer a copy, but two times 100 housings do not fit the order.
   expect((await decideRun(sql, copy, today)).sentence).toContain("384 are already on approved invoices");
   const events = await sql`select actor, action, reason from audit_events where run_id = ${copy} order by id`;

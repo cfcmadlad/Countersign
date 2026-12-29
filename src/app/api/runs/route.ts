@@ -5,7 +5,7 @@ import { runPipeline } from "@/lib/pipeline/run";
 import { db, pipelineTools, storeFile } from "@/lib/server/tools";
 import { currentWorkspace, startWorkspace } from "@/lib/server/workspace";
 
-export const maxDuration = 180; // the AI may need three tries
+export const maxDuration = 180; // the AI may need five tries
 
 export async function POST(request: Request) {
   try {
