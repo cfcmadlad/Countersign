@@ -10,7 +10,7 @@
 | 3 Check the AI's values, not only its quotes | Done, `64c3dcb` |
 | 4 Invoices that look real | Done, `1666470` |
 | 5 The run page | Sketch shown, waiting for a yes |
-| 6 The dashboard says why | Done |
+| 6 The dashboard says why | Done, `2b2f7d1` |
 | 7 Plain wording on every screen | To do |
 | 8 Speed, and an honest wait | To do |
 | 9 "Rob this company" | To do |
@@ -56,9 +56,11 @@ now as large as before. The long invoice took 9.3, 11.1 and 11.7 s, middle 11.1 
 fields were right, and 73 after one change to the AI instructions: decimal commas, and round-off is not a tax.
 Still misread: one net amount, one number and small print next to item names. AI calls: 32.
 
-**Step 6.** `src/lib/rules/reason.ts` makes the short reason. 54 tests run the real rules, at least one per rule. At
+**Step 6.** `src/lib/rules/reason.ts` makes the short reason. 53 cases run the real rules, at least one per rule. At
 1440x900 the numbers and six rows show without scrolling, before it was one row. The full sentence is now under the
 headline only. The journeys in `tests/journeys.spec.ts` get the new texts together with step 7.
+All page limits pass. Our own time per run is over its step 8 limit: middle 1.8 s, slowest 3.64 s, over five runs of
+which two were made from a laptop. AI calls: 3.
 
 ## The plan
 
