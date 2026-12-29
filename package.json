@@ -17,7 +17,8 @@
     "check:gemini": "node --env-file=.env.local scripts/check-gemini.ts",
     "test:db": "vitest run --project db",
     "seed": "node --env-file=.env.local scripts/seed.ts",
-    "test:mutation": "stryker run"
+    "test:mutation": "stryker run",
+    "print-set": "node scripts/make-print-set.ts"
   },
   "dependencies": {
     "@napi-rs/canvas": "1.0",
