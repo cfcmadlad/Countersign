@@ -108,3 +108,6 @@ comparing others. Technical reasons are in [DECISIONS.md](../DECISIONS.md).
 | 69 | Bills below the ordered price reduce the extra counted on that order | Count only prices above | The cap is about what the whole order costs, and this never lets the total pass it |
 | 70 | The part of earlier approvals outside the order is taken from the comparison saved with each decision | A new column | It is already stored, so old approvals count correctly without a database change |
 | 71 | One real AI reading of each sample is saved and replayed in the tests | Check the samples with the AI after each step | Costs no AI calls, and tells apart a change in the rules from a change in the reading |
+| 72 | An invoice taxed at several rates is checked with one expected GST for all of it | Compare every line's own tax | Most invoices print the tax once, at the bottom |
+| 73 | The attacker sends at most six invoices with six lines each | No limit | Each extra invoice adds only ₹2 of rounding, and the search has to finish within three seconds |
+| 74 | The attacker counts a line as the cheapest ordered item it names in full | Count it as what the thief really delivers | The rules only see paper. Goods that differ from the paper belong to "not covered" |

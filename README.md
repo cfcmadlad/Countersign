@@ -98,8 +98,7 @@ refuses to run against anything but localhost:
 | Limit | What it would take |
 |---|---|
 | No goods-received check. We match the invoice to the order (two-way), not to the delivery (three-way) | A table of deliveries, and one more comparison in "Items match the order" |
-| We do not check that the invoice is addressed to us, or that its date is inside the order period | Read the buyer's name and GSTIN, and add two rules |
-| One GST rate per order | Move the rate to the order line, and check tax line by line |
+| We do not check that the invoice is addressed to us, or that the invoice date is inside the order period. A printed service period is checked | Read the buyer's name and GSTIN, and add two rules |
 | A vendor name that differs from the owner of the GSTIN is not flagged | Compare the names when a vendor is found by tax ID |
 | PDFs with owner restrictions are refused, even though they open normally | A PDF library that can open them without the owner password |
 | The AI service is free, and often busy. A run can take 3 to 20 seconds | A paid plan |

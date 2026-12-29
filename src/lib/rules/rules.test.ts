@@ -189,8 +189,8 @@ describe("items match the order", () => {
     expect(items()).toMatchInlineSnapshot(`"hold, clerk: The invoice lists no items to compare with PO-1. {"po":"PO-1","problems":"The invoice lists no items to compare with PO-1."}"`);
     expect(items(line({ description: "Gift hampers" }))).toMatchInlineSnapshot(`"hold, clerk: Line 1, "Gift hampers", is not on PO-1. {"po":"PO-1","linesCompared":1,"priceTolerancePercent":2,"problems":"Line 1, \\"Gift hampers\\", is not on PO-1."}"`);
     expect(items(line({ description: "" }))).toContain("is not on PO-1");
-    expect(items(line({ quantity: null }))).toMatchInlineSnapshot(`"hold, clerk: Line 1, "Bearing housing", needs a readable quantity, unit price and amount to compare with PO-1. {"po":"PO-1","linesCompared":1,"priceTolerancePercent":2,"problems":"Line 1, \\"Bearing housing\\", needs a readable quantity, unit price and amount to compare with PO-1."}"`);
-    expect(items(line({ unitPrice: null }))).toMatch(/^hold, clerk: .*needs a readable/);
+    expect(items(line({ quantity: null }))).toMatchInlineSnapshot(`"hold, clerk: Line 1, "Bearing housing", needs a readable quantity and amount to compare with PO-1. {"po":"PO-1","linesCompared":1,"priceTolerancePercent":2,"problems":"Line 1, \\"Bearing housing\\", needs a readable quantity and amount to compare with PO-1."}"`);
+    expect(items(line({ unitPrice: null }))).toMatch(/^pass/); // the amount is compared instead
     expect(items(line({ amount: null }))).toMatch(/^hold, clerk: .*needs a readable/);
     expect(items(line({ quantity: "0" }))).toMatchInlineSnapshot(`"hold, clerk: Line 1, "Bearing housing", is not a normal charge. It may be a credit or a discount. {"po":"PO-1","linesCompared":1,"priceTolerancePercent":2,"problems":"Line 1, \\"Bearing housing\\", is not a normal charge. It may be a credit or a discount."}"`);
     expect(items(line({ unitPrice: "0" }))).toContain("credit");

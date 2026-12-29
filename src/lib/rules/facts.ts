@@ -58,9 +58,9 @@ export function toFacts(invoice: ExtractedInvoice): InvoiceFacts {
     otherTax: parseMoney(invoice.otherTax.value),
   };
   const total = parseMoney(invoice.total.value);
-  // An invoice that shows no tax at all often prints only a total. Then the total is the value before tax.
+  // An invoice without tax, or with "Tax: 0.00", often prints only a total. Then the total is the value before tax.
   const showsNoTax =
-    !text(invoice.taxableValue) && [invoice.cgst, invoice.sgst, invoice.igst, invoice.otherTax].every((f) => !text(f));
+    !text(invoice.taxableValue) && [invoice.cgst, invoice.sgst, invoice.igst, invoice.otherTax].every((f) => !text(f) || parseMoney(f.value) === 0);
 
   return {
     vendorName: text(invoice.vendorName),

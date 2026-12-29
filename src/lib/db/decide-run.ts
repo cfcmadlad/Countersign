@@ -115,7 +115,7 @@ async function loadInput(tx: Transaction, runId: string, run: RunRow, today: str
       select p.id, p.number, p.vendor_id, p.currency, p.value_minor, p.status, p.recurring, p.start_date, p.end_date, p.gst_rate_bps,
         coalesce((select jsonb_agg(jsonb_build_object(
                     'lineNo', l.line_no, 'description', l.description, 'quantity', l.quantity::text, 'unitPriceMinor', l.unit_price_minor,
-                    'approvedQuantity', coalesce(used.quantity, 0)::text) order by l.line_no)
+                    'approvedQuantity', coalesce(used.quantity, 0)::text, 'gstRateBps', l.gst_rate_bps) order by l.line_no)
                   from po_lines l left join used using (po_id, line_no) where l.po_id = p.id), '[]') as lines,
         coalesce((select sum(a.amount_minor) from approvals a where a.po_id = p.id and ${visible("a")}), 0)::bigint as approved_minor,
         -- Lines without an ordered price, taken from the comparison that was saved with the final decision.

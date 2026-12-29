@@ -5,8 +5,8 @@
 | Step | Status |
 |---|---|
 | 0 Save the plan, set the speed limits | Done, `da3f61b` |
-| 1 Close the wrong approvals | Done |
-| 2 Stop holding genuine invoices | To do |
+| 1 Close the wrong approvals | Done, `9b01e96` |
+| 2 Stop holding genuine invoices | Done |
 | 3 Check the AI's values, not only its quotes | To do |
 | 4 Invoices that look real | To do |
 | 5 The run page | To do |
@@ -41,6 +41,11 @@ from 29 December. Run times are the five latest live runs from that evening.
 **Step 1.** All eight findings were reproduced as failing tests first, and all were right. Rules version 4. All samples keep
 their decisions, checked with saved AI readings (`samples.db.test.ts`). One side effect: checking "invisible" before "tiny"
 now holds one of 11 real invoices, because of the invisible stamp "Powered by TCPDF". AI calls: 0.
+
+**Step 2.** Rules version 5. The attacker of step 9 is plain code, `src/lib/attacker/attack.ts`, with a test. Out of 5,000
+attempts per order, the most it got past the rules was about ₹5,912 on every open rupee order, and ₹12 with no price tolerance.
+It found one gap that is now closed: a line that names two ordered items was compared with the dearer one. Two larger
+numbers on the way were mistakes in its own counting, not approvals of too much money. AI calls: 6, all samples as expected.
 
 ## The plan
 

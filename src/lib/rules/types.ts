@@ -32,6 +32,7 @@ export type PoLine = {
   quantity: string;
   unitPriceMinor: number;
   approvedQuantity: string; // already billed by approved invoices
+  gstRateBps?: number | null; // only when it differs from the rate of the order
 };
 
 export type PurchaseOrder = {

@@ -76,7 +76,8 @@ function dates(input: RuleInput): Finding {
   return pass(`The invoice date, ${invoice.date}, is valid.`, { invoiceDate: invoice.date, today });
 }
 
-function lineArithmetic({ invoice, settings }: RuleInput): Finding {
+function lineArithmetic(input: RuleInput): Finding {
+  const { invoice, settings } = input;
   const { currency, taxable, lines } = invoice;
   if (!currency || taxable === null) return skipped("Not checked, because the currency or value before tax is missing.");
   if (lines.length === 0) return note("The invoice lists no items, so there are no line amounts to check.");
@@ -93,7 +94,10 @@ function lineArithmetic({ invoice, settings }: RuleInput): Finding {
     }
   }
   const sum = lines.reduce((total, line) => total + (line.amount ?? 0), 0);
-  if (Math.abs(sum - taxable) > settings.roundingMinor) {
+  const includesTax = taxTotal(input) > settings.roundingMinor && input.invoice.total !== null && Math.abs(sum - input.invoice.total) <= settings.roundingMinor;
+  if (includesTax) {
+    problems.push({ owner: "clerk", text: `Line amounts include GST. The order is before GST. The lines add up to ${formatMoney(sum, currency)}, the total with tax.` });
+  } else if (Math.abs(sum - taxable) > settings.roundingMinor) {
     problems.push({
       owner: "clerk",
       text: `The lines add up to ${formatMoney(sum, currency)}, but the value before tax is ${formatMoney(taxable, currency)}.`,
@@ -144,6 +148,20 @@ function gstNumber({ invoice, vendor }: RuleInput): Finding {
   return pass(`The GSTIN ${invoice.vendorTaxId} has a valid format and check digit.`, { gstin: invoice.vendorTaxId });
 }
 
+/**
+ * How much of the invoice is taxed at each rate. An order line may have its own rate. With one rate for everything,
+ * that is simply the value before tax.
+ */
+function taxableByRate(input: RuleInput, po: PurchaseOrder, taxable: number): [rateBps: number, amount: number][] {
+  const amounts = new Map<number, number>();
+  for (const line of input.invoice.lines) {
+    const rate = orderedLine(line.description, po)?.gstRateBps ?? po.gstRateBps;
+    amounts.set(rate, (amounts.get(rate) ?? 0) + (line.amount ?? 0));
+  }
+  if (amounts.size <= 1) return [[[...amounts.keys()][0] ?? po.gstRateBps, taxable]];
+  return [...amounts].sort(([a], [b]) => b - a);
+}
+
 function gstCharged(input: RuleInput): Finding {
   const { invoice, vendor, settings } = input;
   const { currency, taxable } = invoice;
@@ -153,9 +171,11 @@ function gstCharged(input: RuleInput): Finding {
   const igst = invoice.igst ?? 0;
   const otherTax = invoice.otherTax ?? 0;
   const gst = cgst + sgst + igst;
-  const rate = usablePo(input)?.gstRateBps ?? null;
-  const expected = rate === null ? null : roundedShareOf(taxable, rate);
-  const numbers = { vendorState: vendor.state, ourState: settings.companyState, cgst, sgst, igst, otherTax, ratePercent: rate === null ? null : rate / 100, expected };
+  const po = usablePo(input);
+  const shares = po ? taxableByRate(input, po, taxable) : [];
+  const expected = po ? shares.reduce((sum, [rate, amount]) => sum + roundedShareOf(amount, rate), 0) : null;
+  const rates = shares.map(([rate]) => rate / 100).join(" and ");
+  const numbers = { vendorState: vendor.state, ourState: settings.companyState, cgst, sgst, igst, otherTax, ratePercent: shares.length > 1 ? rates : shares.length ? shares[0]![0] / 100 : null, expected };
   const money = (minor: number) => formatMoney(minor, currency);
   const problems: Problem[] = [];
 
@@ -172,7 +192,7 @@ function gstCharged(input: RuleInput): Finding {
 
   // The order limits only the value before tax, so the tax needs its own limit.
   if (gst !== 0 && expected !== null && Math.abs(gst - expected) > settings.roundingMinor) {
-    problems.push({ owner: "manager", text: `The GST is ${money(gst)}, but ${rate! / 100}% of ${money(taxable)} is ${money(expected)}.` });
+    problems.push({ owner: "manager", text: `The GST is ${money(gst)}, but ${shares.map(([rate, amount]) => `${rate / 100}% of ${money(amount)}`).join(" and ")} is ${money(expected)}.` });
   }
   if (otherTax !== 0) problems.push({ owner: "manager", text: `The invoice adds ${money(otherTax)} of other tax, which the order does not mention.` });
 
@@ -180,7 +200,7 @@ function gstCharged(input: RuleInput): Finding {
   if (vendor.country !== "IN") return note("Foreign vendor with no GST. The tax team should review it.", numbers);
   if (gst === 0) return pass("No GST is charged, as the order expects.", numbers);
   const type = igst === 0 ? "CGST and SGST in equal parts, because the vendor is in our state" : "IGST, because the vendor is in another state";
-  return pass(`The tax is ${type}.${expected === null ? "" : ` It is ${rate! / 100}% of the value before tax.`}`, numbers);
+  return pass(`The tax is ${type}.${expected === null ? "" : shares.length > 1 ? ` It matches the ordered rates, ${rates}%.` : ` It is ${rates}% of the value before tax.`}`, numbers);
 }
 
 function poFound({ invoice, vendor, po, poMatchedBy, openPos }: RuleInput): Finding {
@@ -248,24 +268,27 @@ function itemsMatchOrder(input: RuleInput): Finding {
     const label = `Line ${index + 1}, "${line.description}",`;
     const ordered = orderedLine(line.description, po);
     if (!ordered) {
-      problems.push({ owner: "clerk", text: `${label} is not on ${po.number}.` });
+      const isLump = referenceKey(line.description).includes(referenceKey(po.number));
+      const count = `${po.lines.length} separate item${po.lines.length === 1 ? "" : "s"}`;
+      problems.push({ owner: "clerk", text: isLump ? `${label} bills the order as one sum. ${po.number} has ${count}.` : `${label} is not on ${po.number}.` });
       return { billed: line, ordered: null };
     }
     const quantity = parseQuantity(line.quantity);
-    if (quantity === null || line.unitPrice === null || line.amount === null) {
-      problems.push({ owner: "clerk", text: `${label} needs a readable quantity, unit price and amount to compare with ${po.number}.` });
-    } else if (quantity <= 0 || !isPositive(line.unitPrice) || line.amount <= 0) {
+    if (quantity === null || line.amount === null) {
+      problems.push({ owner: "clerk", text: `${label} needs a readable quantity and amount to compare with ${po.number}.` });
+    } else if (quantity <= 0 || (line.unitPrice !== null && !isPositive(line.unitPrice)) || line.amount <= 0) {
       problems.push({ owner: "clerk", text: `${label} is not a normal charge. It may be a credit or a discount.` });
     } else {
-      const price = formatMoney(lineTotal("1", line.unitPrice) ?? 0, currency);
+      const amount = convert(line.amount, currency, po.currency, input.rates)?.amount;
       const orderedPrice = formatMoney(ordered.unitPriceMinor, po.currency);
-      const above = priceIsAbove({ text: line.unitPrice, currency }, { minor: ordered.unitPriceMinor, currency: po.currency }, tolerance, input.rates);
-      if (above === null) problems.push({ owner: "manager", text: `${label} is priced in ${currency}, and there is no exchange rate to compare it with the order.` });
-      if (above) problems.push({ owner: "manager", text: `${label} costs ${price} each, but the order says ${orderedPrice}.` });
+      // Without a printed unit price, only the amount is compared. That is the part that gets paid.
+      const above = line.unitPrice !== null && amount !== undefined
+        && priceIsAbove({ text: line.unitPrice, currency }, { minor: ordered.unitPriceMinor, currency: po.currency }, tolerance, input.rates);
+      if (amount === undefined) problems.push({ owner: "manager", text: `${label} is priced in ${currency}, and there is no exchange rate to compare it with the order.` });
+      if (above) problems.push({ owner: "manager", text: `${label} costs ${formatMoney(lineTotal("1", line.unitPrice) ?? 0, currency)} each, but the order says ${orderedPrice}.` });
       // The amount is what gets paid, so it is compared with the order too, not only with the invoice's own unit price.
       const most = shareOf(priceOf(quantity, ordered.unitPriceMinor), 10_000 + tolerance) + 1;
-      const amount = convert(line.amount, currency, po.currency, input.rates)?.amount;
-      if (above === false && amount !== undefined && amount > most) {
+      if (!above && amount !== undefined && amount > most) {
         problems.push({
           owner: "manager",
           text: `${label} is billed at ${formatMoney(amount, po.currency)}, but ${quantity / 1000} at the ordered ${orderedPrice} is ${formatMoney(priceOf(quantity, ordered.unitPriceMinor), po.currency)}.`,
@@ -306,7 +329,7 @@ function sameCurrency(input: RuleInput): Finding {
  * the order or have no quantity, or everything when no items are listed. The items rule holds these, so they are
  * approved only after a person accepted them.
  */
-function amountOutsideLines(input: RuleInput): number {
+export function amountOutsideLines(input: RuleInput): number {
   const po = usablePo(input);
   const { currency, lines, taxable } = input.invoice;
   if (!po || !currency || taxable === null) return 0;
@@ -401,6 +424,16 @@ function duplicate(input: RuleInput): Finding {
   return pass("No earlier invoice from this vendor looks like this one.");
 }
 
+// Printed very pale on many GST invoices. Rule 48 of the CGST Rules gives these words.
+const COPY_MARKS = /ORIGINAL FOR RECIPIENT|DUPLICATE FOR TRANSPORTER|TRIPLICATE FOR SUPPLIER/g;
+
+/** The hidden texts, unless the invisible ones are nothing but copy marks. PDFs split texts, so they are joined first. */
+function suspiciousText({ hiddenText }: RuleInput) {
+  const invisible = hiddenText.filter((h) => h.reason === "invisible");
+  const rest = invisible.map((h) => h.text).join(" ").toUpperCase().replace(/\s+/g, " ").replace(COPY_MARKS, "").trim();
+  return rest ? hiddenText : hiddenText.filter((h) => h.reason !== "invisible");
+}
+
 function bankChange({ invoice, vendor }: RuleInput): "account" | "code" | null {
   if (!vendor) return null;
   if (invoice.bankAccount && invoice.bankAccount !== referenceKey(vendor.bankAccount)) return "account";
@@ -419,7 +452,7 @@ function bankDetails(input: RuleInput): Finding {
   const changed = bankChange(input);
   if (!changed && !invoice.bankAccount) return note(`The invoice shows no bank account. The one on file, ${numbers.accountOnFile}, stays in use.`);
   if (!changed) return pass(`The bank account matches the one on file, ${numbers.accountOnFile}.`, numbers);
-  const warning = input.hiddenText.length > 0
+  const warning = suspiciousText(input).length > 0
     ? `Possible fraud. The bank ${changed} changed and the document has hidden text.`
     : `Bank ${changed} changed. Verify before paying.`;
   return hold(`${warning} Call ${vendor.name} on ${vendor.phone}, the number on file, not one from the invoice.`, numbers);
@@ -430,7 +463,8 @@ function hiddenText(input: RuleInput): Finding {
   if (found.length === 0) return pass("The document has no hidden text.");
   const text = found.map((h) => h.text).join(" / ");
   const numbers = { hiddenText: text, how: [...new Set(found.map((h) => h.reason))].join(", ") };
-  if (found.every((h) => h.reason !== "invisible")) {
+  if (suspiciousText(input).length === 0) return note(`The document has a pale copy mark, which many GST invoices have: "${text}".`, numbers);
+  if (suspiciousText(input).every((h) => h.reason !== "invisible")) {
     return note(`The document has very small or off-page text, which software often adds: "${text}".`, numbers);
   }
   const changed = bankChange(input);
