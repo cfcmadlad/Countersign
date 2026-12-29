@@ -117,7 +117,16 @@ async function loadInput(tx: Transaction, runId: string, run: RunRow, today: str
                     'lineNo', l.line_no, 'description', l.description, 'quantity', l.quantity::text, 'unitPriceMinor', l.unit_price_minor,
                     'approvedQuantity', coalesce(used.quantity, 0)::text) order by l.line_no)
                   from po_lines l left join used using (po_id, line_no) where l.po_id = p.id), '[]') as lines,
-        coalesce((select sum(a.amount_minor) from approvals a where a.po_id = p.id and ${visible("a")}), 0)::bigint as approved_minor
+        coalesce((select sum(a.amount_minor) from approvals a where a.po_id = p.id and ${visible("a")}), 0)::bigint as approved_minor,
+        -- Lines without an ordered price, taken from the comparison that was saved with the final decision.
+        -- An invoice without any items counts as a whole.
+        coalesce((select sum(case when jsonb_typeof(rr.evidence) = 'array' then (
+                    select coalesce(sum((c -> 'billed' ->> 'amount')::bigint), 0) from jsonb_array_elements(rr.evidence) c
+                    where jsonb_typeof(c -> 'ordered') = 'null' or jsonb_typeof(c -> 'billed' -> 'quantity') = 'null'
+                  ) else a.amount_minor end)
+                  from approvals a join runs ar on ar.id = a.run_id join invoices ai on ai.run_id = a.run_id
+                  join rule_results rr on rr.run_id = a.run_id and rr.attempt = ar.attempt and rr.rule_id = 'items-match'
+                  where a.po_id = p.id and ai.currency = p.currency and ${visible("a")}), 0)::bigint as approved_outside_lines_minor
       from purchase_orders p
       where p.id = ${run.poId} or (p.vendor_id = ${run.vendorId} and p.status = 'open')`,
     // Approved invoices always count. A held one counts only for runs that came after it,
@@ -129,7 +138,8 @@ async function loadInput(tx: Transaction, runId: string, run: RunRow, today: str
       where i.vendor_id = ${run.vendorId} and r.id <> ${runId} and ${visible("r")}
         and (r.decision = 'APPROVE' or (r.decision = 'HOLD' and r.created_at < ${run.createdAt}))
         and (i.number_key = ${invoice.number ? lookAlikeKey(invoice.number) : null}
-             or i.total_minor = ${invoice.total}
+             or i.total_minor between ${invoice.total}::bigint - (select rounding_minor from settings order by version desc limit 1)
+                                  and ${invoice.total}::bigint + (select rounding_minor from settings order by version desc limit 1)
              or (r.po_id = ${run.poId} and i.period_start <= ${invoice.periodEnd} and i.period_end >= ${invoice.periodStart}))`,
     tx<AcceptedException[]>`select rule_id, numbers from reviews where run_id = ${runId} and answer = 'accept'`,
   ]);

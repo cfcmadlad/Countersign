@@ -4,8 +4,8 @@
 
 | Step | Status |
 |---|---|
-| 0 Save the plan, set the speed limits | Doing |
-| 1 Close the wrong approvals | To do |
+| 0 Save the plan, set the speed limits | Done, `da3f61b` |
+| 1 Close the wrong approvals | Done |
 | 2 Stop holding genuine invoices | To do |
 | 3 Check the AI's values, not only its quotes | To do |
 | 4 Invoices that look real | To do |
@@ -35,7 +35,12 @@ from 29 December. Run times are the five latest live runs from that evening.
 
 ## Log
 
-Nothing yet.
+**Step 0.** The four real invoices were in `evaluation/real-invoices-tuning/real-tuning`. They are now in
+`evaluation/real-tuning`, where the plan expects them. AI calls: 0.
+
+**Step 1.** All eight findings were reproduced as failing tests first, and all were right. Rules version 4. All samples keep
+their decisions, checked with saved AI readings (`samples.db.test.ts`). One side effect: checking "invisible" before "tiny"
+now holds one of 11 real invoices, because of the invisible stamp "Powered by TCPDF". AI calls: 0.
 
 ## The plan
 

@@ -1,6 +1,6 @@
 # The rules
 
-**Frozen on 29 December 2026 at version 3.** From here a rule changes only if it gives a wrong decision. Other ideas
+**Version 4, 30 December 2026.** Versions 1 to 3 and what changed are at the end. A rule changes only if it gives a wrong decision. Other ideas
 go into [LATER.md](LATER.md).
 
 The code is [src/lib/rules/rules.ts](../src/lib/rules/rules.ts), in this order.
@@ -14,17 +14,17 @@ holds the invoice. If several rules hold, the most serious question is asked fir
 |---|---|---|---|---|---|
 | Hidden text | Invisible text in the file | Hold | Manager | Yes | Our policy |
 | | Only very small or off-page text | Note | | | Our policy |
-| Bank details | Account or bank code is not the one on file. With any hidden text, it says "Possible fraud" | Hold | Manager | Yes | Our policy |
+| Bank details | Account or bank code is not the one on file, also when only the code is printed. With any hidden text, it says "Possible fraud" | Hold | Manager | Yes | Our policy |
 | | No bank account on the invoice | Note | | | Our policy |
 | Known vendor | Not in the vendor list, or the name matches but the tax ID does not | Hold | Clerk | No, choose a vendor | Our policy |
 | Required details | Number, date, currency, value before tax or total is missing, or an amount is not above zero | Hold | Clerk | No, it must be supplied | Rule 46 (b), (c), (k); brief |
 | Duplicate check | Number, date, items and total match an **approved** invoice, and the service periods do not differ | Reject | Manager can clear it | Only against that one invoice, with a reason | Rule 46 (b): numbers are unique within a year |
 | | The same full match with a **held** invoice | Hold | Clerk | Yes | Our policy: the held one may be the fake |
-| | Same number but something differs. Or same total with the same date or items. Or the same period on a recurring order | Hold | Clerk | Yes | Our policy |
+| | Same number but something differs. Or same total, up to 1.00 apart, with the same date or items. Or the same period on a recurring order | Hold | Clerk | Yes | Our policy |
 | | Recurring order and a new service period | Pass | | | Our policy |
 | Purchase order found | No PO number, an unknown one, or one of another vendor | Hold | Clerk | No, choose an order | Oracle: Invalid PO, Matching Required |
 | Clearly readable | A key field is marked unclear | Hold | Clerk | Yes | Our policy |
-| Dates | Invoice date in the future, or a period that ends before it starts | Hold | Clerk | Yes | Our policy |
+| Dates | Invoice date in the future, a period that ends before it starts or lies outside the order's dates, or a recurring order without a period | Hold | Clerk | Yes | Our policy |
 | Line amounts | Quantity × price is not the line amount, or the lines do not add up. Allowance 1.00 | Hold | Clerk | Yes | Oracle: Dist Variance (similar idea) |
 | Total | Value before tax plus tax is not the total. Allowance 1.00 | Hold | Clerk | Yes | Our policy |
 | GST number | Missing, wrong format or wrong check digit, for Indian vendors | Hold | Clerk | Yes | Rule 46 (a) |
@@ -34,8 +34,9 @@ holds the invoice. If several rules hold, the most serious question is asked fir
 | | Foreign vendor with no GST | Note: tax team to review | | | Brief |
 | Order is open | The order is closed | Hold | Manager | Yes | Oracle: Final Matching (similar idea) |
 | Order balance | Approved so far plus this invoice is above the order plus 2%, at most ₹5,000 | Hold | Manager | Yes | Oracle: AMT ORD, MAX AMT ORD |
+| | Everything billed on the order is more above its ordered prices than that same 2%, at most ₹5,000 | Hold | Manager | Yes | Our policy |
 | Items match the order | An item is not on the order, has no quantity or price, or is a credit. Or no items are listed | Hold | Clerk | Yes | Oracle: Matching Required (similar idea) |
-| | Unit price is more than 2% above the ordered price | Hold | Manager | Yes | Oracle: Price |
+| | Unit price or line amount is more than 2% above the ordered price | Hold | Manager | Yes | Oracle: Price |
 | | Quantity on this invoice plus quantity already on approved invoices is above the ordered quantity | Hold | Manager | Yes | Oracle: Qty Ord |
 | Currency | Invoice and order currencies differ | Hold | Manager | Yes, if there is a rate | Oracle: No Rate, for a missing rate |
 
@@ -97,3 +98,14 @@ read on 29 December 2026. This is a list of what we check, not tax advice.
 | (p) Reverse charge | Left out | Such an invoice shows no GST, so it is held for a person |
 | (q) Signature | Left out | |
 | (r) QR code, (s) declaration | Left out | A useful next step: the QR code can prove an e-invoice is genuine |
+
+## Versions
+
+| Version | Date | What changed |
+|---|---|---|
+| 1 to 3 | 29 December 2026 | First rules, then nine wrong decisions corrected, then a running count of units per order line |
+| 4 | 30 December 2026 | Eight kinds of invoice that were approved are now held: ₹1 added to each of many cheap lines, a new bank code without an account number, a regular bill with ₹0.50 more or no period or a period outside the order, one shared word taken for the same item, 2% extra on fewer units past the ₹5,000 cap, and invisible text below 3 points. The tests are in [wrong-approvals.test.ts](../src/lib/rules/wrong-approvals.test.ts) |
+
+Item names: a billed line is an ordered item when all three are true. At least 75% of the ordered words are there, or more
+than half of the billed words are in the order. At least two words are shared, or one if the ordered name has only one word.
+And no number in the ordered name is replaced by another, so bearing 6206 is never bearing 6205.

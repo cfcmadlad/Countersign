@@ -19,6 +19,7 @@ export type Inspection = {
 };
 
 const SCALE = 2; // 144 dots per inch: clear enough to read, still a small file
+const MAX_PIXELS = 8_000_000; // four times an A4 page. A small file can ask for a huge page and use up the memory
 const TINY_POINTS = 3; // normal small print is 6 points or more
 const MIN_INK = 0.02; // visible text colours far more than 2% of its box
 const COLOUR_DIFFERENCE = 24; // out of 255; smaller differences are hard to see
@@ -44,7 +45,8 @@ export async function inspectPdf(file: Uint8Array, maxPages: number): Promise<In
 
     for (let number = 1; number <= pdf.numPages; number++) {
       const page = await pdf.getPage(number);
-      const viewport = page.getViewport({ scale: SCALE });
+      const full = page.getViewport({ scale: SCALE });
+      const viewport = page.getViewport({ scale: SCALE * Math.min(1, Math.sqrt(MAX_PIXELS / (full.width * full.height))) });
       const canvas = createCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height));
       const context = canvas.getContext("2d");
       await page.render({
@@ -118,8 +120,8 @@ function whyHidden(
   const middleX = (box.left + box.right) / 2;
   const middleY = (box.top + box.bottom) / 2;
   if (middleX < 0 || middleY < 0 || middleX > width || middleY > height) return "off-page";
-  if (size < TINY_POINTS) return "tiny";
-  return inkShare(box, pixels, width, height) < MIN_INK ? "invisible" : null;
+  if (inkShare(box, pixels, width, height) < MIN_INK) return "invisible"; // before "tiny", which is only noted
+  return size < TINY_POINTS ? "tiny" : null;
 }
 
 // The share of pixels in the box that differ clearly from its background colour.

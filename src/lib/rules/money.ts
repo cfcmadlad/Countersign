@@ -48,6 +48,10 @@ export function lineTotal(quantity: string | null, unitPrice: string | null): nu
   return toSafeNumber(divideRounded(a.digits * b.digits * 100n, tenTo(a.scale + b.scale)));
 }
 
+/** The price of a number of units, given in thousandths of a unit. */
+export const priceOf = (thousandths: number, unitPriceMinor: number) =>
+  Number(divideRounded(BigInt(thousandths) * BigInt(unitPriceMinor), 1000n));
+
 /** A share of an amount in basis points (200 = 2%), rounded down. */
 export const shareOf = (amount: number, basisPoints: number) => Number((BigInt(amount) * BigInt(basisPoints)) / 10000n);
 

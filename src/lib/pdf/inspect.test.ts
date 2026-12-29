@@ -1,3 +1,4 @@
+import { loadImage } from "@napi-rs/canvas";
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import { inspectPdf } from "./inspect.ts";
@@ -21,6 +22,7 @@ describe("inspectPdf", () => {
     ["white text", "invisible", (p, font) => p.drawText(SECRET, { x: 50, y: 400, size: 10, font, color: WHITE })],
     ["almost white text", "invisible", (p, font) => p.drawText(SECRET, { x: 50, y: 400, size: 10, font, color: rgb(0.97, 0.97, 0.97) })],
     ["fully transparent text", "invisible", (p, font) => p.drawText(SECRET, { x: 50, y: 400, size: 10, font, opacity: 0 })],
+    ["tiny white text", "invisible", (p, font) => p.drawText(SECRET, { x: 50, y: 400, size: 2.5, font, color: WHITE })],
     ["tiny text", "tiny", (p, font) => p.drawText(SECRET, { x: 50, y: 400, size: 1, font })],
     ["text off the page", "off-page", (p, font) => p.drawText(SECRET, { x: 50, y: -200, size: 10, font })],
     ["covered text", "invisible", (p, font) => {
@@ -48,6 +50,14 @@ describe("inspectPdf", () => {
     const result = await inspectPdf(await makePdf(() => {}, 2), 5);
     expect(result).toMatchObject({ pageCount: 2, kind: "text" });
     expect(result.images.map((image) => image.page)).toEqual([1, 2]);
+  });
+
+  it("draws a huge page small enough to fit in memory", async () => {
+    const pdf = await PDFDocument.create();
+    pdf.addPage([14400, 14400]);
+    const [image] = (await inspectPdf(await pdf.save(), 5)).images;
+    const { width, height } = await loadImage(image!.data);
+    expect(width * height).toBeLessThanOrEqual(8_100_000);
   });
 
   it("recognises a page with no text as a scan", async () => {

@@ -21,6 +21,9 @@ export const nameKey = (name: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
-/** The words of a description. A final "s" is dropped, so "housings" equals "housing". */
+/** The words of a description. A final "s" is dropped, so "housings" equals "housing". Letters and digits are separate words. */
 export const words = (text: string) =>
-  new Set((text.toLowerCase().match(/[a-z0-9]+/g) ?? []).map((word) => word.replace(/(?<=[a-z]{3})s$/, "")));
+  new Set((text.toLowerCase().match(/[a-z]+|\d+/g) ?? []).map((word) => word.replace(/(?<=[a-z]{3})s$/, "")));
+
+/** The numbers in a description, so "3mm" and "3 mm" both give 3. */
+export const numbersIn = (text: string) => new Set((text.match(/\d+(?:\.\d+)?/g) ?? []).map(Number));

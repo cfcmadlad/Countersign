@@ -106,6 +106,29 @@ test("an accepted overrun is asked again when the balance has changed", async ()
   expect((await decideRun(sql, id, today)).decision).toBe("APPROVE");
 });
 
+test("the same bill with ₹0.50 more and another number is found", async () => {
+  const workspace = randomUUID();
+  const first = await newRun(kaveri("H-1", 2), workspace);
+  expect((await decideRun(sql, first, today)).decision).toBe("APPROVE");
+  const fields = toExtracted(kaveri("H-9", 2));
+  fields.total.value = (Number(fields.total.value) + 0.5).toFixed(2);
+  const [again] = await sql<{ id: string }[]>`
+    insert into runs (workspace_id, file_name, file_hash) values (${workspace}, 'x.pdf', ${randomUUID()}) returning id`;
+  await saveInvoice(sql, again!.id, fields);
+  expect(await decideRun(sql, again!.id, today)).toMatchObject({ decision: "HOLD", sentence: expect.stringContaining("copy of H-1") });
+});
+
+test("a line outside the order that a person accepted is left out of the price allowance of later invoices", async () => {
+  const workspace = randomUUID();
+  const withCrate = kaveri("G-1", 5);
+  withCrate.lines.push(["Wooden crate", 1, 8000]);
+  const first = await newRun(withCrate, workspace);
+  expect((await decideRun(sql, first, today)).sentence).toContain('"Wooden crate", is not on PO-1042');
+  await sql`update reviews set answer = 'accept', reason = 'Agreed by phone', answered_by = 'Test', answered_at = now() where run_id = ${first}`;
+  expect((await decideRun(sql, first, today)).decision).toBe("APPROVE");
+  expect((await decideRun(sql, await newRun(kaveri("G-2", 7), workspace), today)).decision).toBe("APPROVE");
+});
+
 test("case 9: a person's choice of order and vendor survives a repeated save", async () => {
   const invoice = { ...kaveri("H-1", 1), po: "none" };
   const id = await newRun(invoice, randomUUID());

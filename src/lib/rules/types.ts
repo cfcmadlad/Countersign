@@ -47,6 +47,7 @@ export type PurchaseOrder = {
   gstRateBps: number; // 1800 = 18%, and 0 for foreign vendors
   lines: PoLine[];
   approvedMinor: number; // already used by approved invoices
+  approvedOutsideLinesMinor?: number; // the part of it for lines that are not on the order, which a person accepted
 };
 
 /** An invoice from the same vendor that was handled before this one. */

@@ -1,5 +1,5 @@
 import type { InvoiceFacts } from "./facts.ts";
-import { words } from "./keys.ts";
+import { numbersIn, words } from "./keys.ts";
 import { formatMoney } from "./money.ts";
 import type { PoLine, PurchaseOrder } from "./types.ts";
 
@@ -7,27 +7,33 @@ export type PoScore = { poId: number; poNumber: string; score: number; for: stri
 
 const POINTS = { currency: 20, items: 40, amount: 25, date: 15 };
 
-/** More than half of the billed words must be in the order. Exactly half is not enough: two services can share "monthly ... service". */
+/** Exactly half of the words is not enough: two services can share "monthly ... service". */
 export const looksAlike = (similarity: number) => similarity > 0.5;
 
-/** The order line that shares most words with a billed item. On a tie, the cheapest, so a vague text cannot pick the dearer one. */
+/**
+ * How well two item names fit, from 0 to 1. Above 0.5 they count as the same item, which needs all three:
+ * 75% of the ordered words, or more than half of the billed words, are shared. Suppliers add codes of their own.
+ * At least two words are shared, so "Precision" alone is not "Precision actuator assembly".
+ * No ordered number is replaced by another: bearing 6206 is not bearing 6205.
+ */
+function similarity(billedText: string, orderedText: string): { similarity: number; shared: number } {
+  const [billed, ordered] = [words(billedText), words(orderedText)];
+  const shared = [...billed].filter((word) => ordered.has(word)).length;
+  if (shared === 0) return { similarity: 0, shared };
+  const [ofBilled, ofOrdered] = [shared / billed.size, shared / ordered.size];
+  const [billedNumbers, orderedNumbers] = [numbersIn(billedText), numbersIn(orderedText)];
+  const otherNumber = billedNumbers.size > 0 && [...orderedNumbers].some((number) => !billedNumbers.has(number));
+  const same = (ofOrdered >= 0.75 || looksAlike(ofBilled)) && shared >= Math.min(2, ordered.size) && !otherNumber;
+  return { similarity: same ? Math.max(ofBilled, ofOrdered) : Math.min(0.5, ofBilled), shared };
+}
+
+/** The order line that fits a billed item best. On a tie, the cheapest, so a vague text cannot pick the dearer one. */
 export function closestLine(description: string, lines: PoLine[]): { line: PoLine; similarity: number } | null {
-  const billed = words(description);
-  if (billed.size === 0) return null;
-  return lines
-    .map((line) => {
-      const ordered = words(line.description);
-      return { line, similarity: [...billed].filter((word) => ordered.has(word)).length / billed.size };
-    })
-    .reduce<{ line: PoLine; similarity: number } | null>(
-      (best, next) =>
-        !best ||
-        next.similarity > best.similarity ||
-        (next.similarity === best.similarity && next.line.unitPriceMinor < best.line.unitPriceMinor)
-          ? next
-          : best,
-      null,
-    );
+  if (words(description).size === 0) return null;
+  const [best] = lines
+    .map((line) => ({ line, ...similarity(description, line.description) }))
+    .sort((a, b) => b.similarity - a.similarity || b.shared - a.shared || a.line.unitPriceMinor - b.line.unitPriceMinor);
+  return best ? { line: best.line, similarity: best.similarity } : null;
 }
 
 /** How well the billed items fit the order, averaged over the invoice lines. */

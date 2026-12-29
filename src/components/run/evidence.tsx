@@ -23,7 +23,7 @@ export function Evidence({ ruleId, run }: { ruleId: string; run: RunView }) {
       <Table className="max-w-lg">
         <thead><TableRow><TableHead /><TableHead>On file</TableHead><TableHead>On this invoice</TableHead></TableRow></thead>
         <tbody>
-          <Compared label="Account" left={String(numbers.accountOnFile)} right={String(numbers.accountOnInvoice)} />
+          <Compared label="Account" left={String(numbers.accountOnFile)} right={String(numbers.accountOnInvoice ?? "Not shown")} />
           <Compared label="Bank code" left={String(numbers.codeOnFile)} right={String(numbers.codeOnInvoice ?? "Not shown")} />
         </tbody>
       </Table>

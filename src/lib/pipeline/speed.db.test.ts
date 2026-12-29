@@ -22,7 +22,11 @@ const castings: SeedInvoice = { vendor: "kaveri", number: "KPC/26-27/0402", date
 
 function setUp(invoice: SeedInvoice) {
   const fields = toExtracted(invoice);
-  if (invoice === castings) Object.assign(fields.invoiceDate, { source: "28 Dec 2026" }), Object.assign(fields.taxableValue, { source: "2,00,000.00" }), Object.assign(fields.total, { source: "2,36,000.00" });
+  if (invoice === castings) {
+    fields.invoiceDate.source = "28 Dec 2026"; // as printed on the sample
+    fields.taxableValue.source = "2,00,000.00";
+    fields.total.source = "2,36,000.00";
+  }
   let aiCalls = 0;
   const read: InvoiceReader = async () => ({ invoice: (aiCalls++, fields), model: "stand-in", inputTokens: 1, outputTokens: 1, attempts: 1 });
   const files = new Map<string, Uint8Array>();

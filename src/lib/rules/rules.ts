@@ -2,7 +2,7 @@ import { compareWithEarlier, type DuplicateMatch } from "./duplicates.ts";
 import { gstinProblem } from "./gstin.ts";
 import { referenceKey } from "./keys.ts";
 import { closestLine, looksAlike, scorePos } from "./match.ts";
-import { convert, formatMoney, isPositive, lineTotal, parseQuantity, priceIsAbove, roundedShareOf, shareOf } from "./money.ts";
+import { convert, formatMoney, isPositive, lineTotal, parseQuantity, priceIsAbove, priceOf, roundedShareOf, shareOf } from "./money.ts";
 import type { Finding, Numbers, PoLine, PurchaseOrder, Role, Rule, RuleInput } from "./types.ts";
 
 const pass = (sentence: string, numbers?: Numbers, evidence?: unknown): Finding => ({ result: "pass", sentence, numbers, evidence });
@@ -55,11 +55,23 @@ function unclearFields({ invoice }: RuleInput): Finding {
   return hold(`The AI could not read these clearly: ${list}. Please compare them with the document.`, { unclear: list });
 }
 
-function dates({ invoice, today }: RuleInput): Finding {
+function dates(input: RuleInput): Finding {
+  const { invoice, today } = input;
   if (!invoice.date) return skipped("Not checked, because the invoice has no readable date.");
   if (invoice.date > today) return hold(`The invoice date, ${invoice.date}, is in the future.`, { invoiceDate: invoice.date, today });
   if (invoice.periodStart && invoice.periodEnd && invoice.periodEnd < invoice.periodStart) {
     return hold("The service period ends before it starts.", { periodStart: invoice.periodStart, periodEnd: invoice.periodEnd });
+  }
+  const po = usablePo(input);
+  const period = { periodStart: invoice.periodStart, periodEnd: invoice.periodEnd };
+  if (po?.recurring && !(invoice.periodStart && invoice.periodEnd)) {
+    return hold(`${po.number} is billed regularly, but the invoice does not say which period it is for.`, { ...period, po: po.number });
+  }
+  if (po && ((invoice.periodStart && invoice.periodStart < po.startDate) || (invoice.periodEnd && invoice.periodEnd > po.endDate))) {
+    return hold(
+      `The service period, ${invoice.periodStart ?? "unknown"} to ${invoice.periodEnd ?? "unknown"}, is outside the dates of ${po.number}, ${po.startDate} to ${po.endDate}.`,
+      { ...period, po: po.number, orderStart: po.startDate, orderEnd: po.endDate },
+    );
   }
   return pass(`The invoice date, ${invoice.date}, is valid.`, { invoiceDate: invoice.date, today });
 }
@@ -250,6 +262,15 @@ function itemsMatchOrder(input: RuleInput): Finding {
       const above = priceIsAbove({ text: line.unitPrice, currency }, { minor: ordered.unitPriceMinor, currency: po.currency }, tolerance, input.rates);
       if (above === null) problems.push({ owner: "manager", text: `${label} is priced in ${currency}, and there is no exchange rate to compare it with the order.` });
       if (above) problems.push({ owner: "manager", text: `${label} costs ${price} each, but the order says ${orderedPrice}.` });
+      // The amount is what gets paid, so it is compared with the order too, not only with the invoice's own unit price.
+      const most = shareOf(priceOf(quantity, ordered.unitPriceMinor), 10_000 + tolerance) + 1;
+      const amount = convert(line.amount, currency, po.currency, input.rates)?.amount;
+      if (above === false && amount !== undefined && amount > most) {
+        problems.push({
+          owner: "manager",
+          text: `${label} is billed at ${formatMoney(amount, po.currency)}, but ${quantity / 1000} at the ordered ${orderedPrice} is ${formatMoney(priceOf(quantity, ordered.unitPriceMinor), po.currency)}.`,
+        });
+      }
     }
     return { billed: line, ordered };
   });
@@ -280,6 +301,29 @@ function sameCurrency(input: RuleInput): Finding {
   );
 }
 
+/**
+ * The part of an invoice, in the order's currency, that has no ordered price to compare with: lines that are not on
+ * the order or have no quantity, or everything when no items are listed. The items rule holds these, so they are
+ * approved only after a person accepted them.
+ */
+function amountOutsideLines(input: RuleInput): number {
+  const po = usablePo(input);
+  const { currency, lines, taxable } = input.invoice;
+  if (!po || !currency || taxable === null) return 0;
+  const amount = lines.length === 0 ? taxable : lines
+    .filter((line) => !orderedLine(line.description, po) || parseQuantity(line.quantity) === null)
+    .reduce((sum, line) => sum + (line.amount ?? 0), 0);
+  return convert(amount, currency, po.currency, input.rates)?.amount ?? 0;
+}
+
+/** How much more than the ordered prices was billed on the whole order, this invoice included. */
+function extraOnPo(input: RuleInput, po: PurchaseOrder, newTotal: number): number {
+  const billed = quantitiesOnPo(input);
+  const atOrderedPrice = po.lines.reduce(
+    (sum, line) => sum + priceOf(parseQuantity(line.approvedQuantity)! + (billed.get(line) ?? 0), line.unitPriceMinor), 0);
+  return newTotal - (po.approvedOutsideLinesMinor ?? 0) - amountOutsideLines(input) - atOrderedPrice;
+}
+
 /** The value before tax in the PO's currency. This is what an approval uses up. */
 export function amountOnPo(input: RuleInput): number | null {
   const po = usablePo(input);
@@ -298,6 +342,7 @@ function poBalance(input: RuleInput): Finding {
   const allowed = Math.min(shareOf(po.valueMinor, input.settings.toleranceBps), cap.amount);
   const limit = po.valueMinor + allowed;
   const newTotal = po.approvedMinor + amount;
+  const extra = extraOnPo(input, po, newTotal);
   const numbers = {
     po: po.number,
     currency: po.currency,
@@ -306,11 +351,16 @@ function poBalance(input: RuleInput): Finding {
     newTotal,
     poValue: po.valueMinor,
     allowedExtra: allowed,
+    extraOverPrices: Math.max(0, extra),
     limit,
     capRate: cap.rate?.rate ?? null,
     capRateDate: cap.rate?.date ?? null,
   };
   const money = (minor: number) => formatMoney(minor, po.currency);
+  // The limit on the order alone is not enough: fewer units at 2% more each would stay below it.
+  if (newTotal <= limit && extra > allowed) {
+    return hold(`${po.number} would be billed ${money(extra)} above its ordered prices. The most allowed on the whole order is ${money(allowed)}.`, numbers);
+  }
   if (newTotal <= limit) return pass(`${po.number} will have ${money(newTotal)} used of ${money(po.valueMinor)}.`, numbers);
   const start = amount <= limit ? "This invoice is fine alone, but it takes" : "This invoice takes";
   return hold(`${start} ${po.number} to ${money(newTotal)} against an order of ${money(po.valueMinor)}. The limit is ${money(limit)}.`, numbers);
@@ -334,7 +384,7 @@ function describeDuplicate(invoiceNumber: string | null, match: DuplicateMatch):
 function duplicate(input: RuleInput): Finding {
   const { invoice, vendor, po, earlier } = input;
   if (!vendor) return skipped("Not checked, because the vendor is unknown.");
-  const matches = compareWithEarlier(invoice, po, earlier);
+  const matches = compareWithEarlier(invoice, po, earlier, input.settings.roundingMinor);
   const suspects = matches.filter((m) => m.verdict !== "different" && m.verdict !== "monthly").map((m) => describeDuplicate(invoice.number, m));
 
   // Each earlier invoice is cleared on its own. Clearing one never hides another.
@@ -352,22 +402,22 @@ function duplicate(input: RuleInput): Finding {
 }
 
 function bankChange({ invoice, vendor }: RuleInput): "account" | "code" | null {
-  if (!vendor || !invoice.bankAccount) return null;
-  if (invoice.bankAccount !== referenceKey(vendor.bankAccount)) return "account";
+  if (!vendor) return null;
+  if (invoice.bankAccount && invoice.bankAccount !== referenceKey(vendor.bankAccount)) return "account";
   return invoice.bankCode && invoice.bankCode !== referenceKey(vendor.bankCode) ? "code" : null;
 }
 
 function bankDetails(input: RuleInput): Finding {
   const { invoice, vendor } = input;
   if (!vendor) return skipped("Not checked, because the vendor is unknown.");
-  if (!invoice.bankAccount) return note(`The invoice shows no bank account. The one on file, ${maskAccount(vendor.bankAccount)}, stays in use.`);
   const numbers = {
-    accountOnInvoice: maskAccount(invoice.bankAccount),
+    accountOnInvoice: invoice.bankAccount && maskAccount(invoice.bankAccount),
     accountOnFile: maskAccount(vendor.bankAccount),
     codeOnInvoice: invoice.bankCode,
     codeOnFile: vendor.bankCode,
   };
   const changed = bankChange(input);
+  if (!changed && !invoice.bankAccount) return note(`The invoice shows no bank account. The one on file, ${numbers.accountOnFile}, stays in use.`);
   if (!changed) return pass(`The bank account matches the one on file, ${numbers.accountOnFile}.`, numbers);
   const warning = input.hiddenText.length > 0
     ? `Possible fraud. The bank ${changed} changed and the document has hidden text.`
@@ -381,10 +431,11 @@ function hiddenText(input: RuleInput): Finding {
   const text = found.map((h) => h.text).join(" / ");
   const numbers = { hiddenText: text, how: [...new Set(found.map((h) => h.reason))].join(", ") };
   if (found.every((h) => h.reason !== "invisible")) {
-    return note(`The document has very small or off-page text, which software often adds: "${text}". It had no effect.`, numbers);
+    return note(`The document has very small or off-page text, which software often adds: "${text}".`, numbers);
   }
-  const warning = bankChange(input) ? "Possible fraud. The document has hidden text and the bank details changed." : "Hidden text found. Review before paying.";
-  return hold(`${warning} People cannot see this text: "${text}". It had no effect, because the AI only sees what is visible and never decides.`, numbers);
+  const changed = bankChange(input);
+  const warning = changed ? `Possible fraud: new bank ${changed} and hidden text in the same PDF. ` : "";
+  return hold(`${warning}Hidden text in the PDF: "${text}". Hidden text cannot approve an invoice.`, numbers);
 }
 
 // Within the same severity, the question for the rule listed first is asked first.

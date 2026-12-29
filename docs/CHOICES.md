@@ -102,3 +102,9 @@ comparing others. Technical reasons are in [DECISIONS.md](../DECISIONS.md).
 | 63 | A small daily job asks the database one question | Nothing | A free database is paused after about a week without use |
 | 64 | The browser tests run against the live link by hand, not on every commit | Run them in GitHub Actions | They use the real AI, which is limited and sometimes busy. A red mark for that would teach us to ignore red marks |
 | 65 | Only four small interface parts were kept from the shadcn/ui kit | Keep the whole starter | The rest was unused code and three more packages |
+| 66 | The ₹1 allowance also stays where an invoice's own quantity × price is compared with its line amount | Allow nothing there | Suppliers round unit prices. It cannot raise a payment, because the line amount is now compared with the order as well |
+| 67 | An amount up to ₹1 apart counts as "the same" for a hold, but only an exact copy is rejected | Reject both | A rejection closes the invoice, so it needs certainty. A person looks at the rest |
+| 68 | A regular bill without a period, or outside the order's dates, is held by the dates rule | Put it in the duplicate check | It is a fact missing from the invoice itself, true even for the first bill |
+| 69 | Bills below the ordered price reduce the extra counted on that order | Count only prices above | The cap is about what the whole order costs, and this never lets the total pass it |
+| 70 | The part of earlier approvals outside the order is taken from the comparison saved with each decision | A new column | It is already stored, so old approvals count correctly without a database change |
+| 71 | One real AI reading of each sample is saved and replayed in the tests | Check the samples with the AI after each step | Costs no AI calls, and tells apart a change in the rules from a change in the reading |

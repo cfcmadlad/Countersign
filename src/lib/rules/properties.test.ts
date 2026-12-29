@@ -11,19 +11,24 @@ const RUNS = { numRuns: 5000 };
 const settings = { version: 1, ...seedSettings };
 const ITEMS = ["Bearing housing, cast iron", "Motor end shield", "Pump casing"];
 
+/** The most an order may cost above its ordered prices: 2% of it, but no more than ₹5,000. */
+const allowance = (valueMinor: number) => Math.min(shareOf(valueMinor, 200), 5000_00);
+
 const order = fc
   .record({
     lines: fc.uniqueArray(fc.record({ item: fc.integer({ min: 0, max: 2 }), quantity: fc.integer({ min: 1, max: 500 }), price: fc.integer({ min: 1, max: 300000 }) }), { minLength: 1, maxLength: 3, selector: (l) => l.item }),
     rate: fc.constantFrom(0, 500, 1800, 4000),
-    usedShare: fc.integer({ min: 0, max: 10200 }),
+    usedShare: fc.integer({ min: 0, max: 6000 }), // units on earlier approved invoices
+    extraShare: fc.integer({ min: 0, max: 10000 }), // how much of the allowance their prices used up
     recurring: fc.boolean(),
   })
-  .map(({ lines, rate, usedShare, recurring }): PurchaseOrder => {
+  .map(({ lines, rate, usedShare, extraShare, recurring }): PurchaseOrder => {
     const valueMinor = lines.reduce((sum, l) => sum + l.quantity * l.price, 0);
+    const usedUnits = lines.map((l) => shareOf(l.quantity, usedShare));
     return {
       id: 1, number: "PO-1", vendorId: 1, currency: "INR", valueMinor, status: "open", recurring, gstRateBps: rate,
-      startDate: "2026-10-01", endDate: "2027-03-31", approvedMinor: shareOf(valueMinor, usedShare),
-      lines: lines.map((l, i) => ({ lineNo: i + 1, description: ITEMS[l.item]!, quantity: String(l.quantity), unitPriceMinor: l.price, approvedQuantity: "0" })),
+      startDate: "2026-10-01", endDate: "2027-03-31", approvedMinor: usedUnits.reduce((sum, units, i) => sum + units * lines[i]!.price, 0) + shareOf(allowance(valueMinor), extraShare),
+      lines: lines.map((l, i) => ({ lineNo: i + 1, description: ITEMS[l.item]!, quantity: String(l.quantity), unitPriceMinor: l.price, approvedQuantity: String(usedUnits[i]) })),
     };
   });
 
@@ -98,7 +103,13 @@ test("an approved total is never more than the order explains", () => {
         billedPerItem.set(line.description, (billedPerItem.get(line.description) ?? 0) + quantity);
         explained += (quantity * ordered!.unitPriceMinor * 102) / 100 + 100; // 2% on the price, ₹1 per line
       }
-      for (const [item, quantity] of billedPerItem) expect(quantity).toBeLessThanOrEqual(Number(po.lines.find((l) => l.description === item)!.quantity));
+      for (const [item, quantity] of billedPerItem) {
+        const ordered = po.lines.find((l) => l.description === item)!;
+        expect(quantity + Number(ordered.approvedQuantity)).toBeLessThanOrEqual(Number(ordered.quantity));
+      }
+      // Prices may go 2% over, but all of that together, on every invoice for the order, stays inside one allowance.
+      const atOrderedPrice = po.lines.reduce((sum, l) => sum + ((billedPerItem.get(l.description) ?? 0) + Number(l.approvedQuantity)) * l.unitPriceMinor, 0);
+      expect(po.approvedMinor + input.invoice.taxable! - atOrderedPrice).toBeLessThanOrEqual(allowance(po.valueMinor));
       explained += 100; // ₹1 for the sum of the lines
       explained = explained * (1 + po.gstRateBps / 10000) + 100 + 100; // tax, then ₹1 each for the tax and the total
       expect(input.invoice.total!).toBeLessThanOrEqual(explained + 1); // half a paisa of rounding
@@ -111,7 +122,7 @@ test("an approved total is never more than the order explains", () => {
 test("approvals on one order never pass its total or its quantities", () => {
   let approved = 0;
   fc.assert(
-    fc.property(order.chain((po) => fc.record({ po: fc.constant({ ...po, approvedMinor: 0 }), invoices: fc.array(billedFor(po), { minLength: 2, maxLength: 12 }) })), ({ po, invoices }) => {
+    fc.property(order.chain((po) => fc.record({ po: fc.constant({ ...po, approvedMinor: 0, lines: po.lines.map((l) => ({ ...l, approvedQuantity: "0" })) }), invoices: fc.array(billedFor(po), { minLength: 2, maxLength: 12 }) })), ({ po, invoices }) => {
       const limit = po.valueMinor + Math.min(po.valueMinor * 0.02, 5000_00);
       let used = 0;
       const units = new Map<string, number>();
@@ -123,6 +134,8 @@ test("approvals on one order never pass its total or its quantities", () => {
         expect(used).toBeLessThanOrEqual(limit);
         for (const b of billed) units.set(b.description, (units.get(b.description) ?? 0) + b.quantity);
         for (const l of po.lines) expect(units.get(l.description) ?? 0).toBeLessThanOrEqual(Number(l.quantity));
+        const atOrderedPrice = po.lines.reduce((sum, l) => sum + (units.get(l.description) ?? 0) * l.unitPriceMinor, 0);
+        expect(used - atOrderedPrice).toBeLessThanOrEqual(allowance(po.valueMinor));
       }
     }),
     { numRuns: 1500 },
@@ -130,6 +143,7 @@ test("approvals on one order never pass its total or its quantities", () => {
   expect(approved).toBeGreaterThan(200);
 });
 
+// More units of an item that is cheaper than ordered are left out: they really do bring the extra on the order down.
 test("raising a price or a quantity never turns a hold into an approval", () => {
   let held = 0;
   const cases = order.chain((po) =>
@@ -139,7 +153,8 @@ test("raising a price or a quantity never turns a hold into an approval", () => 
     fc.property(cases, ({ po, billed, line, addPrice, addQuantity }) => {
       if (decide(inputFor(po, invoiceFor(po, billed))).decision === "APPROVE") return;
       held++;
-      const raised = billed.map((b, i) => (i === line % billed.length ? { ...b, price: b.price + addPrice, quantity: b.quantity + addQuantity } : b));
+      const isCheaper = (b: Billed) => b.price + addPrice < (po.lines.find((l) => l.description === b.description)?.unitPriceMinor ?? 0);
+      const raised = billed.map((b, i) => (i === line % billed.length ? { ...b, price: b.price + addPrice, quantity: b.quantity + (isCheaper(b) ? 0 : addQuantity) } : b));
       expect(decide(inputFor(po, invoiceFor(po, raised))).decision).not.toBe("APPROVE");
     }),
     RUNS,
@@ -162,7 +177,7 @@ test("the order of the earlier invoices never changes the answer", () => {
         periodStart: e.month && `2026-${e.month}-01`, periodEnd: e.month && `2026-${e.month}-30`,
       }));
       return fc.record({
-        po: fc.constant({ ...po, approvedMinor: 0 }), invoice: fc.constant({ ...invoice, periodStart: "2026-12-01", periodEnd: "2026-12-30" }),
+        po: fc.constant({ ...po, approvedMinor: 0, lines: po.lines.map((l) => ({ ...l, approvedQuantity: "0" })) }), invoice: fc.constant({ ...invoice, periodStart: "2026-12-01", periodEnd: "2026-12-30" }),
         list: fc.constant(list), shuffled: fc.shuffledSubarray(list, { minLength: list.length }),
       });
     });

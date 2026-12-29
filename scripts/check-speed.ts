@@ -36,7 +36,9 @@ for (const [name, path] of Object.entries(pages)) {
     const firstByte = performance.now() - start;
     await response.arrayBuffer();
     if (!response.ok) throw new Error(`${path} answered ${response.status}.`);
-    if (i >= 2) first.push(firstByte), whole.push(performance.now() - start); // the first two warm the server up
+    if (i < 2) continue; // these warm the server up
+    first.push(firstByte);
+    whole.push(performance.now() - start);
   }
   report(`${name}, first byte`, middle(first) / 1000, 0.2, "s");
   report(`${name}, whole reply`, middle(whole) / 1000, 0.4, "s");
