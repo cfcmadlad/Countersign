@@ -18,3 +18,13 @@ You need Node 24.
 3. `npm run dev`, then open http://localhost:3000
 
 Checks: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
+
+## Database
+
+The tables are in `supabase/migrations`. On an empty database, apply them with the Supabase CLI
+(`npx supabase db push`), then run `npm run seed` for the sample data.
+
+`npm run test:db` needs Docker and a throwaway local database. It erases that database each time, and
+refuses to run against anything but localhost:
+
+`docker run -d --name countersign-test-db -e POSTGRES_PASSWORD=test -p 54329:5432 postgres:17-alpine`

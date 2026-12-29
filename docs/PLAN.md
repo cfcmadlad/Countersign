@@ -77,6 +77,8 @@ Money is a whole number of paise or cents, next to a currency code.
 | `audit_events` | What, who, when, why | Database blocks updates and deletes |
 | `eval_runs`, `eval_results` | Model, date, scores, failures | Real runs only |
 
+`email_drafts` arrives in phase 5 and the `eval_` tables in phase 6, with the code that uses them.
+
 ```mermaid
 erDiagram
     vendors ||--o{ purchase_orders : has

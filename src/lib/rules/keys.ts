@@ -1,0 +1,24 @@
+// Simplified forms of names and numbers, used only to compare them.
+
+const alphanumeric = (text: string) => text.toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+export const alphanumericOrNull = (text: string | null) => (text && alphanumeric(text)) || null;
+
+/** "PO 1042" and "po-1042" are the same reference. */
+export const referenceKey = alphanumeric;
+
+/** Folds characters that look alike, so INV-1O23 and INV-1023 are equal. */
+export const lookAlikeKey = (invoiceNumber: string) =>
+  alphanumeric(invoiceNumber).replace(/O/g, "0").replace(/[IL]/g, "1").replace(/S/g, "5").replace(/B/g, "8");
+
+/** Drops legal endings, so "Kaveri Castings Pvt. Ltd." equals "Kaveri Castings Private Limited". */
+export const nameKey = (name: string) =>
+  name
+    .toUpperCase()
+    .replace(/&/g, " AND ")
+    .replace(/[^A-Z0-9 ]/g, "")
+    .replace(/\b(PRIVATE|PVT|LIMITED|LTD|LLP|INC|LLC|CORP|CORPORATION)\b/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+export const words = (text: string) => new Set(text.toLowerCase().match(/[a-z0-9]+/g) ?? []);

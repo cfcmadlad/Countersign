@@ -1,3 +1,11 @@
 import { defineConfig } from "vitest/config";
 
-export default defineConfig({ test: { include: ["src/**/*.test.ts"] } });
+// "npm test" needs nothing but Node. "npm run test:db" also needs the local test database.
+export default defineConfig({
+  test: {
+    projects: [
+      { test: { name: "unit", include: ["src/**/*.test.ts"], exclude: ["src/**/*.db.test.ts"] } },
+      { test: { name: "db", include: ["src/**/*.db.test.ts"], testTimeout: 20_000, hookTimeout: 40_000, fileParallelism: false } },
+    ],
+  },
+});

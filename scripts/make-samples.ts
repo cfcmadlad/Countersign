@@ -1,5 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { vendors } from "../src/lib/seed/data.ts";
 
 // One invoice for the phase 0 checks. All names and numbers are made up.
 const pdf = await PDFDocument.create();
@@ -12,7 +13,7 @@ const write = (text: string, x: number, y: number, size = 10, face = font) =>
 page.drawRectangle({ x: 0, y: 762, width: 595, height: 80, color: rgb(0.12, 0.23, 0.42) });
 page.drawText("Kaveri Precision Castings Pvt Ltd", { x: 50, y: 795, size: 18, font: bold, color: rgb(1, 1, 1) });
 write("TAX INVOICE", 50, 730, 14, bold);
-write("GSTIN: 29AAKCK4821M1Z5", 50, 708);
+write(`GSTIN: ${vendors.kaveri.taxId}`, 50, 708);
 write("Invoice No: KPC/26-27/0418", 50, 690);
 write("Invoice Date: 14-Dec-2026", 50, 672);
 write("PO No: PO-1042", 50, 654);
