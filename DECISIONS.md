@@ -55,6 +55,18 @@ Units are now added up per order line across approved invoices. Before, 440 hous
 approved against 440 ordered, if the order total had room. Held invoices use nothing up. The order balance is
 asked about before the units, because money is the bigger question. The rules are frozen at this version.
 
+## From upload to decision
+
+- **The upload answers at once, and the work continues after it** (`after()` in Next.js). Each stage writes its result to
+  the database. The page listens to those writes, and also asks every 5 seconds in case the live connection is blocked.
+- **`after()` is best effort.** If the server stops half-way, "Try again" continues from what was saved. An invoice that
+  was read is not read again.
+- **The AI is checked against the file.** For 8 key fields, the characters it says it copied must be in the PDF's own text.
+  If not, the field is marked unclear and a person looks. A scan has no text, so we say "not available", never "passed".
+- **Stages 4 to 7 show their checks early. Stage 8 runs all of them again** with the order locked. Only stage 8 decides.
+- **One query at a time per database connection.** The Supabase pooler lost replies when a connection sent several at once.
+  All connections then hung, and the page stayed on "Working". In a test with 84 small jobs, 5 finished before and 84 after.
+
 ## How we know the rules work
 
 1. **Examples.** Each rule's result, wording and numbers are fixed by tests, at the exact limits.
@@ -62,13 +74,11 @@ asked about before the units, because money is the bigger question. The rules ar
    order's prices, quantities and tax explain, plus the stated allowances. To check these tests, we switched
    off six checks one at a time, and each was noticed. The first version missed one: random invoices rarely
    raised both halves of the GST together. The generator now does.
-3. **Mutation testing.** Stryker changes the code in small ways and checks that a test fails. On 29 December 2026 it made 1,133 changes
-   to `src/lib/rules`, and the tests noticed 1,119 (98.8%). The first run noticed 67%. The gaps included real ones:
-   no test noticed when a rule stopped recording its numbers, or when a person was allowed to accept a hold that
-   nobody may accept.
+3. **Mutation testing.** Stryker changes the code in small ways and checks that a test fails. On 29 December 2026 it made 1,174 changes
+   to the rules of version 3, and the tests noticed 1,159 (98.7%): 1,146 in the full run, and 13 more after adding tests
+   for the new code and rechecking only that part. The very first run noticed 67%. The gaps included real ones: no test
+   noticed when a rule stopped recording its numbers, or when a person was allowed to accept a hold that nobody may accept.
    Changes to text alone are not made, because the wording is fixed by the examples.
-
-These figures are for version 2. The run is repeated once the live pipeline works.
 
 The changes that still go unnoticed cannot change a decision:
 
@@ -81,6 +91,7 @@ The changes that still go unnoticed cannot change a decision:
 | `money.ts`, rounding (1) | `< 0` becomes `<= 0` | Zero rounds to zero either way |
 | `money.ts`, reusing a formatter (1) | A new one is made every time | Slower, same text |
 | `money.ts`, price in another currency (1) and `rules.ts`, currency message (1) | "and" becomes "or" | Both values are always present or missing together |
+| `rules.ts`, units on order (1) | A check for a missing quantity is removed | The next check, "above zero", also catches it |
 | `rules.ts`, amount on order (1) | A check for a missing amount is removed | The next check, "not above zero", also catches a missing amount |
 
 ## The balance check and the approval are one step
@@ -118,3 +129,4 @@ and correct. This is one clean sample; difficult scans are measured in the evalu
 
 **Target for a whole run: under 10 seconds** for a one-page invoice when the AI answers first time.
 Reading takes up to about 5 seconds, which leaves 5 for everything else.
+| 29 Dec 2026 | Upload to decision, real AI | Live URL, 2 invoices | 11.7 s and 8.4 s, of which the AI took 9.4 s and 7.5 s. **The target of 10 s was missed once** |

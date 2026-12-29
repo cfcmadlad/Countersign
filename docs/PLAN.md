@@ -113,7 +113,7 @@ Changed on 29 December 2026. The aim is depth: "Countersign never approves money
 |---|---|---|
 | 0 Setup, 1 Rules | Done | 29 Dec |
 | 1b Fix the rules | The nine review cases pass, rules are compared with outside sources, property and mutation tests run | 29 Dec |
-| 2 Normal case | Tables exist in Supabase. A PDF goes from upload to decision on the live link | 30 Dec morning |
+| 2 Normal case | Tables exist in Supabase. A PDF goes from upload to decision on the live link | Done 29 Dec |
 | 3 Dashboard, edge cases, review | History and filters, four edge cases, answer and resume | 30 Dec |
 | 4 Evaluation and demo | 22 documents, most of them not made by us, reported in EVALUATION.md. Video | 31 Dec |
 

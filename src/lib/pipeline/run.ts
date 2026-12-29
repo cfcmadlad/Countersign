@@ -36,7 +36,7 @@ export async function runPipeline({ sql, loadFile, read, today }: PipelineTools,
         const { images, visibleText, ...found } = await inspectPdf(await loadFile(run!.filePath), MAX_PAGES);
         await sql`update runs set page_count = ${found.pageCount}, hidden_text = ${sql.json(found.hidden)} where id = ${runId}`;
         const pages = `${found.pageCount} ${found.pageCount === 1 ? "page" : "pages"}, ${found.kind === "scan" ? "scanned" : "with text"}.`;
-        const hidden = found.hidden.length ? `Found ${found.hidden.length} pieces of text that people cannot easily see.` : "No hidden text found.";
+        const hidden = found.hidden.length ? `Found ${found.hidden.length === 1 ? "a piece" : `${found.hidden.length} pieces`} of text that people cannot easily see.` : "No hidden text found.";
         return { summary: `${pages} ${hidden}`, outputs: found, value: { images, visibleText } };
       });
 

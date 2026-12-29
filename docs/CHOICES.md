@@ -56,4 +56,19 @@ comparing others. Technical reasons are in [DECISIONS.md](../DECISIONS.md).
 
 ## Look and layout
 
-Nothing yet. The current page is a placeholder. Entries start with the first real screen in phase 2.
+| # | Choice | Other options | Why |
+|---|---|---|---|
+| 37 | The upload box is the first thing on the home page, with a sample button under it | Not weighed | A visitor without a PDF can still see a full run |
+| 38 | All nine stages are visible from the start, the later ones as "Not started" | Add each stage when it begins | The page does not jump, and people see what is coming |
+| 39 | Blue is the one accent colour. Green, amber and red are only for decisions | Not weighed | Colour then always means something |
+| 40 | The PDF is shown by the browser's own viewer for now | Our own viewer | Enough for the first run. Our own viewer comes with "click a field to see its source" |
+
+## Running an invoice
+
+| # | Choice | Other options | Why |
+|---|---|---|---|
+| 41 | An exact copy of an approved file is rejected before the AI reads it. This one cannot be cleared by a manager | Read it, then let the duplicate check decide | The same file twice is never a second delivery, and it saves an AI call |
+| 42 | A date such as 03/04/2026 is marked unclear | Assume day first, as in India | Some vendors are American |
+| 43 | Uploads stop when 800 MB is stored | Delete old files | Nothing is deleted without asking |
+| 44 | A run counts as stalled after 3 minutes without progress | Not weighed | Longer than three AI tries can take |
+| 45 | Unexpected errors show "Something went wrong on our side" | Show the technical message | It could reveal internal details, and it helps nobody |
