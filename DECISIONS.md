@@ -113,6 +113,24 @@ checked on 29 December 2026. The app will stop at 400 a day, so some are left fo
 
 TypeScript is 6.0, not 7, because the current lint tools do not support 7.
 
+## Answering a hold
+
+- **An answer starts a new attempt from stage 4.** The saved reading is used again, so there is no second AI call. The old
+  attempt stays on record.
+- **The server decides which answers are allowed**, from the rule and its numbers. Hiding a button is not a safeguard.
+- **The role is a cookie, for the demo only.** The server checks it, but anybody can switch. Real use needs a login.
+- **Declining and approving use the same lock**, so two people cannot answer the same question twice.
+
+## A simple page viewer of our own
+
+The browser's built-in viewer cannot mark a word. Ours draws the page with PDF.js, which we already use, and marks the text the
+AI says it copied. In a scan there is no text to search, so the page is shown without a mark and the app says so.
+
+## Browser tests run by hand
+
+`npm run test:live` clicks through every sample in a real browser with the real AI. It is not part of the automatic checks,
+because the free AI is limited and often busy. The automatic checks cover the same decisions without the AI.
+
 ## Measurements
 
 | Date | What | Where | Result |
@@ -123,10 +141,15 @@ TypeScript is 6.0, not 7, because the current lint tools do not support 7.
 | 29 Dec 2026 | Tokens for that invoice | Same 4 runs | 1,201 in and 1,268 out, for each successful answer |
 | 29 Dec 2026 | All 15 rules on one invoice, compared with 50 earlier ones | Developer's PC, 1,000 runs | median 0.5 ms, slowest 1% 1.6 ms, first run 25 ms (target: under 50 ms) |
 | 29 Dec 2026 | All 16 rules of version 2, same setup | Developer's PC, 1,000 runs | median 0.57 ms, then 0.23 ms after reusing currency formatters. Unit tests: 16 s, then 4.5 s |
-
-All 4 runs gave no hidden text to the AI. The last 3 were compared field by field and were identical
-and correct. This is one clean sample; difficult scans are measured in the evaluation.
-
-**Target for a whole run: under 10 seconds** for a one-page invoice when the AI answers first time.
-Reading takes up to about 5 seconds, which leaves 5 for everything else.
 | 29 Dec 2026 | Upload to decision, real AI | Live URL, 2 invoices | 11.7 s and 8.4 s, of which the AI took 9.4 s and 7.5 s. **The target of 10 s was missed once** |
+| 29 Dec 2026 | AI answer length for the everyday invoice | Live URL | **1,061 tokens before, 576 after** the shorter answer form |
+| 29 Dec 2026 | The same AI call, repeated alone | Developer's PC, 12 calls on 3 invoices | 2.1 to 8.2 s when answered. 4 of 12 were refused as "busy" |
+| 29 Dec 2026 | Upload to decision, every sample twice from a clean workspace | Live URL, 14 runs with AI | All 14 as expected. Median 8.1 s, fastest 3.2 s, slowest 16.5 s. **4 of 14 missed the 10 s target** |
+| 29 Dec 2026 | Main page queries with 20,000 invoices | Local database, 15 times each | Medians: dashboard numbers 20 ms, list 3.6, search 3.9, one invoice 6.7, orders 5.7. `EXPLAIN ANALYZE` shows the list uses its index: 0.4 ms |
+| 29 Dec 2026 | Lighthouse on a simulated phone, performance / accessibility | Live URL | Home 94 / 100, orders 98 / 100, invoice page **88 before, 97 after** loading the PDF viewer only when needed |
+
+Targets: rules under 50 ms, met. Lighthouse 90 or more, met. **Whole run under 10 seconds, not always met.** Our own steps
+take 1 to 3 seconds. The rest is the free AI service, where the same page took from 2 to 14 seconds. The shorter answer
+helps, but we cannot remove the queue of a free service.
+
+The first 4 readings gave no hidden text to the AI. The last 3 were compared field by field and were identical and correct.

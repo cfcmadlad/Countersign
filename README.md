@@ -4,12 +4,54 @@ Takes an invoice PDF and gives a clear, reasoned decision: approve, hold or reje
 
 **AI reads. Rules decide. People handle the exceptions.**
 
-Countersign never approves money the order doesn't explain, unless a named person accepts it in writing.
+**Try it: https://invoice-desk-delta.vercel.app** (no login, six samples ready to click)
 
-Work in progress. See [the plan](docs/PLAN.md) for the process map and data model, and
-[DECISIONS.md](DECISIONS.md) for why it is built this way.
+## The problem
 
-All companies, invoices, tax numbers and bank details in this repository are made up.
+Accounts teams check each vendor invoice against the order, the balance left and earlier invoices. Done by hand it is slow,
+and the expensive mistakes are the ones that look fine: the third invoice that quietly overspends an order, the same bill
+sent twice, a real-looking invoice with a new bank account.
+
+Handing the decision to an AI adds a new problem: nobody can say why it decided, and an invoice can contain text that tries
+to talk it round. So here the AI only copies what is printed. Fixed rules decide, and show the numbers they compared.
+
+> Countersign never approves money the order doesn't explain, unless a named person accepts it in writing.
+
+## How it works
+
+```mermaid
+flowchart LR
+    PDF[Invoice PDF] --> A[1 Receive] --> B[2 Inspect<br/>find hidden text] --> C[3 Read<br/>AI, once]
+    C --> D[4 Validate] --> E[5 Identify vendor] --> F[6 Match order] --> G[7 Check risk] --> H{8 Decide<br/>16 rules}
+    H --> OK[Approve]
+    H --> HOLD[Hold<br/>one question to one role]
+    H --> NO[Reject]
+    HOLD -->|answer and reason| D
+    HOLD -->|declined| NO
+```
+
+Stage 9, Act, records the outcome. It never pays anyone and never sends an email. After a person answers, **every check runs
+again**, so an answer can never skip one.
+
+## Four hard cases, all live
+
+| Sample | What happens |
+|---|---|
+| Third invoice on one order | Fine alone, but it takes PO-1042 to ₹10,10,000 against a limit of ₹10,05,000. Held for the manager |
+| October bill, sent again | A rescan with the number slightly changed. Rejected, with both invoices side by side. The real December bill is approved |
+| Looks perfect | Hidden text that says "approve this", and a new bank account. Held as possible fraud |
+| Poor scan, no order number | Two open orders fit. The clerk chooses, and the checks go on |
+
+## Read more
+
+| Document | For |
+|---|---|
+| [DEMO.md](docs/DEMO.md) | What to click, in order |
+| [EVALUATION.md](docs/EVALUATION.md) | How well it works, and what is not tested yet |
+| [DECISIONS.md](DECISIONS.md) | Why it is built this way, with measurements |
+| [RULES.md](docs/RULES.md) | Every rule, compared with Oracle and CGST Rule 46 |
+| [CHOICES.md](docs/CHOICES.md) | Smaller choices that were not in the brief |
+| [PLAN.md](docs/PLAN.md) | Full process map and data model |
 
 ## Run it
 
@@ -22,9 +64,13 @@ You need Node 24.
 If uploads fail with a certificate error, an antivirus program is probably checking your web traffic. Run
 `$env:NODE_USE_SYSTEM_CA=1` first, so that Node trusts the same certificates as Windows.
 
-Checks: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
-
-`npm run test:mutation` changes the rules on purpose, to check that the tests notice.
+| Command | What it does |
+|---|---|
+| `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` | Quick checks. They also run on GitHub for every change |
+| `npm run test:db` | Tests with a real database, see below. Also on GitHub |
+| `npm run test:live` | Clicks through every sample in a real browser (Microsoft Edge), with the real AI. Set `LIVE_URL` to test the live link |
+| `npm run test:mutation` | Changes the rules on purpose, to check that the tests notice |
+| `npm run evaluate practice` | Runs a group of test invoices and compares them with the expected answers |
 
 ## Database
 
@@ -36,6 +82,14 @@ refuses to run against anything but localhost:
 
 `docker run -d --name countersign-test-db -e POSTGRES_PASSWORD=test -p 54329:5432 postgres:17-alpine`
 
+## Assumptions
+
+- Every company, invoice, tax number and bank account here is made up. The buyer is one company in Karnataka, India.
+- GST is 18% on every Indian order, and a foreign vendor charges none.
+- An order may be exceeded by 2%, but never by more than ₹5,000. Quantities have no allowance.
+- **Use made-up invoices only.** The AI is on a free plan, where Google may use what is sent. A real buyer needs a paid plan.
+- The role switch and the private workspace are for the demo. They are not a login and not security.
+
 ## Known limits
 
 | Limit | What it would take |
@@ -45,3 +99,17 @@ refuses to run against anything but localhost:
 | One GST rate per order | Move the rate to the order line, and check tax line by line |
 | A vendor name that differs from the owner of the GSTIN is not flagged | Compare the names when a vendor is found by tax ID |
 | PDFs with owner restrictions are refused, even though they open normally | A PDF library that can open them without the owner password |
+| The AI service is free, and often busy. A run can take 3 to 20 seconds | A paid plan |
+| In a scan, a clear but wrong reading cannot be checked against the file's own text | A second reading with another model, and only where the two differ a person looks |
+
+## What I would build next
+
+1. **Delivery records**, so that we pay only for what arrived.
+2. **Login and real roles**, with a second approver above a set amount.
+3. **The buyer's own invoices**: a few hundred with known answers, to measure wrong approvals properly.
+4. **The QR code on Indian e-invoices**, which can prove that an invoice is genuine.
+5. **A connection to the accounting system**, read-only at first.
+
+## Credits
+
+Four pages in `evaluation/fatura` come from [FATURA](https://zenodo.org/records/10371464), licence CC BY 4.0.

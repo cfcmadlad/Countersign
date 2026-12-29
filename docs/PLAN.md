@@ -114,8 +114,8 @@ Changed on 29 December 2026. The aim is depth: "Countersign never approves money
 | 0 Setup, 1 Rules | Done | 29 Dec |
 | 1b Fix the rules | The nine review cases pass, rules are compared with outside sources, property and mutation tests run | 29 Dec |
 | 2 Normal case | Tables exist in Supabase. A PDF goes from upload to decision on the live link | Done 29 Dec |
-| 3 Dashboard, edge cases, review | History and filters, four edge cases, answer and resume | 30 Dec |
-| 4 Evaluation and demo | 22 documents, most of them not made by us, reported in EVALUATION.md. Video | 31 Dec |
+| 3 Dashboard, edge cases, review | History and filters, four edge cases, answer and resume | Done 29 Dec |
+| 4 Evaluation and demo | 22 documents, reported in EVALUATION.md. Video | 10 of 22 done. Photos, friend's invoices and video: 31 Dec |
 
 The result in step 4 is stated with its uncertainty. Only an invoice that should not be approved can be wrongly
 approved. If 8 of the 12 unseen invoices are like that, zero wrong approvals shows only that the true rate is

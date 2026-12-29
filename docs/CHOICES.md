@@ -61,7 +61,16 @@ comparing others. Technical reasons are in [DECISIONS.md](../DECISIONS.md).
 | 37 | The upload box is the first thing on the home page, with a sample button under it | Not weighed | A visitor without a PDF can still see a full run |
 | 38 | All nine stages are visible from the start, the later ones as "Not started" | Add each stage when it begins | The page does not jump, and people see what is coming |
 | 39 | Blue is the one accent colour. Green, amber and red are only for decisions | Not weighed | Colour then always means something |
-| 40 | The PDF is shown by the browser's own viewer for now | Our own viewer | Enough for the first run. Our own viewer comes with "click a field to see its source" |
+| 40 | **Changed.** Our own simple page viewer, which can mark a field in yellow | The browser's own viewer (first version) | The browser's viewer cannot be told to mark a word |
+| 46 | The home page is both the upload page and the dashboard | Two pages | A first-time visitor sees what to do and what it leads to without a click |
+| 47 | The six samples have plain names that hint at the story ("Looks perfect") | Name them after the answer ("Fraud case") | The visitor should wonder, then see the app find it |
+| 48 | "Waiting for me" and the typical time leave out the shared sample history. The other numbers include it, and the page says so | Count everything; count only own runs | Nobody can answer a sample hold, and its times are not real. Without samples the first visit would show only zeros |
+| 49 | Typical time is the median of the app's own work, without the wait for a person | Average, start to finish | One slow run would distort an average, and a night's sleep is not processing time |
+| 50 | If a field's text appears twice on the page, both places are marked | Mark the first | The first may be the wrong one |
+| 51 | The side-by-side table marks each difference with a colour and the word "Different" | Colour only | Not everyone sees the colour |
+| 52 | A finished step that found a problem shows "Hold" or "Reject", not "Done" | "Done" for every finished step | The eye goes straight to the step that matters |
+| 53 | Hidden text and a changed account are shown together, though they are answered one after the other | Show each with its own question | They are one story, and the brief asks to see both |
+| 54 | On a phone the document loads only when you scroll to it or click a field | Load it at once | It is the largest part of the page, and is below the first screen |
 
 ## Running an invoice
 
@@ -70,5 +79,26 @@ comparing others. Technical reasons are in [DECISIONS.md](../DECISIONS.md).
 | 41 | An exact copy of an approved file is rejected before the AI reads it. This one cannot be cleared by a manager | Read it, then let the duplicate check decide | The same file twice is never a second delivery, and it saves an AI call |
 | 42 | A date such as 03/04/2026 is marked unclear | Assume day first, as in India | Some vendors are American |
 | 43 | Uploads stop when 800 MB is stored | Delete old files | Nothing is deleted without asking |
-| 44 | A run counts as stalled after 3 minutes without progress | Not weighed | Longer than three AI tries can take |
+| 44 | A run counts as stalled after 3 minutes without progress, and then offers "Try again" | Not weighed | Longer than five AI tries can take |
 | 45 | Unexpected errors show "Something went wrong on our side" | Show the technical message | It could reveal internal details, and it helps nobody |
+
+## Answering a hold
+
+| # | Choice | Other options | Why |
+|---|---|---|---|
+| 55 | Each question offers only the answers that make sense for it | The same three buttons everywhere | "Accept" means nothing when the total is missing |
+| 56 | A clerk may type in a missing or unclear field, but never a bank account | Allow every field; allow none | Typing a new account is exactly what a fraudster wants somebody to do |
+| 57 | Declining ends in "Rejected" with the person's name and reason in the sentence | A fourth status, "Declined" | The brief has three outcomes, and the reason tells them apart |
+| 58 | A button on the question switches to the right role, marked "demo" | Only the switch at the top | Reviewers would otherwise get stuck. It is not a login and says so |
+| 59 | Draft emails are written by code from the facts, not by the AI | Ask the AI to write them | Same facts, same text, and no second AI call |
+| 60 | For possible fraud, the draft does not say what we found | Explain the reason | It might go to the fraudster. The advice is to call the number on file |
+
+## Speed and upkeep
+
+| # | Choice | Other options | Why |
+|---|---|---|---|
+| 61 | The AI leaves out empty fields and "page 1", and our code fills them in | Ask for every field every time (first version) | Writing the answer takes most of the time. This halved its length |
+| 62 | Five tries, with waits of 1, 2, 4 and 8 seconds, when the AI is busy | Three tries with waits of 2 and 8 seconds (first version); switch to another model | About a third of the calls were refused as "busy" on 29 December. The other free model allows only 5 calls a minute |
+| 63 | A small daily job asks the database one question | Nothing | A free database is paused after about a week without use |
+| 64 | The browser tests run against the live link by hand, not on every commit | Run them in GitHub Actions | They use the real AI, which is limited and sometimes busy. A red mark for that would teach us to ignore red marks |
+| 65 | Only four small interface parts were kept from the shadcn/ui kit | Keep the whole starter | The rest was unused code and three more packages |
