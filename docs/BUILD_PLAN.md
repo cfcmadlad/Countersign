@@ -6,8 +6,8 @@
 |---|---|
 | 0 Save the plan, set the speed limits | Done, `da3f61b` |
 | 1 Close the wrong approvals | Done, `9b01e96` |
-| 2 Stop holding genuine invoices | Done |
-| 3 Check the AI's values, not only its quotes | To do |
+| 2 Stop holding genuine invoices | Done, `24587a7` |
+| 3 Check the AI's values, not only its quotes | Done |
 | 4 Invoices that look real | To do |
 | 5 The run page | To do |
 | 6 The dashboard says why | To do |
@@ -46,6 +46,9 @@ now holds one of 11 real invoices, because of the invisible stamp "Powered by TC
 attempts per order, the most it got past the rules was about ₹5,912 on every open rupee order, and ₹12 with no price tolerance.
 It found one gap that is now closed: a line that names two ordered items was compared with the dearer one. Two larger
 numbers on the way were mistakes in its own counting, not approvals of too much money. AI calls: 6, all samples as expected.
+
+**Step 3.** Eleven wrong values with a right quote are now held, among them a missing digit and a wrong date. All samples
+keep their decisions with saved readings. Service periods and the currency are not worked out again. AI calls: 0.
 
 ## The plan
 

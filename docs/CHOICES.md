@@ -111,3 +111,6 @@ comparing others. Technical reasons are in [DECISIONS.md](../DECISIONS.md).
 | 72 | An invoice taxed at several rates is checked with one expected GST for all of it | Compare every line's own tax | Most invoices print the tax once, at the bottom |
 | 73 | The attacker sends at most six invoices with six lines each | No limit | Each extra invoice adds only ₹2 of rounding, and the search has to finish within three seconds |
 | 74 | The attacker counts a line as the cheapest ordered item it names in full | Count it as what the thief really delivers | The rules only see paper. Goods that differ from the paper belong to "not covered" |
+| 75 | The value is compared with its copied text on scans too | Only on PDFs with text | It needs no PDF text, and catches the AI contradicting itself. The other half stays "not available" on a scan |
+| 76 | An amount such as 118.000 with three digits after the separator is read as thousands | Ask a person | Our currencies have two decimals, so three digits are never cents |
+| 77 | The PDF check uses its own whole-word search, not `find-text.ts` | Use the same function | That one works on pieces with positions, and refuses "INR2,000", where letters touch the amount |

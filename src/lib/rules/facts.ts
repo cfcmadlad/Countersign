@@ -48,6 +48,20 @@ export const KEY_FIELDS = {
   bankAccountNumber: "bank account",
 } as const;
 
+/** Also compared with the text they were copied from, but a person cannot type them in. */
+export const OTHER_CHECKED_FIELDS = { bankCode: "bank code", cgst: "CGST", sgst: "SGST", igst: "IGST", otherTax: "other tax" } as const;
+export const LINE_NUMBERS = { quantity: "quantity", unitPrice: "unit price", amount: "amount" } as const;
+
+/** The labels of every field that nobody could read or confirm. */
+function unclearFields(invoice: ExtractedInvoice): string[] {
+  const fields = Object.entries({ ...KEY_FIELDS, ...OTHER_CHECKED_FIELDS }) as [keyof typeof KEY_FIELDS | keyof typeof OTHER_CHECKED_FIELDS, string][];
+  const lineFields = Object.entries(LINE_NUMBERS) as [keyof typeof LINE_NUMBERS, string][];
+  return [
+    ...fields.filter(([key]) => invoice[key].unclear).map(([, label]) => label),
+    ...invoice.lineItems.flatMap((line, i) => lineFields.filter(([key]) => line[key].unclear).map(([, label]) => `line ${i + 1} ${label}`)),
+  ];
+}
+
 export function toFacts(invoice: ExtractedInvoice): InvoiceFacts {
   const text = (field: { value: string | null }) => field.value?.trim() || null;
   const currency = text(invoice.currency)?.toUpperCase() ?? null;
@@ -82,9 +96,7 @@ export function toFacts(invoice: ExtractedInvoice): InvoiceFacts {
     total,
     bankAccount: alphanumericOrNull(text(invoice.bankAccountNumber)),
     bankCode: alphanumericOrNull(text(invoice.bankCode)),
-    unclear: Object.entries(KEY_FIELDS)
-      .filter(([key]) => invoice[key as keyof typeof KEY_FIELDS].unclear)
-      .map(([, label]) => label),
+    unclear: unclearFields(invoice),
   };
 }
 

@@ -23,6 +23,7 @@ function correct(): ExtractedInvoice {
   invoice.invoiceDate.source = "28 Dec 2026";
   invoice.taxableValue.source = "2,00,000.00";
   invoice.total.source = "2,36,000.00";
+  invoice.cgst.source = invoice.sgst.source = "18,000.00";
   return invoice;
 }
 const reader = (invoice = correct()): InvoiceReader => async () => ({ invoice, model: "stand-in", inputTokens: 1, outputTokens: 1, attempts: 1 });
@@ -59,6 +60,16 @@ test("a total the AI made up is held, because it is not in the PDF", async () =>
   wrong.total.value = "235999.50"; // within the rounding allowance, so only the comparison can notice it
   await runPipeline(tools(reader(wrong)), runId, 1);
   expect(await getRun(sql, runId, workspace)).toMatchObject({ status: "waiting", decision: "HOLD", assignedRole: "clerk", sentence: expect.stringContaining("clearly: total") });
+});
+
+test("an invoice number with a missing digit and a wrong date are held, although the copied text is right", async () => {
+  const workspace = randomUUID();
+  const { runId } = await receive(sql, store, workspace, "x.pdf", await pdf());
+  const wrong = correct();
+  wrong.invoiceNumber.value = "KPC/26-27/040";
+  wrong.invoiceDate.value = "2026-12-18";
+  await runPipeline(tools(reader(wrong)), runId, 1);
+  expect(await getRun(sql, runId, workspace)).toMatchObject({ decision: "HOLD", assignedRole: "clerk", sentence: expect.stringContaining("clearly: invoice number, invoice date") });
 });
 
 test("a failed AI call stops the run, counts toward the limit, and can be retried once", async () => {

@@ -23,7 +23,7 @@ holds the invoice. If several rules hold, the most serious question is asked fir
 | | Same number but something differs. Or same total, up to 1.00 apart, with the same date or items. Or the same period on a recurring order | Hold | Clerk | Yes | Our policy |
 | | Recurring order and a new service period | Pass | | | Our policy |
 | Purchase order found | No PO number, an unknown one, or one of another vendor | Hold | Clerk | No, choose an order | Oracle: Invalid PO, Matching Required |
-| Clearly readable | A key field is marked unclear | Hold | Clerk | Yes | Our policy |
+| Clearly readable | A field is marked unclear by the AI, its copied text or line number is not in the PDF, or its value does not follow from that text | Hold | Clerk | Yes | Our policy |
 | Dates | Invoice date in the future, a period that ends before it starts or lies outside the order's dates, or a recurring order without a period | Hold | Clerk | Yes | Our policy |
 | Line amounts | Quantity × price is not the line amount, the lines do not add up, or they already include GST. Allowance 1.00 | Hold | Clerk | Yes | Oracle: Dist Variance (similar idea) |
 | Total | Value before tax plus tax is not the total. Allowance 1.00 | Hold | Clerk | Yes | Our policy |
