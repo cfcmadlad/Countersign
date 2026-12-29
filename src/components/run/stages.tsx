@@ -2,6 +2,7 @@ import { Status } from "@/components/status";
 import type { RunView } from "@/lib/db/get-run";
 import { STAGE_RULES, STAGES, type StageId } from "@/lib/pipeline/stages";
 import type { ExtractedInvoice } from "@/lib/reader/types";
+import { reasonFor, resultOf } from "@/lib/rules/reason";
 import { Evidence } from "./evidence";
 import { SourceButton } from "./source";
 
@@ -23,11 +24,14 @@ function StageRow({ number, name, id, run }: { number: number; name: string; id:
   const stage = run.stages.find((s) => s.stage === id);
   const rules = run.rules.filter((rule) => STAGE_RULES[id]?.includes(rule.ruleId));
   const seconds = stage?.finishedAt && (stage.finishedAt.getTime() - stage.startedAt.getTime()) / 1000;
-  const fields = id === "read" && stage?.status !== "running" ? run.fields : null;
+  const fields = id === "read" && stage?.status !== "running" && !run.isSample ? run.fields : null; // the sample history has no page to show them on
   // The sample history went through the rules but was never a file. A copy of an approved file stops at step 1.
   const missing = run.isSample ? (rules.length || id === "decide" ? "done" : "notNeeded") : run.status === "done" ? "notNeeded" : "waiting";
   // A finished step that found something says so.
   const problem = run.status !== "running" && (["reject", "hold"] as const).find((result) => rules.some((rule) => rule.result === result));
+  // The full sentence of the decision is under the headline. Here and in the history, the short reason stands for it.
+  const reasons = problem && rules.filter((rule) => rule.result === "hold" || rule.result === "reject").map((rule) => reasonFor(rule, run.currency));
+  const summary = reasons ? `${reasons.join(". ")}.` : id === "decide" && stage?.status === "done" && run.decision ? `${resultOf(run)}.` : stage?.summary;
   const heading = (
     <>
       <div className="flex items-center justify-between gap-3">
@@ -37,16 +41,16 @@ function StageRow({ number, name, id, run }: { number: number; name: string; id:
           <Status of={problem || (stage?.status ?? missing)} />
         </span>
       </div>
-      {stage?.summary && <p className="mt-1 pl-5 text-sm text-slate-700">{stage.summary}</p>}
+      {summary && <p className="mt-1 pl-5 text-sm text-slate-700">{summary}</p>}
     </>
   );
   if (!rules.length && !fields && !stage?.finishedAt) return <li className="px-5 py-3.5">{heading}</li>;
   return (
     <li>
-      <details>
+      <details className="group">
         <summary className="cursor-pointer list-none px-5 py-3.5 hover:bg-slate-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-700">
           {heading}
-          <span className="mt-1 block pl-5 text-sm font-medium text-blue-700">{fields ? "Show what was read" : rules.length ? `Show ${rules.length} checks` : "Show details"}</span>
+          <span className="mt-1 block pl-5 text-sm font-medium text-blue-700"><span className="group-open:hidden">Show</span><span className="hidden group-open:inline">Hide</span> {fields ? "what was read" : rules.length ? `${rules.length} checks` : "details"}</span>
         </summary>
         <div className="space-y-4 border-t border-slate-100 bg-slate-50 px-5 py-4 text-sm">
           {fields && <FieldTable fields={fields} />}
@@ -55,7 +59,7 @@ function StageRow({ number, name, id, run }: { number: number; name: string; id:
               {rules.map((rule) => (
                 <li key={rule.ruleId}>
                   <div className="flex items-center justify-between gap-3"><span className="font-medium">{rule.name}</span><Status of={rule.result} /></div>
-                  <p className="text-slate-700">{rule.sentence}</p>
+                  <p className="text-slate-700">{run.sentence?.endsWith(rule.sentence) ? `${reasonFor(rule, run.currency)}.` : rule.sentence}</p>
                   {run.review?.ruleId !== rule.ruleId && <div className="mt-3 empty:hidden"><Evidence ruleId={rule.ruleId} run={run} /></div>}
                 </li>
               ))}

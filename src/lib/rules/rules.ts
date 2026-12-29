@@ -462,14 +462,15 @@ function hiddenText(input: RuleInput): Finding {
   const found = input.hiddenText;
   if (found.length === 0) return pass("The document has no hidden text.");
   const text = found.map((h) => h.text).join(" / ");
+  const quoted = `"${text.replace(/\.$/, "")}"`; // no second full stop after the quote
   const numbers = { hiddenText: text, how: [...new Set(found.map((h) => h.reason))].join(", ") };
-  if (suspiciousText(input).length === 0) return note(`The document has a pale copy mark, which many GST invoices have: "${text}".`, numbers);
+  if (suspiciousText(input).length === 0) return note(`The document has a pale copy mark, which many GST invoices have: ${quoted}.`, numbers);
   if (suspiciousText(input).every((h) => h.reason !== "invisible")) {
-    return note(`The document has very small or off-page text, which software often adds: "${text}".`, numbers);
+    return note(`The document has very small or off-page text, which software often adds: ${quoted}.`, numbers);
   }
   const changed = bankChange(input);
   const warning = changed ? `Possible fraud: new bank ${changed} and hidden text in the same PDF. ` : "";
-  return hold(`${warning}Hidden text in the PDF: "${text}". Hidden text cannot approve an invoice.`, numbers);
+  return hold(`${warning}Hidden text in the PDF: ${quoted}. Hidden text cannot approve an invoice.`, numbers);
 }
 
 // Within the same severity, the question for the rule listed first is asked first.

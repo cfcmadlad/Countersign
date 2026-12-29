@@ -118,3 +118,6 @@ comparing others. Technical reasons are in [DECISIONS.md](../DECISIONS.md).
 | 79 | Three Indian layouts: boxed form, colour band, letterhead. A fourth for the dollar invoice | One layout per vendor | These are the common shapes, and the scans need the larger print of the letterhead |
 | 80 | The samples have their own drawing code. The printed test set keeps the old one | Change the old one | The printed set must not change before it is photographed |
 | 81 | The QR code is drawn by a small library that only the scripts use | Draw a fake pattern | A fake pattern cannot say that the invoice is fictional |
+| 82 | The short reason is worked out when it is shown, from the saved result | Save it with each result | It works for the invoices already in the history, and needs no database change |
+| 83 | On a phone each invoice is a card made of the same table cells | A second list for phones | One set of cells, so the two can never differ, and the page stays small |
+| 84 | "All checks passed" is the result of a normal approval | The amount used on the order | The table already has a total and an order column |

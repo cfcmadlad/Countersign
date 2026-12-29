@@ -8,7 +8,7 @@ import { KEY_FIELDS } from "@/lib/rules/facts";
 import { formatMoney } from "@/lib/rules/money";
 import type { Role } from "@/lib/rules/types";
 import { AnswerForm } from "./answer-form";
-import { Evidence } from "./evidence";
+import { Evidence, hasEvidence } from "./evidence";
 
 const ACCEPT_LABELS: Record<string, string> = {
   "bank-details": "I called the vendor. Use this account",
@@ -24,6 +24,8 @@ export function ReviewPanel({ run, role }: { run: RunView; role: Role }) {
   const rejectedCopy = run.status === "done" && run.decision === "REJECT" && run.rules.some((r) => r.ruleId === "duplicate" && r.result === "reject");
   if (!review && !rejectedCopy) return null;
   const ruleId = review?.ruleId ?? "duplicate";
+  // Nobody can answer the sample history, so without evidence there would be nothing here.
+  if (run.isSample && !hasEvidence(ruleId, run)) return null;
   const asked = review ? run.assignedRole! : "manager";
   const others = run.rules.filter((r) => r.ruleId !== ruleId && r.result === "hold");
   const email = review && run.vendorEmail

@@ -32,7 +32,7 @@ export function UploadForm() {
   const sample = (file: string) => upload(file, async () => new File([await (await fetch(`/samples/${file}`)).blob()], file, { type: "application/pdf" }));
 
   return (
-    <div className="mt-6 grid gap-6 lg:grid-cols-[2fr_3fr]">
+    <div className="mt-3 grid gap-x-5 gap-y-3 lg:grid-cols-[1fr_3fr]">
       <div>
         <label
           onDragOver={(event) => event.preventDefault()}
@@ -41,11 +41,11 @@ export function UploadForm() {
             const file = event.dataTransfer.files[0];
             if (file) void upload(file.name, async () => file);
           }}
-          className="flex h-full min-h-48 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-white px-6 py-8 text-center focus-within:border-blue-700 focus-within:ring-2 focus-within:ring-blue-200 hover:border-blue-700"
+          className="flex h-full min-h-28 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-white px-4 py-3 text-center focus-within:border-blue-700 focus-within:ring-2 focus-within:ring-blue-200 hover:border-blue-700"
         >
-          {busy ? <LoaderCircle className="size-8 animate-spin text-blue-700" aria-hidden /> : <FileUp className="size-8 text-blue-700" aria-hidden />}
-          <span className="mt-3 text-base font-medium" aria-live="polite">{busy ? `Uploading ${busy}…` : "Drop a PDF here, or choose a file"}</span>
-          <span className="mt-1 text-sm text-slate-600">Up to 4 MB and 5 pages</span>
+          {busy ? <LoaderCircle className="size-6 animate-spin text-blue-700" aria-hidden /> : <FileUp className="size-6 text-blue-700" aria-hidden />}
+          <span className="mt-1.5 text-sm font-medium" aria-live="polite">{busy ? `Uploading ${busy}…` : "Drop a PDF here, or choose a file"}</span>
+          <span className="text-xs text-slate-600">Up to 4 MB and 5 pages</span>
           <input
             type="file"
             accept="application/pdf"
@@ -60,12 +60,12 @@ export function UploadForm() {
       </div>
       <div>
         <h2 className="text-sm font-medium">Or try a sample invoice</h2>
-        <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+        <ul className="mt-1.5 grid grid-cols-2 gap-2 lg:grid-cols-4">
           {SAMPLES.map(({ file, title, about }) => (
             <li key={file}>
               <button type="button" disabled={busy !== null} onClick={() => void sample(file)}
-                className="h-full w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-left text-sm outline-none hover:border-blue-700 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60">
-                <span className="block font-medium text-blue-700">{title}</span>
+                className="h-full w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-left text-xs outline-none hover:border-blue-700 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60">
+                <span className="block text-sm font-medium text-blue-700">{title}</span>
                 <span className="text-slate-600">{about}</span>
               </button>
             </li>

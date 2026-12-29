@@ -2,6 +2,7 @@ import type { StageId } from "../pipeline/stages.ts";
 import type { ExtractedInvoice } from "../reader/types.ts";
 import type { DuplicateMatch } from "../rules/duplicates.ts";
 import type { PoScore } from "../rules/match.ts";
+import { toFacts } from "../rules/facts.ts";
 import type { Decision, Numbers, PoLine, Role, RuleResult } from "../rules/types.ts";
 import type { Db } from "./client.ts";
 
@@ -18,6 +19,8 @@ export type OrderUse = {
 export type RunView = {
   id: string; isSample: boolean; fileName: string; status: "running" | "waiting" | "done" | "failed"; decision: Decision | null; sentence: string | null;
   assignedRole: Role | null; createdAt: Date; fields: ExtractedInvoice | null;
+  /** The rule that is asked about, or the one that rejected. */
+  rule: RunView["rules"][number] | null; currency: string | null;
   poId: number | null; vendorName: string | null; vendorEmail: string | null; orderNumber: string | null; companyName: string;
   /** Time spent working, without the time spent waiting for a person. */
   workingMs: number;
@@ -41,7 +44,7 @@ export async function getRun(sql: Db, id: string, workspaceId: string | null): P
   if (!isRunId(id)) return null;
   const visible = sql`(r.workspace_id is null or r.workspace_id = ${workspaceId}::uuid)`;
   const [runs, stages, rules, events, reviews] = await Promise.all([
-    sql<Omit<RunView, "stages" | "rules" | "events" | "review" | "orderChoices" | "vendorChoices" | "orderUse" | "earlier">[]>`
+    sql<Omit<RunView, "stages" | "rules" | "events" | "review" | "rule" | "currency" | "orderChoices" | "vendorChoices" | "orderUse" | "earlier">[]>`
       select r.id, r.is_sample, r.file_name, r.status, r.decision, r.sentence, r.assigned_role, r.created_at, r.po_id,
              i.fields, v.name as vendor_name, v.email as vendor_email, p.number as order_number, t.working_ms,
              (select company_name from settings order by version desc limit 1),
@@ -95,7 +98,8 @@ export async function getRun(sql: Db, id: string, workspaceId: string | null): P
     const order = orders.find((o) => o.id === score.poId);
     return order ? [{ ...order, number: score.poNumber, score: score.score, for: score.for, against: score.against }] : [];
   });
-  return { ...run, stages, rules, events, review, orderChoices, vendorChoices: [...vendorChoices], orderUse: orderUse[0] ?? null, earlier: earlier[0] ?? null };
+  const rule = rules.find((r) => (review ? r.ruleId === review.ruleId : r.result === "reject")) ?? null;
+  return { ...run, rule, currency: run.fields && toFacts(run.fields).currency, stages, rules, events, review, orderChoices, vendorChoices: [...vendorChoices], orderUse: orderUse[0] ?? null, earlier: earlier[0] ?? null };
 }
 
 export async function getFilePath(sql: Db, id: string, workspaceId: string | null): Promise<string | null> {

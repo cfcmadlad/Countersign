@@ -1,4 +1,5 @@
-import type { Decision, Role } from "../rules/types.ts";
+import { resultOf } from "../rules/reason.ts";
+import type { Decision, Role, RuleResult } from "../rules/types.ts";
 import type { Db } from "./client.ts";
 
 export const PAGE_SIZE = 10;
@@ -9,10 +10,12 @@ export type RunRow = {
   id: string; isSample: boolean; fileName: string; number: string | null; vendor: string | null; orderNumber: string | null;
   currency: string | null; totalMinor: number | null; status: "running" | "waiting" | "done" | "failed"; decision: Decision | null;
   assignedRole: Role | null; createdAt: Date;
+  /** What happened, in a few words. */
+  result: string;
 };
 export type Summary = {
   approved: number; held: number; rejected: number; waitingForMe: number; timedRuns: number; medianMs: number | null;
-  amounts: { currency: string; approvedMinor: number; heldMinor: number }[];
+  amounts: { currency: string; approvedMinor: number; heldMinor: number; rejectedMinor: number }[];
 };
 
 type Viewer = { workspaceId: string | null; role: Role };
@@ -28,9 +31,10 @@ export async function getSummary(sql: Db, { workspaceId, role }: Viewer): Promis
       from runs where workspace_id is null or workspace_id = ${workspaceId}::uuid`,
     sql<Summary["amounts"]>`
       select i.currency, coalesce(sum(i.total_minor) filter (where r.decision = 'APPROVE'), 0)::bigint as approved_minor,
-             coalesce(sum(i.total_minor) filter (where r.status = 'waiting'), 0)::bigint as held_minor
+             coalesce(sum(i.total_minor) filter (where r.status = 'waiting'), 0)::bigint as held_minor,
+             coalesce(sum(i.total_minor) filter (where r.status = 'done' and r.decision = 'REJECT'), 0)::bigint as rejected_minor
       from runs r join invoices i on i.run_id = r.id
-      where (r.workspace_id is null or r.workspace_id = ${workspaceId}::uuid) and i.currency is not null and (r.decision = 'APPROVE' or r.status = 'waiting')
+      where (r.workspace_id is null or r.workspace_id = ${workspaceId}::uuid) and i.currency is not null and r.status in ('done', 'waiting')
       group by i.currency order by i.currency`,
     // Only this visitor's runs: the sample history was never read by the AI.
     sql<Pick<Summary, "timedRuns" | "medianMs">[]>`
@@ -52,14 +56,18 @@ export async function listRuns(sql: Db, { workspaceId, role }: Viewer, { search,
     HOLD: sql`r.status = 'waiting'`,
     REJECT: sql`r.status = 'done' and r.decision = 'REJECT'`,
   }[filter];
-  const rows = await sql<(RunRow & { matches: number })[]>`
+  const rows = await sql<(Omit<RunRow, "result"> & { matches: number; sentence: string | null; rule: RuleResult | null })[]>`
     select r.id, r.is_sample, r.file_name, i.number, v.name as vendor, p.number as order_number, i.currency, i.total_minor,
-           r.status, r.decision, r.assigned_role, r.created_at, count(*) over ()::int as matches
+           r.status, r.decision, r.assigned_role, r.created_at, r.sentence, case when d.rule_id is not null then
+             jsonb_build_object('ruleId', d.rule_id, 'name', d.name, 'result', d.result, 'sentence', d.sentence, 'numbers', d.numbers) end as rule, count(*) over ()::int as matches
     from runs r left join invoices i on i.run_id = r.id left join vendors v on v.id = r.vendor_id left join purchase_orders p on p.id = r.po_id
+      -- The rule that is asked about, or the one that rejected. Only the duplicate rule rejects, so there is one at most.
+      left join reviews w on w.run_id = r.id and w.answered_at is null and r.status = 'waiting'
+      left join rule_results d on d.run_id = r.id and d.attempt = r.attempt and (d.rule_id = w.rule_id or (r.decision = 'REJECT' and d.result = 'reject'))
     where (r.workspace_id is null or r.workspace_id = ${workspaceId}::uuid) and ${only}
       ${search ? sql`and (i.number ilike ${text} or v.name ilike ${text} or p.number ilike ${text} or r.file_name ilike ${text})` : sql``}
     order by r.created_at desc, r.id limit ${PAGE_SIZE} offset ${(page - 1) * PAGE_SIZE}`;
-  return { rows: rows as RunRow[], pages: Math.max(1, Math.ceil((rows[0]?.matches ?? 0) / PAGE_SIZE)), matches: rows[0]?.matches ?? 0 };
+  return { rows: rows.map((row): RunRow => ({ ...row, result: resultOf(row) })), pages: Math.max(1, Math.ceil((rows[0]?.matches ?? 0) / PAGE_SIZE)), matches: rows[0]?.matches ?? 0 };
 }
 
 export type OrderRow = {

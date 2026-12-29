@@ -8,9 +8,9 @@
 | 1 Close the wrong approvals | Done, `9b01e96` |
 | 2 Stop holding genuine invoices | Done, `24587a7` |
 | 3 Check the AI's values, not only its quotes | Done, `64c3dcb` |
-| 4 Invoices that look real | Done |
-| 5 The run page | To do |
-| 6 The dashboard says why | To do |
+| 4 Invoices that look real | Done, `1666470` |
+| 5 The run page | Sketch shown, waiting for a yes |
+| 6 The dashboard says why | Done |
 | 7 Plain wording on every screen | To do |
 | 8 Speed, and an honest wait | To do |
 | 9 "Rob this company" | To do |
@@ -55,6 +55,10 @@ keep their decisions with saved readings. Service periods and the currency are n
 now as large as before. The long invoice took 9.3, 11.1 and 11.7 s, middle 11.1 s. On the four real invoices, 54 of 88
 fields were right, and 73 after one change to the AI instructions: decimal commas, and round-off is not a tax.
 Still misread: one net amount, one number and small print next to item names. AI calls: 32.
+
+**Step 6.** `src/lib/rules/reason.ts` makes the short reason. 54 tests run the real rules, at least one per rule. At
+1440x900 the numbers and six rows show without scrolling, before it was one row. The full sentence is now under the
+headline only. The journeys in `tests/journeys.spec.ts` get the new texts together with step 7.
 
 ## The plan
 

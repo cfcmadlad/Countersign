@@ -10,6 +10,7 @@ import { Status } from "@/components/status";
 import { buttonVariants } from "@/components/ui/button";
 import { ROLE_NAMES } from "@/lib/db/answer";
 import { getRun } from "@/lib/db/get-run";
+import { resultOf } from "@/lib/rules/reason";
 import { currentRole } from "@/lib/server/role";
 import { db } from "@/lib/server/tools";
 import { currentWorkspace } from "@/lib/server/workspace";
@@ -36,8 +37,9 @@ export default async function RunPage({ params }: PageProps<"/runs/[id]">) {
             {!working && run.workingMs > 0 && <span className="tabular-nums">Checked in {(run.workingMs / 1000).toFixed(1)} s</span>}
           </div>
           <h1 className="mt-3 text-xl font-semibold leading-snug sm:text-2xl">
-            {run.stalled ? "This run was interrupted." : working ? (run.decision ? "Checking everything again…" : "Checking this invoice…") : run.sentence}
+            {run.stalled ? "This run was interrupted." : working ? (run.decision ? "Checking everything again…" : "Checking this invoice…") : resultOf(run)}
           </h1>
+          {!working && run.sentence && <p className="mt-2 text-slate-700">{run.sentence.replace(/^(Held|Rejected)\. /, "")}</p>}
           {run.assignedRole && <p className="mt-2 text-slate-700">Waiting for the {ROLE_NAMES[run.assignedRole]}.</p>}
           {canRetry && <RetryButton runId={run.id} />}
           {run.status === "failed" && !canRetry && <Link href="/" className={`mt-4 ${buttonVariants()}`}>Upload another file</Link>}
@@ -62,7 +64,7 @@ export default async function RunPage({ params }: PageProps<"/runs/[id]">) {
                   {run.events.map((event, index) => (
                     <li key={index} className="border-l-2 border-slate-200 pl-3">
                       <p><span className="font-medium">{event.actor}</span>: {{ APPROVE: "Approved", HOLD: "Put on hold", REJECT: "Rejected" }[event.action] ?? event.action}</p>
-                      <p className="text-slate-700">{event.reason}</p>
+                      <p className="text-slate-700">{event.reason === run.sentence ? resultOf(run) : event.reason}</p>
                       <p className="tabular-nums text-slate-600">{event.at.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "medium" })}</p>
                     </li>
                   ))}

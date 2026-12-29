@@ -8,6 +8,9 @@ import { formatMoney } from "@/lib/rules/money";
 import { OrderBar } from "./order-bar";
 import { SourceButton } from "./source";
 
+export const hasEvidence = (ruleId: string, run: RunView) =>
+  (ruleId === "po-balance" && run.orderUse !== null) || (ruleId === "duplicate" && run.earlier !== null) || ruleId === "bank-details" || ruleId === "hidden-text";
+
 /** What a person should look at for one rule, or nothing if its sentence says it all. */
 export function Evidence({ ruleId, run }: { ruleId: string; run: RunView }) {
   const rule = run.rules.find((r) => r.ruleId === ruleId);
