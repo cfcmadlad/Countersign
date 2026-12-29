@@ -2,7 +2,7 @@ import type { PrintedInvoice } from "../scripts/draw-invoice.ts";
 
 // Six invoices to print and then damage. The expected answers were written down before printing, by hand:
 // nothing here was filled in by running the rules.
-type Expected = { decision: "APPROVE" | "HOLD" | "REJECT"; askedOf: "clerk" | "manager" | null; why: string };
+export type Expected = { decision: "APPROVE" | "HOLD" | "REJECT"; askedOf: "clerk" | "manager" | null; why: string };
 
 export const printSet: { file: string; invoice: PrintedInvoice; expected: Expected }[] = [
   {

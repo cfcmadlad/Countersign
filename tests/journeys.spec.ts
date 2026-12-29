@@ -86,6 +86,7 @@ test("sample history, filters, search and orders", async ({ page }) => {
   await page.goto("/?search=nothing-like-this");
   await expect(page.getByText("Nothing matches “nothing-like-this”.")).toBeVisible();
   await page.getByRole("link", { name: "Orders" }).click();
+  await page.waitForURL("**/orders"); // the invoice page also mentions PO-1042, on a sample button
   await page.getByText("PO-1042").click();
   await expect(page.getByText("Bearing housing, cast iron: 284 of 440 billed")).toBeVisible();
 });
