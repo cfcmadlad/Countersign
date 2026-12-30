@@ -811,3 +811,343 @@ Copy this into docs/BUILD_PLAN.md without the last group, and tick each line wit
 | Know why each tool is there | Met: DECISIONS.md |
 | Runs without breaking in the interview | 16 of 16 live runs at the freeze. Run `npm run check:samples` again on the day |
 | No Zamp or Pace tools | Met |
+
+
+## Round 2 (30 December, afternoon)
+
+### Status of Round 2
+
+| Step | Status |
+|---|---|
+| A0 Clean start | Done |
+| A1 Close the wrong approvals | In progress |
+| A2 Say what the app does | To do |
+| A3 Rule stress test | To do |
+| A4 Speed and the busy AI | To do |
+| A5 Proforma invoices and credit notes | To do |
+| A6 Freeze again | To do |
+| B Second reader, on its own branch | To do |
+
+### Starting numbers of Round 2
+
+Measured on 30 December at 12:05 pm on commit `8e28f16` with `npm run check:speed -- --runs`. All 372 unit tests passed.
+
+| What | Start | Limit |
+|---|---|---|
+| Database statements for one approved run (from step 8) | 39 | 45 |
+| Our own time per run, five latest live runs | Middle 1.05 s, slowest 1.18 s | 1.5 s and 2.5 s |
+| First byte: home, orders, run | 0.06, 0.06, 0.06 s | 0.2 s |
+| Whole reply: home, orders, run | 0.30, 0.29, 0.30 s | 0.4 s |
+| JavaScript on the home page, compressed | 152.62 KB | 160 KB |
+| All rules on one invoice | 0.04 ms | 1 ms |
+
+Reading by the AI took 2.3 to 17.4 s in those five runs.
+
+### Log of Round 2
+
+**A0.** The documentation edits of the last session were already committed as `8e28f16`, so there was nothing left to commit.
+
+### The prompt of Round 2
+
+You are taking over Countersign for its last round of work. It is my case study for Zamp's AI Solutions Analyst role. It takes an invoice PDF, an AI (Gemini) copies the printed fields, 16 fixed rules decide approve, hold or reject, and a person answers a hold.
+
+- Live: https://invoice-desk-delta.vercel.app
+- The form is due on 1 January 2027. I want to send it on 31 December.
+- **Code freezes at 10 pm tonight, 30 December, India time.**
+
+I must be able to explain every change in an interview. Prefer the simplest fix that works.
+
+**There are two parts.**
+
+| Part | What | Where |
+|---|---|---|
+| A | Fix what three outside reviews found, then freeze again | `main`, live |
+| B | My fine-tuned local model as a second reader, for scans | Its own branch and folder. Joins `main` only under the conditions in B5 |
+
+Part A never waits for Part B.
+
+#### Rules for this work
+
+Read `AGENTS.md`, then the Status, Log and "31 December" sections of `docs/BUILD_PLAN.md`. Their limits, wording and screen rules still apply. This prompt lifts the freeze for the steps below and nothing else.
+
+- One commit and deploy per step, so each can be undone.
+- For a rule fix, write the failing test first. Correct the 16 rules and add none.
+- Reproduce each finding before you fix it. If one is wrong, tell me and skip it.
+- All eight samples keep their decision, the person asked and the main reason.
+- No new services, paid plans or packages in the app. Database changes only add.
+- Run only the tests a change affects. Run the full set once, at the freeze.
+- Never open `D:\Countersign-sealed` before the freeze is committed. Never print or commit keys.
+- After each step, tell me in three plain sentences what changed, why, and the speed numbers.
+- I say yes in advance to everything described here. Ask about anything else, and go on with the next step while you wait.
+
+**Late?** Drop in this order: A5, A4, A3. Never drop A1, A2 or the freeze.
+
+---
+
+### Part A: the live app
+
+#### A0. Clean start (by 12:45 pm)
+
+1. `git status` shows unfinished documentation edits from the last session. Read the diff. If it is only documentation, commit it.
+2. Save this whole prompt as "Round 2" at the end of `docs/BUILD_PLAN.md`, with a status table. Leave out the sections marked **private**.
+3. Change the frozen line in `AGENTS.md`: work on Round 2 is allowed until tonight's freeze.
+4. Run `npm run check:speed` and write the numbers down as the starting point.
+
+#### A1. Close the wrong approvals (by 3:30 pm)
+
+All of these were reproduced today on a copy of rules version 6. The sample history is loaded, and today is 30 December.
+
+| # | Invoice | Today | After the fix |
+|---|---|---|---|
+| 1 | "Aluminium winding wire, kg", 300 at ₹1,100, PO-1051 (copper) | Approved, ₹3,89,400 | Hold, manager |
+| 1 | "Pump casing repair", 300 at ₹2,000, PO-1043 | Approved, ₹7,08,000 | Hold, manager |
+| 1 | "Cold rolled steel sheet 3 mm", PO-1046 (hot rolled) | Approved | Hold, manager |
+| 1 | "Monthly gardening service", PO-1048 (housekeeping) | Approved | Hold, manager |
+| 2 | Goods of ₹2,36,000 with a printed total of ₹12,36,000 | Hold, **clerk** can accept | Hold, manager |
+| 2 | "Consulting and site services", ₹7,08,000, PO-1043 | Hold, **clerk** can accept | Hold, manager |
+| 3 | After INV-1023 (1,000 bearings, ₹1,77,000): same date, 1,001 bearings, ₹1,77,177 | Approved | Hold, clerk |
+| 4 | Housekeeping for 1 to 15 December, then for 16 to 31 December, ₹60,000 each | Both approved | The second is held, clerk |
+| 4 | Housekeeping for March 2027, dated 28 December 2026 | Approved | Hold, clerk |
+| 5 | Dated 10 February 2024 on PO-1043, which started on 10 November 2026 | Approved | Hold, clerk |
+| 6 | Kaveri's GSTIN with the name "Global Trade Solutions" | Approved | Hold, clerk |
+
+**How to fix them.** I tried these on a copy: the table comes out as shown, all eight samples keep their decisions, and 275 of the 279 rule and attacker tests still pass. I tested the rules only, not the database query, the screens or the step after a person picks a vendor. Test those yourself.
+
+1. **Swapped item** (`match.ts`). Two names are different items when each has a word the other lacks.
+   - Ignore units (kg, tonne, mm, nos), filler words (for, of, with), month names, and "service", "charge" and "monthly".
+   - Ignore numbers that only the supplier's name has, because those are codes.
+   - Initials count: "MS" covers "mild steel", "HR" covers "hot rolled", "DI" covers "ductile iron".
+   - An extra word such as repair, refurbished, used, sample, spare, scrap, rental, hire, labour or installation always makes it another item.
+   - These must still pass: "MS round bar 25 mm", "HR sheet 3 mm", "Pump casings DI", "Ductile iron pump casing (machined)", "Enamelled copper wire for winding", "Copper winding wire SWG 22", and all lines of the long sample.
+   - Known cost: "Ball bearing 6205 ZZ" for a "Deep groove ball bearing 6205" is now held.
+   - Known gap: an added word still passes, such as "Copper winding wire, aluminium". Write both in RULES.md.
+2. **Who may accept.** The manager answers when the total is higher than the sum, and whenever billed money has no ordered price: an item not on the order, no items listed, no readable quantity, or one sum for the whole order. A total that is too low stays with the clerk.
+3. **Near-copy** (`duplicates.ts`). Hold when vendor, order, currency, date and item names are the same and the total differs by at most the 2% tolerance. Widen the query in `decide-run.ts` to load invoices of the same order and date. Keep it one statement. The reason must say "amount within 2%", not only "same date".
+4. **Service period.** On a recurring order, two periods that start in the same calendar month count as the same period. Load those in the query too. Compare the start months only: 15 December to 14 January, then 15 January to 14 February, is genuine and must pass this check. Also hold a period that starts more than 31 days after the invoice date. January billed at the end of December is normal and must pass.
+5. **Invoice older than its order.** One condition in the "Dates" rule.
+6. **Name and GSTIN.** Hold when fewer than half of the words of the name on file are in the printed name. Legal endings don't count, so "KAVERI PRECISION CASTINGS" passes. After the clerk picks the vendor, the run must continue.
+
+Give each new case its own short reason in `reason.ts`. Today a date problem would say "in the future" and a name problem "Unknown vendor", and both would be wrong.
+
+**Four existing tests must change,** because they describe the old behaviour. Change only what they expect, and say so in the commit:
+- medium and large boxes look alike
+- goods that are not on the order (owner)
+- things a clerk has to look at (owner)
+- totals up to ₹1 apart
+
+If a fifth test fails, stop and look: it is probably a mistake in the fix.
+
+Raise `RULES_VERSION` to 7. Add it to RULES.md, and remove the limits in the README that are now closed.
+
+**Done when:** the table holds as tests, `npm run test:db` passes, samples are unchanged with saved readings, and an approved run is still at most 45 statements.
+
+#### A2. Say what the app does, and what waits for whom (by 5 pm)
+
+| Where | Now | Change |
+|---|---|---|
+| Top of the Invoices screen | Nothing says what the product is | One line above the upload box: "Checks an invoice against its order and earlier invoices, then approves, holds or rejects it." |
+| "Nothing needs my review" while "On hold 2" is shown | Reads as a contradiction | Nothing waits: "Nothing waiting for the AP clerk". If the other role has holds, add "1 waiting for the Finance manager", which switches the role |
+| Older rows | Look like my own uploads | The word "Sample" on rows that are sample history. They wait for nobody |
+| Button "Accept hidden text" | Sounds careless | "Confirm invoice is genuine", with the hint "Who you spoke to, and when" |
+| "Foreign vendor, no GST charged. Refer to tax." on an approved invoice | Sounds like an open task | "Foreign vendor, so no GST on the invoice. Import tax is accounted for separately." |
+| README, "a named person has to accept it" | There are no logins | "the right role has to accept it, with a reason" |
+
+`reason.ts` and old rows must still understand the earlier sentences. At 1440×900 the first six invoice rows must still show without scrolling.
+
+**Done when:** `npm run check:ui` passes. Show me 1440×900 and 390×844, before and after.
+
+#### A3. The attack screen: smaller and stronger (by 6 pm)
+
+*My reviewers disagree about this screen: one says remove it, one says simplify it, one says rename it. This is the middle way. I can delete this step, and then the screen stays as it is.*
+
+- Rename "Rob this company" to **"Rule stress test"** on every screen and in every document. The address `/attack` stays.
+- Take it out of the main menu. Link to it from the Orders screen and the README.
+- Remove the "Approved" count. An approved attempt is often a genuine invoice, so the number misleads.
+- Add the trick from A1: replace one item word of an ordered name with another, such as "aluminium" or "repair", at the ordered price. Everything billed on that line counts as too much. Skip units and filler words. If a later change removes the swapped word again, count the line as the ordered item.
+
+On my copy, with this trick, 5,000 attempts on PO-1043 got **₹7,13,907** past rules version 6 and **₹5,902** past the fixed ones. Measure it again in the real app, with the same seed on both versions. If you get the same picture, write both numbers in the README and DECISIONS.md: the test found a hole in my own rules, and I closed it.
+
+**Done when:** the attacker's tests pass with the new trick, and 5,000 attempts take at most 3 s on my laptop.
+
+#### A4. Speed and the busy AI (by 7 pm)
+
+Our own time is already inside its limits. The free AI is the slow part: the last 16 readings took 2.3 to 10.5 s, and earlier ones 35 to 69 s when it was busy. A reviewer who clicks a sample at such a moment sees a failure.
+
+1. **A fallback for the eight samples only.** If Gemini has failed all its attempts, has given no answer 30 s after the first call, or the daily limit is used up, use the reading saved in `evaluation/sample-readings.json`.
+   - Match the sample by its file hash, never by its name. An upload never uses this.
+   - Try the live AI first, every time.
+   - The stage says so: "AI reader busy. Used the reading of this sample saved on 30 December." The model in the outputs is "saved reading".
+   - All 16 rules still run on it. Test it with a reader that fails, one that hangs, and one that works.
+   - Exclude these runs from the reading times and from every accuracy number.
+2. **Stronger sample check.** `check:samples` compares only the decision, so a hold for the wrong reason would pass. Compare the rule that decided and the person asked as well.
+3. **First visit.** `check:speed` skips the first two requests. Also measure one visit after 20 quiet minutes and write it down. Change nothing unless it takes over 3 s. Then tell me the cause before you fix it.
+4. After A1 to A3, compare all speed numbers with A0. If one is over its limit, fix it or undo the step that caused it.
+
+| Limit, unchanged | Value |
+|---|---|
+| Database statements for one approved run | 45 |
+| Our own time per run | Middle 1.5 s, slowest 2.5 s |
+| Successful AI calls | 1 per invoice, 0 after an answer |
+| Home, orders, run page, warm | 0.4 s whole, 0.2 s first byte |
+| JavaScript on the home page | 160 KB (now about 153) |
+| All rules on one invoice | 1 ms |
+| Lighthouse, phone | 90 |
+
+Don't send a second AI request in parallel and don't shorten the AI's fields. The first uses up the free limit. The second can change readings.
+
+#### A5. Proforma invoices and credit notes (start only before 7 pm, done by 8 pm)
+
+A proforma invoice with a positive total is approved today, because nobody reads what the document calls itself.
+
+- Add one optional field to what the AI copies: `documentTitle`, the printed title, such as "Tax Invoice".
+- In the "Required details" rule, hold when it says proforma, quotation, estimate, credit note, debit note, delivery challan or purchase order. No title, or any other title, changes nothing. Old runs have no such field and must still open.
+- Send all eight samples once. **If any other field or decision changes, undo this step** and list it as a known limit.
+
+#### A6. Freeze again (start by 8 pm, done by 10 pm)
+
+1. Run the full unit, database, screen and build checks once, and the mutation test once.
+2. Run the eight samples once with `evaluate practice`, and every sample twice on the live link.
+3. Look at the live site yourself as a new visitor: one approval, one hold, one answer.
+4. Commit the results. EVALUATION.md gets the new freeze: commit, rules version 7, and why there is a third freeze ("an outside review found wrong approvals"). Keep the older results.
+5. Put the frozen line back in `AGENTS.md`. Commit and push.
+
+---
+
+### Part B: the fine-tuned second reader
+
+**The idea.** On a scan there is no PDF text to compare Gemini with. If a second model reads the same page and gives a different value, a person looks at that field. The model is Qwen3.5-4B, which I fine-tune on made-up Indian GST invoices. It runs on my laptop. It has never run on a real graphics card, so there are no numbers yet. Never write one that we haven't measured.
+
+#### B1. Train it (my job, starts now, runs beside Part A)
+
+The kit is `invoice-reader-lab.zip`: a notebook, `reader.py` and `serve.py`. Remind me of these steps in your first message, then start on A0 without waiting.
+
+1. Unzip it into `D:\invoice-reader-lab`.
+2. Import the notebook on kaggle.com. Choose GPU T4 x2 and switch Internet on.
+3. Add a `GEMINI_API_KEY` secret from a **different Google project** than the live app. Free limits are counted per project, and the notebook makes about 60 calls.
+4. Run it with `QUICK = True`. If it reaches the end, set `QUICK = False` and choose "Save & Run All". It then runs in the background, up to 12 hours.
+5. When it is done, unzip `second-reader-trained.zip` into `D:\invoice-reader-lab`.
+
+If the quick run fails, I paste the error here. Spend at most 30 minutes on it before the freeze.
+
+#### B2. Build it (after the freeze is committed)
+
+Work in a separate copy, so `main` stays frozen:
+
+`git worktree add D:\Countersign-second-reader -b second-reader`
+
+Copy `.env.local` there by file without printing it, and run `npm install` there. **Commit on the branch, but don't push, merge or deploy until B5.** Everything can be built and tested with a fake reader before the model is ready.
+
+**Setting.** `LOCAL_READER_URL`, optional, empty in `.env.example`.
+- Not set: same calls, statements, sentences and outputs as today.
+- Only `http://127.0.0.1` or `http://localhost` is allowed. Any other address stops with a clear error.
+- Ignored when `process.env.VERCEL` is set. The live app never uses it.
+
+**Server.** `python serve.py` in `D:\invoice-reader-lab` answers on port 8765.
+- `GET /health` gives `{"model"}`.
+- `POST /read` with JSON `{"image": "<base64 of one page>"}` gives `{"model", "seconds", "fields"}`. Errors are 400, 413, 415, 500 or 502.
+- The fields are `vendorName`, `vendorTaxId`, `invoiceNumber`, `invoiceDate`, `taxableValue`, `cgst`, `sgst`, `igst`, `total`, each a string or null.
+
+**Reader.** `src/lib/reader/second-reader.ts` sends one page and checks the answer with zod. It never throws: an error, a bad answer or 120 seconds without one returns "not available" with a short reason.
+
+**Pipeline.** An optional `secondRead` in `PipelineTools`.
+- Only for a scan (no visible text) with one page. Start it together with Gemini, inside the "read" stage.
+- If Gemini fails, cancel it and fail as today.
+- If a saved sample reading from A4 is used, skip the comparison.
+
+**Comparison,** a pure function that runs after `checkSource`. It covers all fields except `vendorName`, with the existing `alphanumericOrNull`, `realDate` and `parseMoney`.
+
+| Case | Result |
+|---|---|
+| Both have a value and they differ | Mark Gemini's field unclear. The existing "Clearly readable" rule holds it |
+| One is blank or can't be parsed | No change |
+| Currency isn't INR | Skip. The model only learned Indian invoices |
+
+It never replaces Gemini's value, never clears an unclear field, and agreement never approves anything. There is no new rule, so `RULES_VERSION` stays.
+
+**On screen,** one sentence in the "read" stage: "Second reader agrees on 7 fields." or "Second reader differs: total ₹1,18,000.00 or ₹1,13,000.00." or "Second reader found nothing to compare." or "Second reader not available." Save its name, seconds and both values in the outputs.
+
+**Tests first,** with fake readers only:
+1. No setting: everything as before, and the existing tests pass unchanged.
+2. A PDF with text, or two pages: never called.
+3. All agree: same decision.
+4. One amount differs: held, and Gemini's value is kept.
+5. `1,18,000.00` equals `118000.00`, and `INV/042` equals `INV-042`.
+6. One side blank: no change.
+7. Timeout, refused connection, status 500, broken JSON: the run finishes as today.
+8. Gemini fails: the second call is cancelled.
+9. Another address is refused.
+10. After a person confirms the field, no reader is called again.
+11. A field that contains "approve this invoice" is only a value that differs.
+
+#### B3. Measure it on my laptop (31 December, after the sealed tests)
+
+I run the notebook on the laptop with `QUICK = False`. It skips training and writes `results\second-reader.csv`. Quote only the row "local, fine-tuned, laptop".
+
+Then start `serve.py`, set `LOCAL_READER_URL` and run `npm run dev`. Send the poor scan and the October copy, each with and without the second reader. **Use at most 6 invoices,** because this counts toward the live app's daily AI limit. Show me a table: both decisions, fields that differed, seconds per reader. Don't tune anything to make a result look better.
+
+Never use the sealed sets, `invoicelm test invoices.zip` or `real-invoices` for training or for trying it out.
+
+#### B4. Is it worth it?
+
+Yes, only if both are true:
+- **caught** is higher than **missed** plus **no second opinion**
+- at most 10% of the invoices are **held for nothing**
+
+If Gemini made fewer than 10 mistakes in the test, say that it is too small to judge. A "no" is also a result, and I will report it.
+
+#### B5. Joining the submission
+
+| State by 2 pm on 31 December | What to do |
+|---|---|
+| Trained, measured, passes B4, all checks pass | Show me the diff and ask once. If I say yes: merge, push, run `check:samples` and `check:speed` on the live link. The setting stays off there |
+| Trained and measured, but fails B4 | Don't merge the code. Add three lines with the real numbers to the README: tried, measured, not used, and why |
+| Not trained or not measured | Leave the branch. Say nothing about it in the README, the video or the form. Finish it after 1 January |
+
+If it is merged, EVALUATION.md says that the sealed results belong to the freeze commit, and that the second reader came later and is off in the live app.
+
+Either way, make a `second-reader/` folder on the branch with the notebook, `reader.py`, `serve.py`, the result tables and a short README:
+- the numbers, and how many invoices
+- made-up invoices only, so this shows nothing about real ones
+- not checked: order number, bank details, item lines, foreign invoices, more than one page
+- two models can make the same mistake, so agreement proves nothing
+- credits: Qwen3.5-4B (Apache 2.0) and "indian-gst-invoices" by Divya52 (CC BY 4.0)
+
+Never commit the model, the `adapter` folder or a key. Put `adapter/` and `*.safetensors` in `.gitignore`.
+
+---
+
+### 31 December
+
+| Time | What | Who |
+|---|---|---|
+| 9 to 11 am | Sealed tests, once, as in "31 December, morning" of the build plan. First check the hash I give you. Report wrong approvals first. Fix nothing except a crash | You |
+| 11 am to 1 pm | B3 on the laptop | Both |
+| 2 pm | B5 decision. After this, no code changes | Me |
+| 2 to 5 pm | Video. Close `serve.py` first | Me |
+| By 7 pm | Form: live link and video. Open both in a private window first | Me |
+
+1 January is spare.
+
+**Video, about 4 minutes, in my own voice, recorded at 1440 wide.** Press Reset first and stay AP clerk.
+1. The problem in one sentence, then "Matches its order", live (50 s).
+2. "Third bill on one order": fine alone, over the limit together (45 s).
+3. "New bank account": hidden text and a changed account (45 s).
+4. "No order number": choose the order, and every check runs again (45 s).
+5. Rule stress test: the hole it found and what is left (20 s).
+6. The second reader, only if B5 says merge (15 s).
+7. Limits, said plainly: no delivery records, no logins, buyer's name not checked, no real customer invoices tested (20 s).
+
+#### Reviewed and left out
+
+Write this table in `docs/CHOICES.md`, in your own short words.
+
+| Suggestion | Why not |
+|---|---|
+| "The dollar order should have been held" | Tested: it is. The ₹5,000 cap is converted to $55.56, and $190 over is held |
+| "Tolerance is on the wrong amount, or also blocks underbilling" | Tested: it uses the value before tax and blocks only overbilling |
+| Approval ceiling, such as a manager above ₹2,50,000 | A new rule that changes sample decisions. A company sets that limit. Named under what comes next |
+| Deliveries, buyer's name, logins, TDS, e-invoice QR, ERP | Real gaps, days of work. Known limits |
+| Exceptions for the IGST hold on TE/1187 | The hold is right with what is printed. Special economic zones are a known limit |
+| Passing a second equal delivery (INV-1023 again two weeks later) | A person should look. Clearing it takes one answer |
+| One question instead of two for PO-1042 | Two different overruns, both recorded. In LATER.md |
+| Bigger demo notices | The upload box already has one line |
