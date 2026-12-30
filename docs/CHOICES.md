@@ -121,3 +121,9 @@ comparing others. Technical reasons are in [DECISIONS.md](../DECISIONS.md).
 | 82 | The short reason is worked out when it is shown, from the saved result | Save it with each result | It works for the invoices already in the history, and needs no database change |
 | 83 | On a phone each invoice is a card made of the same table cells | A second list for phones | One set of cells, so the two can never differ, and the page stays small |
 | 84 | "All checks passed" is the result of a normal approval | The amount used on the order | The table already has a total and an order column |
+| 85 | The invoice is drawn once, and the enlarged part is cut from the same picture | Draw the page again at a larger size | It appears at once, and needs no new package |
+| 86 | A coloured band that reaches the paper's edge does not count when the margins are cut off | Cut only white space | The invoice with a blue letterhead would stay small |
+| 87 | A row on the Invoices screen is one link: the reason, or the invoice number when all checks passed | A link in every cell | One stop with the Tab key per invoice |
+| 88 | When the same amount is printed twice, the one next to its label is marked | Mark every place | One box says where the problem is |
+| 89 | The line above the decision buttons shows only when something is behind them | Always show it | On a large window it would divide a sheet that has room for everything |
+| 90 | The screen checks use the real app with stand-ins for storage and AI | Test pictures of the screens | The checks follow the same path as a visitor, without using the AI limit |

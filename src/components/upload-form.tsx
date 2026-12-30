@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { SAMPLES } from "@/lib/samples";
 import { StateIcon, UploadArrow } from "./icons";
+import { Keep } from "./keep";
 import { rememberUpload } from "./last-upload";
 import { Button } from "./ui/button";
 
@@ -73,7 +74,7 @@ export function UploadForm({ strong }: { strong: boolean }) {
               <button type="button" disabled={busy !== null} onClick={() => void sample(file)}
                 className="flex h-24.25 w-full flex-col justify-center gap-0.75 rounded-lg border border-control bg-surface px-3.5 text-left leading-tight hover:border-ink md:max-lg:h-16">
                 <span className="text-md font-semibold">{title}</span>
-                <span className="text-sm text-soft">{about}</span>
+                <span className="text-sm text-soft"><Keep>{about}</Keep></span>
               </button>
             </li>
           ))}

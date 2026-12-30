@@ -1,80 +1,113 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CopyButton } from "@/components/copy-button";
+import { StateIcon, type State } from "@/components/icons";
+import { Keep } from "@/components/keep";
 import { LiveUpdates } from "@/components/live-updates";
-import { RetryButton } from "@/components/retry-button";
-import { DocumentView } from "@/components/run/document-view";
-import { ReviewPanel } from "@/components/run/review-panel";
-import { SourceProvider } from "@/components/run/source";
-import { Stages } from "@/components/run/stages";
-import { Status } from "@/components/status";
-import { buttonVariants } from "@/components/ui/button";
-import { ROLE_NAMES } from "@/lib/db/answer";
-import { getRun } from "@/lib/db/get-run";
+import { ReadingClock } from "@/components/run/clock";
+import { DecisionTab, NoFile } from "@/components/run/decision";
+import { ChecksTab, FieldsTab, HistoryTab } from "@/components/run/details";
+import { Panel, RunState, StageStrip } from "@/components/run/run-state";
+import { Viewer } from "@/components/run/viewer";
+import { getRun, type RunView } from "@/lib/db/get-run";
+import { draftEmail } from "@/lib/email-draft";
+import { marksFor } from "@/lib/marks";
+import { shortName } from "@/lib/names";
+import { toFacts } from "@/lib/rules/facts";
+import { formatMoney } from "@/lib/rules/money";
 import { resultOf } from "@/lib/rules/reason";
 import { currentRole } from "@/lib/server/role";
 import { db } from "@/lib/server/tools";
 import { currentWorkspace } from "@/lib/server/workspace";
+import { stageViews, type StageView } from "@/lib/stage-view";
 
-export default async function RunPage({ params }: PageProps<"/runs/[id]">) {
+export default async function InvoicePage({ params }: PageProps<"/runs/[id]">) {
   const [run, role] = await Promise.all([getRun(db(), (await params).id, await currentWorkspace()), currentRole()]);
   if (!run) notFound();
   const stage = (id: string) => run.stages.find((s) => s.stage === id);
-  const working = run.status === "running";
-  const live = working || (stage("decide")?.status === "done" && !stage("act")?.finishedAt);
+  const working = run.status === "running" && !run.stalled;
+  const live = run.status === "running" || (stage("decide")?.status === "done" && !stage("act")?.finishedAt);
   const received = stage("receive")?.status === "done";
-  const canRetry = run.stalled || (run.status === "failed" && received && stage("inspect")?.status === "done");
+  const reading = stage("read");
+  const [state, word, headline] = headlineOf(run, working);
+  const stages = stageViews(run);
+
+  const facts = run.fields && toFacts(run.fields);
+  const total = facts?.total && facts.currency ? `${formatMoney(facts.total, facts.currency)}${facts.taxable !== null && facts.taxable < facts.total ? (facts.currency === "INR" ? " with GST" : " with tax") : ""}` : null;
+  const pages = run.pageCount && `${run.pageCount} ${run.pageCount === 1 ? "page" : "pages"}`;
+  const name = run.fields?.invoiceNumber.value ?? run.fileName;
+  const vendor = run.vendorName ? shortName(run.vendorName) : run.fields?.vendorName.value;
+  const meta = [word, name, ...(run.fields ? [vendor, total] : [pages])].filter(Boolean);
+  const { review } = run;
+  const email = review && run.vendorEmail && !run.isSample
+    ? draftEmail({ ruleId: review.ruleId, sentence: review.question, numbers: review.numbers, invoiceNumber: run.fields?.invoiceNumber.value ?? null, vendorEmail: run.vendorEmail, companyName: run.companyName })
+    : null;
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+    <RunState first={working && !run.fields ? "fields" : "decision"}>
       {live && <LiveUpdates runId={run.id} />}
-      <SourceProvider>
-        <section aria-live="polite" className="rounded-xl border border-slate-200 bg-white p-6">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-600">
-            <Status of={run.status === "failed" ? "failed" : working ? "running" : run.decision!} badge />
-            <span>{run.fields?.invoiceNumber.value ? `Invoice ${run.fields.invoiceNumber.value}` : run.fileName}</span>
-            {run.vendorName && <span>{run.vendorName}</span>}
-            {run.isSample && <span className="rounded bg-slate-100 px-2 py-0.5">Sample history</span>}
-            {!working && run.workingMs > 0 && <span className="tabular-nums">Checked in {(run.workingMs / 1000).toFixed(1)} s</span>}
+      <main>
+        <header data-band className="border-b border-line bg-surface md:h-53 wide:h-48">
+          <div className="page pt-4 max-md:pb-2">
+            <div className="flex items-start gap-3 md:h-17.5 md:items-center md:gap-4.5">
+              <StateIcon of={state} className="size-11 max-md:mt-0.5 md:size-14" />
+              <div className="min-w-0 flex-1">
+                <h1 className="text-2xl leading-[1.15] font-semibold tracking-[-.015em] max-md:min-h-15 md:truncate md:text-4xl md:leading-[1.1]"><Keep>{headline}</Keep></h1>
+                <p className="mt-1.25 flex flex-wrap gap-x-5 text-md leading-tight text-soft md:flex-nowrap md:whitespace-nowrap">
+                  {meta.map((part, index) => <span key={index} className={index === 0 ? "font-semibold text-ink" : index === 2 ? "truncate" : ""}>{part}</span>)}
+                </p>
+              </div>
+              <div className="text-right text-sm leading-normal whitespace-nowrap text-soft max-sm:hidden">
+                {working && reading?.status === "running" ? <ReadingClock startedAt={reading.startedAt.getTime()} now={run.now.getTime()} usualMs={run.usualReadingMs} /> : (
+                  <>
+                    {run.readingMs > 0 && <p>Reading <b className="font-semibold text-ink">{(run.readingMs / 1000).toFixed(1)} s</b></p>}
+                    {!working && run.readingMs > 0 && <p>Checks <b className="font-semibold text-ink">{(run.checksMs / 1000).toFixed(1)} s</b></p>}
+                  </>
+                )}
+              </div>
+            </div>
+            <StageStrip stages={stages} summary={summaryOf(stages, run)} />
+            <p role="status" className="sr-only">{working ? `${stages.find((s) => s.state === "running")?.name ?? "Processing"}, running` : `${word}. ${headline}`}</p>
           </div>
-          <h1 className="mt-3 text-xl font-semibold leading-snug sm:text-2xl">
-            {run.stalled ? "This run was interrupted." : working ? (run.decision ? "Checking everything again…" : "Checking this invoice…") : resultOf(run)}
-          </h1>
-          {!working && run.sentence && <p className="mt-2 text-slate-700">{run.sentence.replace(/^(Held|Rejected)\. /, "")}</p>}
-          {run.assignedRole && <p className="mt-2 text-slate-700">Waiting for the {ROLE_NAMES[run.assignedRole]}.</p>}
-          {canRetry && <RetryButton runId={run.id} />}
-          {run.status === "failed" && !canRetry && <Link href="/" className={`mt-4 ${buttonVariants()}`}>Upload another file</Link>}
-        </section>
-
-        <ReviewPanel run={run} role={role} />
-
-        <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
-          <section aria-label="Invoice document" className="min-w-0 lg:sticky lg:top-4">
-            {run.isSample || !received ? (
-              <div className="flex h-40 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white text-slate-600">{run.isSample ? "Sample history, no document" : "The document is not stored yet"}</div>
-            ) : (
-              <DocumentView url={`/api/runs/${run.id}/file`} />
-            )}
-          </section>
-          <div className="min-w-0 space-y-6">
-            <section aria-label="Steps" className="rounded-xl border border-slate-200 bg-white"><Stages run={run} /></section>
-            {run.events.length > 0 && (
-              <section aria-label="History" className="rounded-xl border border-slate-200 bg-white p-5">
-                <h2 className="font-semibold">Who did what, when and why</h2>
-                <ol className="mt-3 space-y-3 text-sm">
-                  {run.events.map((event, index) => (
-                    <li key={index} className="border-l-2 border-slate-200 pl-3">
-                      <p><span className="font-medium">{event.actor}</span>: {{ APPROVE: "Approved", HOLD: "Put on hold", REJECT: "Rejected" }[event.action] ?? event.action}</p>
-                      <p className="text-slate-700">{event.reason === run.sentence ? resultOf(run) : event.reason}</p>
-                      <p className="tabular-nums text-slate-600">{event.at.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "medium" })}</p>
-                    </li>
-                  ))}
-                </ol>
-                <p className="mt-4 text-xs text-slate-600">Entries can be added, but never changed or deleted.</p>
-              </section>
+        </header>
+        <div className="page mt-5 grid items-start gap-6 pb-6 md:grid-cols-[minmax(0,600fr)_minmax(0,704fr)] md:pb-5">
+          <div className="min-w-0 space-y-4">
+            <Panel
+              decision={<DecisionTab run={run} role={role} canRetry={run.stalled || (run.status === "failed" && received)} />}
+              fields={<FieldsTab run={run} />}
+              checks={<ChecksTab run={run} />}
+              history={<HistoryTab run={run} />}
+            />
+            {email && (
+              <details className="sheet px-4 sm:px-6">
+                <summary className="link flex min-h-12 items-center">Email to vendor</summary>
+                <pre className="mb-3 font-sans whitespace-pre-wrap">{email}</pre>
+                <div className="pb-5"><CopyButton text={email} /></div>
+              </details>
             )}
           </div>
+          {run.isSample || !received ? <section aria-label="Invoice" className="sheet">{run.isSample ? <NoFile /> : <p className="p-6 text-soft">Saving the invoice</p>}</section> : <Viewer runId={run.id} marks={working ? [] : marksFor(run.fields, run.rules)} />}
         </div>
-      </SourceProvider>
-    </main>
+      </main>
+    </RunState>
   );
 }
+
+function headlineOf(run: RunView, working: boolean): [State, string, string] {
+  if (run.stalled) return ["stopped", "Stopped", "Processing stopped before it finished"];
+  if (run.status === "failed") return ["stopped", "Stopped", "Processing stopped"];
+  if (working) return ["running", "Processing", run.decision ? "Rechecking" : run.fields ? "Checking the invoice" : "Reading the invoice"];
+  if (run.decision === "APPROVE") return ["approved", "Approved", "Approved for payment"];
+  // The sample history waits for nobody.
+  return run.decision === "REJECT" ? ["rejected", "Rejected", resultOf(run)] : [run.isSample ? "held" : "hold", "On hold", resultOf(run)];
+}
+
+/** On a phone the stages are icons only, so this line names the one that matters. */
+function summaryOf(stages: StageView[], run: RunView) {
+  const found = stages.filter((stage) => stage.state === "hold" || stage.state === "rejected" || stage.state === "stopped");
+  const problems = found.map((stage) => stage.name);
+  const running = stages.find((stage) => stage.state === "running");
+  if (running) return <><b className="font-semibold">{running.name}</b> running</>;
+  if (!problems.length) return `${stages.filter((stage) => stage.state === "done").length} of 9 stages done`;
+  return <><b className="font-semibold">{problems.join(", ")}</b>{run.status === "waiting" ? (problems.length === 1 ? " needs an answer" : " need an answer") : `: ${found[0]!.line}`}</>;
+}
+export const metadata = { title: "Invoice | Countersign" };

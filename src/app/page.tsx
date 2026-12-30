@@ -120,7 +120,7 @@ function InvoiceRow({ run, mine }: { run: RunRow; mine: boolean }) {
   const [state, word] = stateOf(run, mine);
   const plain = run.result === "All checks passed";
   const open = (text: string, look: string) => <Link href={`/runs/${run.id}`} prefetch={false} className={`after:absolute after:inset-0 md:inline-block md:min-h-6 ${look}`}>{text}</Link>;
-  const cell = `truncate px-2.5 text-md first:pl-4.5 last:pr-4.5 max-md:block max-md:p-0 max-md:whitespace-normal ${mine ? "h-14.5 md:text-base" : "h-11.5"} max-md:h-auto`;
+  const cell = `truncate px-2.5 text-md first:pl-4.5 last:pr-4.5 md:max-lg:nth-[6]:pr-4.5 max-md:block max-md:p-0 max-md:whitespace-normal ${mine ? "h-14.5 md:text-base" : "h-11.5"} max-md:h-auto`;
   const quiet = mine ? "" : "text-soft";
   return (
     <tr role="row" className={`relative border-t first:border-t-0 max-md:grid max-md:grid-cols-[1fr_auto] max-md:gap-x-3 max-md:gap-y-1 max-md:px-4 max-md:py-3.5 ${mine ? "border-hold-line/60" : "border-line hover:bg-ground/50"}`}>

@@ -16,9 +16,9 @@ export function RetryButton({ runId }: { runId: string }) {
     router.refresh();
   }
   return (
-    <div className="mt-4">
-      <Button onClick={() => void retry()} disabled={busy}>Try again</Button>
-      {message && <p role="alert" className="mt-2 text-sm text-red-800">{message}</p>}
+    <div>
+      <Button onClick={() => void retry()} disabled={busy}>{busy ? "Starting" : "Try again"}</Button>
+      {message && <p role="alert" className="mt-2 font-semibold">{message}</p>}
     </div>
   );
 }

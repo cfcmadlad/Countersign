@@ -6,7 +6,7 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: { outline: "border-ink bg-surface text-ink hover:bg-ground", solid: "border-blue bg-blue text-surface" },
-      size: { default: "h-11 px-4", decision: "h-13 px-2 text-base", upload: "h-14 px-8 text-lg" },
+      size: { default: "h-11 px-4", decision: "h-13 px-2 text-base md:max-lg:gap-1.5", upload: "h-14 px-8 text-lg" },
     },
     defaultVariants: { variant: "outline", size: "default" },
   },

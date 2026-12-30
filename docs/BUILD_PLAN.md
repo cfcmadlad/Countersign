@@ -11,6 +11,7 @@
 | 4 Invoices that look real | Done, `1666470` |
 | 5 The run page | Replaced by UI, parts A to D |
 | 6 The dashboard says why | Done, `2b2f7d1` |
+| UI, parts A to D | Done |
 | 7 Plain wording on every screen | To do |
 | 8 Speed, and an honest wait | To do |
 | 9 "Rob this company" | To do |
@@ -62,10 +63,10 @@ headline only. The journeys in `tests/journeys.spec.ts` get the new texts togeth
 All page limits pass. Our own time per run is over its step 8 limit: middle 1.8 s, slowest 3.64 s, over five runs of
 which two were made from a laptop. AI calls: 3.
 
-**UI, half built, on the branch `ui-design`. It does not build yet, so it is not on main.** Written: colours, sizes, font, header, icons,
-the Invoices screen (part A, never run yet), and the logic of the invoice screen with tests: `stage-view.ts`, `marks.ts`, `tagFor`,
-`findPlace`, `withLabel`. Still to write: the invoice screen itself (`runs/[id]/page.tsx` and `components/run`, which still import the
-removed `status.tsx`, `source.tsx`, `order-bar.tsx`, `document-view.tsx` and `ui/table.tsx`), then parts C and D.
+**UI, parts A to D.** The Invoices screen and the invoice screen follow the approved pictures. All sizes, Orders, errors
+and "Page not found" use the same parts. `npm run check:ui` runs the built app with a local database and saved readings, so
+it makes no AI calls, and checks 20 things in about a minute. On GitHub it is the job "screens". It found one real mistake,
+a list built in a way screen readers can't follow, which is fixed. AI calls: 0.
 
 ## The plan
 
