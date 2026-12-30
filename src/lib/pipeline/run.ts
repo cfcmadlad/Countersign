@@ -21,10 +21,12 @@ export type PipelineTools = {
   read: InvoiceReader;
   today: () => string;
   givesUpMs?: number;
+  /** Off when the AI itself is measured, so a saved reading never counts as an answer of the AI. */
+  useSavedReadings?: boolean;
 };
 
 /** Takes a received run to its decision. Repeating it is safe, and never reads the same invoice twice. "file" saves a download right after the upload. */
-export async function runPipeline({ sql, loadFile, read, today, givesUpMs = GIVES_UP_MS }: PipelineTools, runId: string, attempt: number, file?: Uint8Array) {
+export async function runPipeline({ sql, loadFile, read, today, givesUpMs = GIVES_UP_MS, useSavedReadings = true }: PipelineTools, runId: string, attempt: number, file?: Uint8Array) {
   const stages = stageRunner(sql, runId, attempt);
   const stage = stages.run;
   /** The rules of one stage, run in memory. The decision loads everything again under its locks. */
@@ -49,7 +51,7 @@ export async function runPipeline({ sql, loadFile, read, today, givesUpMs = GIVE
       });
 
       fields = await stage("read", { sent: "Page images only", pages: document.images.length }, async () => {
-        const fallback = savedReading(saved!.fileHash);
+        const fallback = useSavedReadings ? savedReading(saved!.fileHash) : null;
         const result = await readLive({ sql, read, givesUpMs: fallback && givesUpMs }, document.images, runId, attempt).catch((error) => {
           if (!fallback || !(error instanceof PublicError)) throw error;
           return { invoice: fallback, model: SAVED_READING, inputTokens: 0, outputTokens: 0, attempts: 0 }; // the failed calls are counted

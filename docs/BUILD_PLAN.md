@@ -824,7 +824,7 @@ Copy this into docs/BUILD_PLAN.md without the last group, and tick each line wit
 | A2 Say what the app does | Done |
 | A3 Rule stress test | Done |
 | A4 Speed and the busy AI | In progress |
-| A5 Proforma invoices and credit notes | To do |
+| A5 Proforma invoices and credit notes | Built, tested and undone |
 | A6 Freeze again | To do |
 | B Second reader, on its own branch | To do |
 
@@ -859,6 +859,11 @@ than six rows show without scrolling. AI calls: 0.
 **A3.** Renamed, out of the menu, linked from Orders and README, no "Approved" count. With the new trick, PO-1043, seed 1: ₹7,13,910.56 past
 version 6 and ₹5,903.70 past version 7. On the other orders at most ₹5,911. The trick first found two more holes in version 7, both about
 initials such as SD and RE. Each got a failing test and is closed. AI calls: 0.
+
+**A5, undone.** The field and the rule were built, and all eight samples were sent once. All eight titles and decisions were right. But the AI
+wrote two quantities in a new way: "100.00" and "200.00", where six earlier runs all had "100" and "200". The numbers are equal, but the
+plan says to undo when any other field changes. So a proforma invoice with a positive total is still approved. It is in the known limits.
+AI calls: 11. One fix from this step stays: `npm run evaluate` never uses a saved reading, so it can't count as an answer of the AI.
 
 ### The prompt of Round 2
 

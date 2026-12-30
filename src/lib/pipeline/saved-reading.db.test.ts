@@ -18,12 +18,12 @@ const SENTENCE = "AI reader busy. Used the reading of this sample saved on 30 De
 const fails: InvoiceReader = () => Promise.reject(Object.assign(new ReaderError("unavailable", "AI reader not available. Try again."), { attempts: 5 }));
 const hangs: InvoiceReader = () => new Promise(() => {});
 
-async function send(name: string, read: InvoiceReader, { upload = false, givesUpMs = 100 } = {}) {
+async function send(name: string, read: InvoiceReader, { upload = false, givesUpMs = 100, useSavedReadings = true } = {}) {
   const sample = new Uint8Array(await readFile(`public/samples/${name}`));
   const file = upload ? new Uint8Array([...sample, 10]) : sample; // one more byte, so it is no longer our file
   const workspace = randomUUID();
   const { runId } = await receive(sql, async () => {}, workspace, name, file);
-  await runPipeline({ sql, read, today: () => "2026-12-29", loadFile: async () => file, givesUpMs }, runId, 1);
+  await runPipeline({ sql, read, today: () => "2026-12-29", loadFile: async () => file, givesUpMs, useSavedReadings }, runId, 1);
   const run = (await getRun(sql, runId, workspace))!;
   const [row] = await sql<{ model: string | null; aiCalls: number }[]>`select model, ai_calls from runs where id = ${runId}`;
   return { run, ...row!, workspace, runId, reading: run.stages.find((s) => s.stage === "read")! };
@@ -65,6 +65,10 @@ test("an upload never uses a saved reading, whatever its name", async () => {
   const { run, model } = await send("normal.pdf", fails, { upload: true });
   expect(run).toMatchObject({ status: "failed", decision: null, sentence: "AI reader not available. Try again." });
   expect(model).toBeNull();
+});
+
+test("an evaluation of the AI never gets a saved reading", async () => {
+  expect((await send("normal.pdf", fails, { useSavedReadings: false })).run).toMatchObject({ status: "failed", decision: null });
 });
 
 test("a saved reading is left out of the typical time", async () => {

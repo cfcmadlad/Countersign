@@ -96,7 +96,7 @@ async function runOne({ file, path, expected, fields }: Item) {
   } else {
     // Every invoice starts in a workspace of its own, with only the sample history.
     const { runId } = await receive(sql, async () => {}, randomUUID(), `${file}.pdf`, pdf);
-    await runPipeline({ sql, read, loadFile: async () => pdf, today: () => new Date().toISOString().slice(0, 10) }, runId, 1);
+    await runPipeline({ sql, read, useSavedReadings: false, loadFile: async () => pdf, today: () => new Date().toISOString().slice(0, 10) }, runId, 1);
     const [run] = await sql<{ decision: string | null; askedOf: string | null; sentence: string | null; seconds: number; fields: ExtractedInvoice | null }[]>`
       select r.decision, r.assigned_role as asked_of, r.sentence, i.fields,
              (select extract(epoch from max(finished_at) - min(started_at))::float from run_stages where run_id = r.id) as seconds
@@ -121,5 +121,6 @@ let name = `evaluation/results/${group}`;
 for (let i = 2; existsSync(`${name}.json`); i++) name = `evaluation/results/${group}-${i}`;
 await writeFile(`${name}.json`, JSON.stringify({ group, date: new Date().toISOString(), model, commit: git("rev-parse", "--short", "HEAD"), results }, null, 2) + "\n");
 console.log(`Saved to ${name}.json`);
-// The tests replay these readings, so that a change to the rules is checked against every sample without the AI.
-if (group === "practice") await writeFile("evaluation/sample-readings.json", JSON.stringify(readings, null, 1) + "\n");
+// The tests and the live app use these readings when there is no AI. They are only replaced by a full set with the right decisions.
+// The app says "saved on 30 December": change that date in src/lib/reader/types.ts when the file changes on another day.
+if (group === "practice" && results.every((r) => r.asExpected)) await writeFile("evaluation/sample-readings.json", JSON.stringify(readings, null, 1) + "\n");

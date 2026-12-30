@@ -115,6 +115,7 @@ refuses to run against anything but localhost:
 | PDFs with owner restrictions are refused, even though they open normally | A PDF library that can open them without the owner password |
 | The AI service is free, and often busy. In the last 16 live runs, reading took 2.3 to 10.5 seconds and our own steps 0.5 to 2.1 | A paid plan |
 | "Powered by TCPDF", which a common PDF program adds as invisible text, holds the invoice for a manager | Allow that phrase, like the copy marks on GST invoices |
+| The title of the document is not read, so a proforma invoice, quotation or credit note with a positive total is treated as an invoice | Read the title too. We built it and took it out again on 30 December, because the AI then wrote other fields differently |
 | One invoice per file. No credit notes, and no invoice for two orders | Split the file, and match each line to its own order |
 | In a scan, a clear but wrong reading cannot be checked against the file's own text | A second reading with another model, and only where the two differ a person looks |
 
