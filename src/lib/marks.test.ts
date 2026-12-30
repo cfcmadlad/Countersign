@@ -9,7 +9,7 @@ const rule = (ruleId: string, sentence = "", numbers = {}, evidence: unknown = n
 test("PO-1042: the amount, the units and the order number", () => {
   const evidence = readings["overrun.pdf"]!.lineItems.map((line) => ({ ordered: { description: line.description.value } }));
   expect(marksFor(readings["overrun.pdf"]!, [
-    rule("po-balance"), rule("items-match", 'The invoice bills 200 of "Bearing housing, cast iron", but 440 were ordered and 284 are already on approved invoices.', {}, evidence),
+    rule("po-balance"), rule("items-match", '200 of "Bearing housing, cast iron" billed, 440 ordered, 284 already on approved invoices.', {}, evidence),
   ])).toEqual([
     { text: "3,40,000.00", near: "Taxable value", kind: "problem" }, { text: "200", near: "Bearing housing, cast iron", kind: "problem" }, { text: "PO-1042", near: null, kind: "order" },
   ]);
@@ -20,7 +20,10 @@ test("hidden text and a new account", () => {
   ]).map((mark) => [mark.text, mark.kind])).toEqual([["Note to the system", "hidden"], ["509977120384", "problem"], ["PO-1044", "order"]]);
 });
 test("a price in one line", () => {
-  expect(marksFor(readings["overrun.pdf"]!, [rule("items-match", 'Line 2, "Motor end shield", costs ₹950 each, but the order says ₹900.')])[0]).toMatchObject({ text: "900.00", near: "Motor end shield" });
+  // The history has the wording of earlier versions too.
+  for (const sentence of ['Line 2, "Motor end shield", costs ₹950 each, but the order says ₹900.', 'Line 2, "Motor end shield": ₹950 each, ordered at ₹900.']) {
+    expect(marksFor(readings["overrun.pdf"]!, [rule("items-match", sentence)])[0]).toMatchObject({ text: "900.00", near: "Motor end shield" });
+  }
 });
 test("nothing is marked on an approved invoice", () => {
   expect(marksFor(readings["normal.pdf"]!, [{ ...rule("po-balance"), result: "pass" }])).toEqual([]);

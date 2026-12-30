@@ -13,7 +13,7 @@ export function gstinCheckDigit(first14: string): string {
 /** Explains what is wrong with a GSTIN, or returns null when it is well formed. */
 export function gstinProblem(gstin: string): string | null {
   // State code, PAN (5 letters, 4 digits, 1 letter), registration number, Z, check digit.
-  if (!/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(gstin)) return "does not have the format of a GSTIN";
-  if (gstin[14] !== gstinCheckDigit(gstin)) return "has a wrong check digit, so at least one character is wrong";
+  if (!/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(gstin)) return "the format is wrong";
+  if (gstin[14] !== gstinCheckDigit(gstin)) return "the check digit is wrong, so at least one character is wrong";
   return null;
 }

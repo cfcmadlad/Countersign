@@ -45,15 +45,15 @@ test("scores say what speaks for and against each order", () => {
   expect(best).toEqual({
     poId: 10, poNumber: "PO-1", score: 100, against: [],
     for: [
-      "Both are in INR.", "The items look alike (100% of the words match). Ordered: Bearing housing.",
-      "The amount fits the ₹9,99,999 left on the order.", "The invoice date is within the order period.",
+      "Both in INR.", "Similar items, 100% of the words match. Ordered: Bearing housing.",
+      "Amount is within the ₹9,99,999 left on the order.", "Invoice date is within the order period.",
     ],
   });
   expect(worst).toEqual({
     poId: 2, poNumber: "PO-2", score: 0, for: [],
     against: [
-      "The order is in USD, the invoice in INR.", "The items look different (0% of the words match). Ordered: Pump casing, Oil seal.",
-      "The amount does not fit the $1,000,000 left on the order.", "The invoice date is not within the order period, 2026-12-11 to 2027-03-31.",
+      "Order in USD, invoice in INR.", "Different items, 0% of the words match. Ordered: Pump casing, Oil seal.",
+      "Amount is over the $1,000,000 left on the order.", "Invoice date is outside the order period, 2026-12-11 to 2027-03-31.",
     ],
   });
 });

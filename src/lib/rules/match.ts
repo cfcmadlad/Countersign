@@ -69,27 +69,27 @@ function scorePo(invoice: InvoiceFacts, po: PurchaseOrder): PoScore {
   };
 
   const sameCurrency = invoice.currency === po.currency;
-  judge(sameCurrency, POINTS.currency, `Both are in ${po.currency}.`, `The order is in ${po.currency}, the invoice in ${invoice.currency ?? "an unknown currency"}.`);
+  judge(sameCurrency, POINTS.currency, `Both in ${po.currency}.`, `Order in ${po.currency}, invoice in ${invoice.currency ?? "an unknown currency"}.`);
 
   const similarity = itemSimilarity(invoice, po);
   score += Math.round(POINTS.items * similarity);
   const items = po.lines.map((line) => line.description).join(", ");
   reasons[looksAlike(similarity) ? "for" : "against"].push(
-    `${looksAlike(similarity) ? "The items look alike" : "The items look different"} (${Math.round(similarity * 100)}% of the words match). Ordered: ${items}.`,
+    `${looksAlike(similarity) ? "Similar items" : "Different items"}, ${Math.round(similarity * 100)}% of the words match. Ordered: ${items}.`,
   );
 
   const left = po.valueMinor - po.approvedMinor;
   judge(
     sameCurrency && invoice.taxable !== null && invoice.taxable <= left,
     POINTS.amount,
-    `The amount fits the ${formatMoney(left, po.currency)} left on the order.`,
-    `The amount does not fit the ${formatMoney(left, po.currency)} left on the order.`,
+    `Amount is within the ${formatMoney(left, po.currency)} left on the order.`,
+    `Amount is over the ${formatMoney(left, po.currency)} left on the order.`,
   );
   judge(
     invoice.date !== null && invoice.date >= po.startDate && invoice.date <= po.endDate,
     POINTS.date,
-    "The invoice date is within the order period.",
-    `The invoice date is not within the order period, ${po.startDate} to ${po.endDate}.`,
+    "Invoice date is within the order period.",
+    `Invoice date is outside the order period, ${po.startDate} to ${po.endDate}.`,
   );
   return { poId: po.id, poNumber: po.number, score, ...reasons };
 }

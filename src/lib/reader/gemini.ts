@@ -78,11 +78,11 @@ async function readOnce(pages: PageImage[], apiKey: string, model: string): Prom
     });
     body = await response.json();
   } catch {
-    throw new ReaderError("unavailable", "The AI reader did not answer in time.");
+    throw new ReaderError("unavailable", "No answer from the AI reader in time. Try again.");
   }
 
-  if (response.status === 429) throw new ReaderError("rate-limited", "The AI reader has reached its free usage limit.");
-  if (response.status >= 500) throw new ReaderError("unavailable", "The AI reader is temporarily unavailable.");
+  if (response.status === 429) throw new ReaderError("rate-limited", "AI limit reached. Try again later.");
+  if (response.status >= 500) throw new ReaderError("unavailable", "AI reader not available. Try again.");
   if (!response.ok) {
     console.error("Gemini refused the request", response.status, JSON.stringify(body).slice(0, 500));
     throw new ReaderError("refused", "The AI reader refused the request.");
@@ -90,7 +90,7 @@ async function readOnce(pages: PageImage[], apiKey: string, model: string): Prom
 
   const answer = replySchema.safeParse(body);
   if (!answer.success || answer.data.status !== "completed") {
-    throw new ReaderError("invalid-answer", "The AI reader gave an incomplete answer.");
+    throw new ReaderError("invalid-answer", "Incomplete answer from the AI reader. Try again.");
   }
   const text = answer.data.steps
     .filter((step) => step.type === "model_output")
@@ -110,6 +110,6 @@ function parseInvoice(text: string) {
   try {
     return toInvoice(answerSchema.parse(JSON.parse(text)));
   } catch {
-    throw new ReaderError("invalid-answer", "The AI reader gave an answer in the wrong format.");
+    throw new ReaderError("invalid-answer", "Answer from the AI reader in the wrong format. Try again.");
   }
 }

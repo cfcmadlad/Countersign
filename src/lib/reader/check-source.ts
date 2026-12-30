@@ -87,11 +87,11 @@ export function checkSource(invoice: ExtractedInvoice, visibleText: string) {
 
   const sentences = [
     !hasText
-      ? "The check against the PDF's own text is not available, because this is a scan."
+      ? "Scan: no PDF text to compare with."
       : notFound.length
-        ? `Not found in the PDF's own text: ${notFound.join(", ")}. A person has to check.`
-        : `All ${compared} key fields were also found in the PDF's own text.`,
-    ...(different.length ? [`The value does not match the text it was copied from: ${different.join(", ")}.`] : []),
+        ? `Not found in the PDF text: ${notFound.join(", ")}.`
+        : different.length === 0 && `${compared} of ${compared} key fields match the PDF text.`,
+    ...(different.length ? [`Value differs from the text on the invoice: ${different.join(", ")}.`] : []),
   ];
-  return { invoice: checked, compared, notFound, different, sentence: sentences.join(" ") };
+  return { invoice: checked, compared, notFound, different, sentence: sentences.filter(Boolean).join(" ") };
 }

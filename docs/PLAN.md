@@ -2,8 +2,6 @@
 
 Status: approved on 29 December 2026. This is the original design. The last round of work is in [BUILD_PLAN.md](BUILD_PLAN.md).
 
-**AI reads. Rules decide. People handle the exceptions.**
-
 ## 1. Process map
 
 ```mermaid

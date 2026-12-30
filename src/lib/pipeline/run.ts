@@ -36,7 +36,7 @@ export async function runPipeline({ sql, loadFile, read, today }: PipelineTools,
         const { images, visibleText, ...found } = await inspectPdf(await loadFile(run!.filePath), MAX_PAGES);
         await sql`update runs set page_count = ${found.pageCount}, hidden_text = ${sql.json(found.hidden)} where id = ${runId}`;
         const pages = `${found.pageCount} ${found.pageCount === 1 ? "page" : "pages"}, ${found.kind === "scan" ? "scanned" : "with text"}.`;
-        const hidden = found.hidden.length ? `Found ${found.hidden.length === 1 ? "a piece" : `${found.hidden.length} pieces`} of text that people cannot easily see.` : "No hidden text found.";
+        const hidden = found.hidden.length ? `${found.hidden.length} ${found.hidden.length === 1 ? "piece" : "pieces"} of hidden or very small text.` : "No hidden text.";
         return { summary: `${pages} ${hidden}`, outputs: found, value: { images, visibleText } };
       });
 
@@ -52,9 +52,9 @@ export async function runPipeline({ sql, loadFile, read, today }: PipelineTools,
           where id = ${runId}`;
         const { invoice, ...source } = checkSource(result.invoice, document.visibleText);
         await saveFields(sql, runId, invoice);
-        const items = `${invoice.lineItems.length} ${invoice.lineItems.length === 1 ? "item" : "items"}`;
+        const items = `${invoice.lineItems.length} ${invoice.lineItems.length === 1 ? "line" : "lines"}`;
         return {
-          summary: `The AI copied the invoice and its ${items}. ${source.sentence}`,
+          summary: `${items} read. ${source.sentence}`,
           outputs: { model, calls: attempts, inputTokens, outputTokens, ...source },
           value: invoice,
         };
@@ -74,16 +74,16 @@ export async function runPipeline({ sql, loadFile, read, today }: PipelineTools,
     });
     await stage("risk", { bankAccount: bankAccount && `••••${bankAccount.slice(-4)}`, number, date, total }, () => checks("risk"));
 
-    const { decision } = await stage("decide", { rules: "All rules again, with the order locked" }, async () => {
+    const { decision } = await stage("decide", { rules: "All 16, with the order locked" }, async () => {
       const outcome = await decideRun(sql, runId, today());
       return { summary: outcome.sentence, outputs: outcome, value: outcome };
     });
     await stage("act", { decision }, async () => {
       const [run] = await sql<{ assignedRole: string | null }[]>`select assigned_role from runs where id = ${runId}`;
       const summary = {
-        APPROVE: "Marked as ready to pay. Countersign never pays anyone.",
-        HOLD: `Waiting for the ${run!.assignedRole === "manager" ? "finance manager" : "AP clerk"}.`,
-        REJECT: "Closed. Nothing will be paid.",
+        APPROVE: "Ready for payment.",
+        HOLD: `Assigned to ${run!.assignedRole === "manager" ? "Finance manager" : "AP clerk"}.`,
+        REJECT: "Closed, not payable.",
       }[decision];
       return { summary, outputs: { assignedRole: run!.assignedRole }, value: undefined };
     });
@@ -96,7 +96,7 @@ async function checkDailyLimit(sql: Db) {
   const [row] = await sql<{ full: boolean }[]>`
     select (select coalesce(sum(ai_calls), 0) from runs where created_at > now() - interval '1 day') >= s.ai_calls_per_day as full
     from settings s order by version desc limit 1`;
-  if (row!.full) throw new PublicError("The AI reader has reached this demo's daily limit. Please try again tomorrow.");
+  if (row!.full) throw new PublicError("Daily limit reached. Resets within 24 hours.");
 }
 
 /** Claims a failed or stalled run for another try. Returns the new attempt number, or null if there is nothing to retry. */

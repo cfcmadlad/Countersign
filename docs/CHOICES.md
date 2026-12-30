@@ -63,7 +63,7 @@ comparing others. Technical reasons are in [DECISIONS.md](../DECISIONS.md).
 | 39 | Blue is the one accent colour. Green, amber and red are only for decisions | Not weighed | Colour then always means something |
 | 40 | **Changed.** Our own simple page viewer, which can mark a field in yellow | The browser's own viewer (first version) | The browser's viewer cannot be told to mark a word |
 | 46 | The home page is both the upload page and the dashboard | Two pages | A first-time visitor sees what to do and what it leads to without a click |
-| 47 | The six samples have plain names that hint at the story ("Looks perfect") | Name them after the answer ("Fraud case") | The visitor should wonder, then see the app find it |
+| 47 | Replaced on 30 December by names that say what the invoice is. Before: the six samples have plain names that hint at the story ("Looks perfect") | Name them after the answer ("Fraud case") | The visitor should wonder, then see the app find it |
 | 48 | "Waiting for me" and the typical time leave out the shared sample history. The other numbers include it, and the page says so | Count everything; count only own runs | Nobody can answer a sample hold, and its times are not real. Without samples the first visit would show only zeros |
 | 49 | Typical time is the median of the app's own work, without the wait for a person | Average, start to finish | One slow run would distort an average, and a night's sleep is not processing time |
 | 50 | If a field's text appears twice on the page, both places are marked | Mark the first | The first may be the wrong one |

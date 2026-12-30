@@ -8,7 +8,7 @@ const text = "29AAKCK4821M1Z0 A-1 2026-12-10 PO- 1042 Total (INR) 2 50.00 100.00
 
 test("fields that are in the file stay clear, whatever the spacing", () => {
   const result = checkSource(invoice, text);
-  expect(result).toMatchObject({ compared: 8, notFound: [], sentence: "All 8 key fields were also found in the PDF's own text." });
+  expect(result).toMatchObject({ compared: 8, notFound: [], sentence: "8 of 8 key fields match the PDF text." });
   expect(result.invoice).toEqual(invoice);
 });
 
@@ -23,7 +23,7 @@ test("a value the AI made up or misread is marked unclear", () => {
 test("a scan is reported as not checked, never as passed", () => {
   const result = checkSource(invoice, "");
   expect(result.compared).toBe(0);
-  expect(result.sentence).toContain("not available");
+  expect(result.sentence).toBe("Scan: no PDF text to compare with.");
   expect(result.invoice).toEqual(invoice);
 });
 
@@ -74,7 +74,7 @@ test.each<[Key, string]>([
   const { invoice, different, sentence } = reading(key, value);
   expect(different).toHaveLength(1);
   expect(invoice[key].unclear).toBe(true);
-  expect(sentence).toContain(`does not match the text it was copied from: ${different[0]}`);
+  expect(sentence).toContain(`Value differs from the text on the invoice: ${different[0]}`);
 });
 
 test("copied text that is only a part of a printed number does not count as found", () => {

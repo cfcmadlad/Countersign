@@ -7,7 +7,7 @@ import type { RunView } from "@/lib/db/get-run";
 import { STAGE_RULES } from "@/lib/pipeline/stages";
 import { KEY_FIELDS } from "@/lib/rules/facts";
 import { formatMoney } from "@/lib/rules/money";
-import { reasonFor } from "@/lib/rules/reason";
+import { reasonFor, unitsIn } from "@/lib/rules/reason";
 import type { Role } from "@/lib/rules/types";
 import { isProblem } from "@/lib/stage-view";
 import { AnswerArea, AnswerForm } from "./answer-form";
@@ -116,12 +116,10 @@ function Balance({ run, approved = false }: { run: RunView; approved?: boolean }
 /** The problems that are not explained above, one line each. */
 function Others({ run, shown }: { run: RunView; shown: string[] }) {
   return run.rules.filter((rule) => isProblem(rule) && !shown.includes(rule.ruleId)).map((rule) => {
-    const units = /The invoice bills (\S+) of "(.+?)", but (\S+) were ordered(?: and (\S+) are already)?/.exec(rule.sentence);
+    const units = unitsIn(rule.sentence);
     const reason = reasonFor(rule, run.currency);
     if (rule.ruleId === "items-match" && units && /more units/.test(reason)) {
-      const number = (text = "0") => Number(text.replace(/,/g, ""));
-      const billed = Number((number(units[1]) + number(units[4])).toFixed(3));
-      return <Issue key={rule.ruleId}>Also {units[2]}: {billed} billed, {units[3]} ordered.</Issue>;
+      return <Issue key={rule.ruleId}>Also {units.item}: {Number((units.billed + units.already).toFixed(3))} billed, {units.ordered} ordered.</Issue>;
     }
     return <Issue key={rule.ruleId}>Also: {reason}</Issue>;
   });
@@ -133,11 +131,11 @@ function Approved({ run }: { run: RunView }) {
   const line = run.fields?.lineItems.length === 1 ? run.fields.lineItems[0] : null;
   const price = Number(line?.unitPrice.value?.replace(/,/g, ""));
   const items = line?.quantity.value && price && run.currency
-    ? `${line.quantity.value} ${line.quantity.value === "1" ? "unit" : "units"} at ${formatMoney(Math.round(price * 100), run.currency)} match the order.`
+    ? `${Number(line.quantity.value.replace(/,/g, "")).toLocaleString("en-IN")} ${Number(line.quantity.value) === 1 ? "unit" : "units"} at ${formatMoney(Math.round(price * 100), run.currency)} match the order.`
     : `${run.fields?.lineItems.length ?? 0} lines match the order.`;
   const groups: [string, string[], string][] = [
     ["Amounts", STAGE_RULES.validate!, "Lines, tax and total add up."],
-    ["Vendor", STAGE_RULES.vendor!, `Approved vendor.${/valid/.test(run.rules.find((r) => r.ruleId === "gstin")?.sentence ?? "") ? " GSTIN is valid." : ""}`],
+    ["Vendor", STAGE_RULES.vendor!, `Approved vendor.${run.rules.some((r) => r.ruleId === "gstin" && r.result === "pass" && r.numbers.gstin) ? " GSTIN is valid." : ""}`],
     ["Order", STAGE_RULES.match!, clean("items-match") ? items : ""],
     ["Risk", STAGE_RULES.risk!, [clean("bank-details") && "Same bank account.", clean("duplicate") && "No duplicate.", clean("hidden-text") && "No hidden text."].filter(Boolean).join(" ")],
   ];

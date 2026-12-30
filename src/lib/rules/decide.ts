@@ -2,7 +2,7 @@ import { RULES, wasAccepted } from "./rules.ts";
 import type { Outcome, RuleInput, RuleResult } from "./types.ts";
 
 /** Change this whenever a rule changes. Every run stores it. */
-export const RULES_VERSION = "5";
+export const RULES_VERSION = "6";
 
 const SEVERITY_ORDER = ["critical", "high", "medium"];
 
@@ -37,6 +37,6 @@ export function decide(input: RuleInput): Outcome {
 
   const exceptions = results.filter((r) => r.result === "accepted").length;
   const balance = results.find((r) => r.ruleId === "po-balance")!;
-  const how = exceptions ? `${exceptions === 1 ? "One exception was" : `${exceptions} exceptions were`} accepted by a person.` : "All checks passed.";
-  return { decision: "APPROVE", sentence: `Approved, ready to pay. ${how} ${balance.sentence}`, results, question: null };
+  const how = exceptions ? ` with ${exceptions} accepted ${exceptions === 1 ? "exception" : "exceptions"}` : "";
+  return { decision: "APPROVE", sentence: `Approved${how}. ${balance.sentence}`, results, question: null };
 }

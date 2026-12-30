@@ -34,13 +34,13 @@ test("two GST rates on one invoice, each from its own order line", () => {
   expect(run(order, bill(lines, 3600 + 501)).decision).toBe("APPROVE"); // ₹1 of rounding
   const wrong = run(order, bill(lines, 5400)); // 18% on everything
   expect(wrong).toMatchObject({ decision: "HOLD", question: { ruleId: "gst-charged", owner: "manager" } });
-  expect(wrong.sentence).toContain("The GST is ₹5,400, but 18% of ₹20,000 and 5% of ₹10,000 is ₹4,100.");
+  expect(wrong.sentence).toContain("GST is ₹5,400. 18% of ₹20,000 and 5% of ₹10,000 is ₹4,100.");
 });
 
 test("freight passes when it is on the order, and is held when it is not", () => {
   const lines = [line("Pump casing, ductile iron", 10, 2000), line("Freight", 1, 1500)];
   expect(run(orderOf(casing, ordered(2, "Freight", 1, 1500)), bill(lines, 3870)).decision).toBe("APPROVE");
-  expect(run(orderOf(casing), bill(lines, 3870)).sentence).toContain('Line 2, "Freight", is not on PO-1043.');
+  expect(run(orderOf(casing), bill(lines, 3870)).sentence).toContain('Line 2, "Freight": not on PO-1043.');
 });
 
 const matches = (billed: string, order: string) => {
@@ -107,7 +107,7 @@ test("the pale copy marks of GST invoices are noted, any other invisible text is
 test("one sum for the whole order is held, and says so", () => {
   const { decision, sentence } = run(orderOf(casing, ordered(2, "Freight", 1, 1500)), bill([line("Goods as per PO-1043", 1, 20000)], 3600));
   expect(decision).toBe("HOLD");
-  expect(sentence).toContain('Line 1, "Goods as per PO-1043", bills the order as one sum. PO-1043 has 2 separate items.');
+  expect(sentence).toContain('Line 1, "Goods as per PO-1043": bills the order as one sum. PO-1043 has 2 separate items.');
 });
 
 test("line amounts that already include GST are held, and say so", () => {
@@ -115,6 +115,6 @@ test("line amounts that already include GST are held, and say so", () => {
   for (const taxable of [20000, 23600]) {
     const { decision, question } = run(orderOf(casing), withGst(taxable));
     expect(decision).toBe("HOLD");
-    expect(question).toMatchObject({ ruleId: "line-arithmetic", sentence: expect.stringContaining("Line amounts include GST. The order is before GST.") });
+    expect(question).toMatchObject({ ruleId: "line-arithmetic", sentence: expect.stringContaining("Line amounts include GST. The order is before GST. Lines total ") });
   }
 });

@@ -10,7 +10,7 @@ const bodySchema = answerSchema.pick({ reason: true });
 export async function POST(request: Request, { params }: RouteContext<"/api/runs/[id]/not-a-copy">) {
   return answerRoute((await params).id, async (asker) => {
     const body = bodySchema.safeParse(await request.json().catch(() => null));
-    if (!body.success) throw new PublicError("Please write a short reason.");
+    if (!body.success) throw new PublicError("Enter a reason of at least 3 characters.");
     return clearRejectedCopy(db(), asker, body.data.reason);
   });
 }

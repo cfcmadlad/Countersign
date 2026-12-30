@@ -5,6 +5,6 @@ export async function post(url: string, body?: unknown): Promise<string | null> 
     const answer: { error?: string } = await response.json();
     return answer.error ?? null;
   } catch {
-    return "The server did not answer. Please try again.";
+    return "No answer from the server. Try again.";
   }
 }

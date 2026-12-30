@@ -29,7 +29,7 @@ describe("order balance", () => {
     const outcome = decide(billing(340000_00, used(670000_00)));
     expect(outcome.decision).toBe("HOLD");
     expect(outcome.sentence).toBe(
-      "Held. This invoice is fine alone, but it takes PO-1 to ₹10,10,000 against an order of ₹10,00,000. The limit is ₹10,05,000.",
+      "Held. PO-1 would reach ₹10,10,000. Order value ₹10,00,000, limit ₹10,05,000.",
     );
     expect(outcome.question).toMatchObject({ ruleId: "po-balance", owner: "manager" });
   });
@@ -104,7 +104,7 @@ describe("GST", () => {
   test("no GST holds for an Indian vendor and is a note for a foreign one", () => {
     const none = { cgst: null, sgst: null, igst: null };
     expect(rule(withInvoice(none), "gst-charged").result).toBe("hold");
-    expect(rule(withInvoice(none, { vendor: foreign }), "gst-charged")).toMatchObject({ result: "note", sentence: expect.stringContaining("tax team") });
+    expect(rule(withInvoice(none, { vendor: foreign }), "gst-charged")).toMatchObject({ result: "note", sentence: expect.stringContaining("Refer to tax") });
     expect(rule({ ...base, vendor: foreign }, "gst-charged").result).toBe("hold");
   });
   test("a wrong or missing GSTIN holds", () => {
@@ -132,7 +132,7 @@ describe("vendor and order", () => {
     const { question } = decide(withInvoice({ poReference: null }, { po: null, poMatchedBy: null, openPos: [large, po] }));
     expect(question).toMatchObject({ ruleId: "po-found", owner: "clerk", numbers: { candidates: "PO-1, PO-2" } });
     const scores = question!.evidence as { for: string[]; against: string[] }[];
-    expect(scores[1]!.against.join()).toContain("does not fit");
+    expect(scores[1]!.against.join()).toContain("is over the ₹50,000");
   });
   test("another currency holds and shows the rate and its date", () => {
     const found = rule(withInvoice({ currency: "USD" }), "currency");
@@ -173,7 +173,7 @@ describe("duplicates", () => {
   test("a manager can clear a rejected copy, against that one invoice only", () => {
     const input = withInvoice({}, { earlier: [earlier] });
     const accepted = [{ ruleId: "duplicate", numbers: rule(input, "duplicate").numbers }];
-    expect(decide({ ...input, accepted })).toMatchObject({ decision: "APPROVE", sentence: expect.stringContaining("One exception") });
+    expect(decide({ ...input, accepted })).toMatchObject({ decision: "APPROVE", sentence: expect.stringContaining("with 1 accepted exception.") });
     // Another copy, or the same invoice with another decision, is a new question.
     expect(decide({ ...input, accepted, earlier: [earlier, { ...earlier, runId: "r2" }] }).decision).toBe("REJECT");
     expect(decide({ ...input, accepted, earlier: [{ ...earlier, decision: "HOLD" }] }).decision).toBe("HOLD");
@@ -201,7 +201,7 @@ describe("accepted exceptions", () => {
   const accepted = [{ ruleId: "po-balance", numbers: rule(over, "po-balance").numbers }];
 
   test("count for exactly the numbers the person saw", () => {
-    expect(decide({ ...over, accepted })).toMatchObject({ decision: "APPROVE", sentence: expect.stringContaining("One exception") });
+    expect(decide({ ...over, accepted })).toMatchObject({ decision: "APPROVE", sentence: expect.stringContaining("with 1 accepted exception.") });
     expect(decide({ ...over, accepted, po: { ...lot, approvedMinor: 671000_00 } }).decision).toBe("HOLD");
   });
   test("do not switch off any other check", () =>
@@ -215,10 +215,10 @@ test("the strictest result wins and the most serious question comes first", () =
 });
 
 test("the sentence of a decision", () => {
-  expect(decide(base).sentence).toBe("Approved, ready to pay. All checks passed. PO-1 will have ₹1,00,000 used of ₹10,00,000.");
+  expect(decide(base).sentence).toBe("Approved. ₹1,00,000 of ₹10,00,000 billed on PO-1.");
   const odd = withInvoice({ unclear: ["total"], date: "2027-01-01" });
   const accepted = ["unclear-fields", "dates"].map((id) => ({ ruleId: id, numbers: rule(odd, id).numbers }));
-  expect(decide({ ...odd, accepted }).sentence).toContain("2 exceptions were accepted by a person.");
+  expect(decide({ ...odd, accepted }).sentence).toContain("Approved with 2 accepted exceptions. ");
   expect(decide({ ...odd, accepted: accepted.slice(1) }).question?.ruleId).toBe("unclear-fields");
 });
 

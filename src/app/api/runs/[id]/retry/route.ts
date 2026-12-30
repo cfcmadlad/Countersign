@@ -10,7 +10,7 @@ export async function POST(_request: Request, { params }: RouteContext<"/api/run
   const { id } = await params;
   const workspace = await currentWorkspace();
   const attempt = workspace && isRunId(id) ? await claimRetry(db(), id, workspace) : null;
-  if (!attempt) return Response.json({ error: "This run cannot be retried now." }, { status: 409 });
+  if (!attempt) return Response.json({ error: "Processing cannot be started again now." }, { status: 409 });
   after(() => runPipeline(pipelineTools(), id, attempt));
   return Response.json({ id });
 }

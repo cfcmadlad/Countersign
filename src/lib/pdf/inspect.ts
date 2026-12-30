@@ -106,7 +106,7 @@ async function enlargePages(file: Uint8Array): Promise<Uint8Array> {
     }
     return await pdf.save();
   } catch {
-    throw new PublicError("This PDF is locked or damaged, so it cannot be checked. Ask for an unlocked copy.");
+    throw new PublicError("This PDF is locked or damaged. Ask the vendor for an unlocked copy.");
   }
 }
 

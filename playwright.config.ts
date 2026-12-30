@@ -5,7 +5,7 @@ import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "tests",
   timeout: 90_000,
-  expect: { timeout: 45_000 }, // the AI may need several tries
+  expect: { timeout: process.env.LIVE_URL?.includes("localhost") ? 10_000 : 45_000 }, // the AI may need several tries
   fullyParallel: true,
   workers: 2, // the free AI plan allows 15 requests a minute
   reporter: "list",

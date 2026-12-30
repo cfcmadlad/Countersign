@@ -13,7 +13,7 @@ const check = (earlier: Partial<EarlierInvoice>, changes: Partial<InvoiceFacts> 
   rule(withInvoice(changes, { earlier: [{ ...twin, ...earlier }], po: { ...po, recurring } }), "duplicate");
 
 test("what it says", () => {
-  expect(check({}).sentence).toMatchInlineSnapshot(`"This is a copy of INV-1023 of 2026-12-10, which was approved. The date, items and amount are the same, and the invoice numbers match or look alike."`);
+  expect(check({}).sentence).toMatchInlineSnapshot(`"Duplicate of INV-1023, dated 2026-12-10, already approved. Same date, items and amount. The invoice numbers match or differ only in similar characters."`);
   expect(check({}).numbers).toMatchInlineSnapshot(`
     {
       "earlierDecision": "APPROVE",
@@ -23,10 +23,10 @@ test("what it says", () => {
       "verdict": "copy-of-approved",
     }
   `);
-  expect(check({ decision: "HOLD" }).sentence).toMatchInlineSnapshot(`"This is the same as INV-1023 of 2026-12-10, which is on hold. Compare the two: either one could be the genuine invoice."`);
-  expect(check({ number: null, itemsKey: "x" }).sentence).toMatchInlineSnapshot(`"This may be a copy of an earlier invoice of 2026-12-10. These match: date, amount."`);
-  expect(check({ date: null }).sentence).toMatchInlineSnapshot(`"This may be a copy of INV-1023 of an unknown date. These match: invoice number, items, amount."`);
-  expect(check(other).sentence).toMatchInlineSnapshot(`"No earlier invoice from this vendor looks like this one."`);
+  expect(check({ decision: "HOLD" }).sentence).toMatchInlineSnapshot(`"Same as INV-1023, dated 2026-12-10, which is on hold. Either one could be the genuine invoice."`);
+  expect(check({ number: null, itemsKey: "x" }).sentence).toMatchInlineSnapshot(`"Possible duplicate of an earlier invoice, dated 2026-12-10. Same date and amount."`);
+  expect(check({ date: null }).sentence).toMatchInlineSnapshot(`"Possible duplicate of INV-1023, no readable date. Same invoice number, items and amount."`);
+  expect(check(other).sentence).toMatchInlineSnapshot(`"No similar invoice from this vendor."`);
 });
 
 describe("only a full match is a copy", () => {
@@ -58,7 +58,7 @@ describe("another number", () => {
   });
   test("on a recurring order the same period holds even with another amount", () => {
     const period = { periodStart: "2026-12-01", periodEnd: "2026-12-31" };
-    expect(check({ ...other, ...period }, period, true)).toMatchObject({ result: "hold", sentence: expect.stringContaining("These match: service period.") });
+    expect(check({ ...other, ...period }, period, true)).toMatchObject({ result: "hold", sentence: expect.stringContaining("Same service period.") });
     expect(check({ ...other, ...period }, period, false).result).toBe("pass");
     expect(check({ ...other, ...period, poId: 99 }, period, true).result).toBe("pass");
     // Periods that share only their first or last day still overlap.
@@ -86,7 +86,7 @@ describe("several earlier invoices", () => {
     expect(second).toMatchObject({ result: "hold", numbers: { earlierRun: "r9" } });
     const all = { ...input, accepted: [first, second] };
     expect(rule(all, "duplicate")).toMatchObject({
-      result: "accepted", sentence: "A person confirmed that this is not a copy of an earlier invoice, Z-9.", numbers: { cleared: "an earlier invoice, Z-9" },
+      result: "accepted", sentence: "Not a duplicate of an earlier invoice, Z-9, confirmed by a person.", numbers: { cleared: "an earlier invoice, Z-9" },
     });
     expect(decide(all).decision).toBe("APPROVE");
   });

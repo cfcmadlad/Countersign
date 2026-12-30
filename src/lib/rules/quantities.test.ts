@@ -28,6 +28,6 @@ test("the last unit passes and one more is held, with the approved units named",
   expect(withApproved("900").result).toBe("pass"); // this invoice bills 100 of 1000
   expect(withApproved("900.001")).toMatchObject({
     result: "hold", owner: "manager",
-    sentence: 'The invoice bills 100 of "Bearing housing", but 1000 were ordered and 900.001 are already on approved invoices.',
+    sentence: '100 of "Bearing housing" billed, 1000 ordered, 900.001 already on approved invoices.',
   });
 });

@@ -4,7 +4,13 @@ import type { Decision, RuleResult } from "./types.ts";
 type Result = Pick<RuleResult, "ruleId" | "name" | "result" | "sentence" | "numbers">;
 
 const short = (text: string, most: number) => (text.length <= most ? text : `${text.slice(0, most - 1).trimEnd()}…`);
-const amountOf = (text: string) => Number(text.replace(/[^\d.]/g, ""));
+
+/** The first item with more units than ordered, from the sentence of the items rule. */
+export function unitsIn(sentence: string) {
+  const found = /^([\d.]+) of "(.+?)" billed, ([\d.]+) ordered(?:, ([\d.]+) already)?/.exec(sentence)
+    ?? /^The invoice bills (\S+) of "(.+?)", but (\S+) were ordered(?: and (\S+) are already)?/.exec(sentence);
+  return found && { item: found[2]!, billed: Number(found[1]), ordered: Number(found[3]), already: Number(found[4] ?? 0) };
+}
 
 /**
  * A rule result in about 45 characters, such as "₹10,000 over order PO-1042". It is worked out from the numbers the rule
@@ -14,6 +20,7 @@ export function reasonFor({ ruleId, name, result, sentence, numbers }: Result, c
   if (result === "skipped") return `Not checked: ${name.toLowerCase()}`;
   const money = (minor: unknown, code = currency) => (typeof minor === "number" && code ? formatMoney(minor, code) : "an amount");
   const says = (pattern: RegExp) => pattern.exec(sentence);
+  // The history keeps the sentences of earlier versions, so the older wording is still understood.
   const po = numbers.po;
 
   switch (ruleId) {
@@ -62,12 +69,12 @@ export function reasonFor({ ruleId, name, result, sentence, numbers }: Result, c
       return numbers.gstin ? `GSTIN ${short(String(numbers.gstin), 18)} is not valid` : "No readable GSTIN";
     case "gst-charged": {
       const [cgst, sgst, igst] = [Number(numbers.cgst), Number(numbers.sgst), Number(numbers.igst)];
-      if (says(/^A foreign vendor/)) return "Foreign vendor charged Indian GST";
+      if (says(/foreign vendor (?:has )?charged/i)) return "Foreign vendor charged Indian GST";
       if (says(/charged no GST/)) return "No GST charged";
       if (says(/not IGST/)) return "IGST charged instead of CGST and SGST";
       if (says(/not CGST and SGST/)) return "CGST and SGST charged instead of IGST";
       if (says(/should be equal/)) return "CGST and SGST are not equal";
-      return says(/^The GST is/) ? `GST is ${money(cgst + sgst + igst)}, expected ${money(numbers.expected)}` : `${money(numbers.otherTax)} of other tax, not on the order`;
+      return says(/^(?:The )?GST is/) ? `GST is ${money(cgst + sgst + igst)}, expected ${money(numbers.expected)}` : `${money(numbers.otherTax)} of other tax, not on the order`;
     }
     case "po-open":
       return `Order ${po} is closed`;
@@ -81,19 +88,19 @@ export function reasonFor({ ruleId, name, result, sentence, numbers }: Result, c
       if (says(/^The invoice lists no items/)) return "The invoice lists no items";
       const line = says(/^Line (\d+), "/) && `Line ${says(/^Line (\d+), "/)![1]}`;
       // The problem of this line only: a later line may have another one.
-      const rest = sentence.split(/ (?=Line \d+, "|The invoice bills )/)[0]!;
-      const price = /costs (\S+) each, but the order says (\S+?)\.$/.exec(rest);
-      const billed = /is billed at (\S+), but .* is (\S+?)\.$/.exec(rest);
+      const rest = sentence.split(/ (?=Line \d+, "|The invoice bills |[\d.]+ of ")/)[0]!;
+      const price = / (\S+) each, (?:but the order says|ordered at) (\S+?)\.$/.exec(rest);
+      const billed = /(?:is billed at (\S+), but| (\S+) billed,) .* is (\S+?)\.$/.exec(rest);
       if (line && price) return `${line} costs ${price[1]}, ordered at ${price[2]}`;
-      if (line && billed) return `${line} bills ${billed[1]} instead of ${billed[2]}`;
+      if (line && billed) return `${line} bills ${billed[1] ?? billed[2]} instead of ${billed[3]}`;
       if (line && /one sum/.test(rest)) return `${line} bills ${po} as one sum`;
       if (line && /readable quantity/.test(rest)) return `${line} has no readable quantity or amount`;
       if (line && /credit or a discount/.test(rest)) return `${line} may be a credit or a discount`;
       if (line && /no exchange rate/.test(rest)) return `${line}: no exchange rate for ${currency}`;
       if (line) return `${line} is not on ${po}`;
-      const units = says(/^The invoice bills (\S+) of ".*?", but (\S+) were ordered(?: and (\S+) are already)?/);
+      const units = unitsIn(sentence);
       if (!units) return `Differs from ${po}`;
-      return `${Number((amountOf(units[1]!) + amountOf(units[3] ?? "0") - amountOf(units[2]!)).toFixed(3))} more units than ordered`;
+      return `${Number((units.billed + units.already - units.ordered).toFixed(3))} more units than ordered`;
     }
     case "currency":
       return `Invoice in ${numbers.invoice}, order in ${numbers.po}`;
@@ -141,13 +148,13 @@ export function resultOf({ status, decision, sentence, currency, rule }: ShownRu
   if (status === "failed") return "Processing stopped";
   const text = sentence ?? "";
   if (decision === "APPROVE") {
-    const count = /(\w+) exceptions? (?:was|were) accepted/.exec(text)?.[1];
+    const count = /(\w+) (?:accepted exceptions?|exceptions? (?:was|were) accepted)/.exec(text)?.[1];
     if (!count) return "All checks passed";
-    return count === "One" ? "1 exception accepted" : `${count} exceptions accepted`;
+    return count === "One" || count === "1" ? "1 exception accepted" : `${count} exceptions accepted`;
   }
-  const person = /^Rejected\. The (.+?) declined it/.exec(text)?.[1];
-  if (person) return `Rejected by the ${person === "finance manager" ? "Finance manager" : person}`;
-  const file = /same file as (.+?) of /.exec(text)?.[1];
+  const person = /^Rejected(?:\. The| by the) (.+?)(?: declined it)?:/.exec(text)?.[1];
+  if (person) return `Rejected by the ${/^finance manager$/i.test(person) ? "Finance manager" : person}`;
+  const file = /same file as (.+?)(?: of |, dated |, no readable date)/i.exec(text)?.[1];
   if (file) return `Same file as ${short(file, 30)}`;
   return rule ? reasonFor(rule, currency) : short(text.replace(/^(Held|Rejected)\. /, ""), 45);
 }

@@ -85,6 +85,11 @@ describe("the result shown for an invoice", () => {
   const run = { status: "done" as const, sentence: "", currency: "INR", rule: null };
   test.each([
     [{ ...run, decision: "APPROVE" as const, sentence: decide(base).sentence }, "All checks passed"],
+    [{ ...run, decision: "APPROVE" as const, sentence: "Approved with 2 accepted exceptions. ₹1 of ₹2 billed on PO-1." }, "2 exceptions accepted"],
+    [{ ...run, decision: "APPROVE" as const, sentence: "Approved with 1 accepted exception. ₹1 of ₹2 billed on PO-1." }, "1 exception accepted"],
+    [{ ...run, decision: "REJECT" as const, sentence: "Rejected by the Finance manager: Not agreed" }, "Rejected by the Finance manager"],
+    [{ ...run, decision: "REJECT" as const, sentence: "Rejected. Same file as KPC/26-27/0402, dated 2026-12-28, already approved." }, "Same file as KPC/26-27/0402"],
+    // Older entries in the history
     [{ ...run, decision: "APPROVE" as const, sentence: "Approved, ready to pay. 2 exceptions were accepted by a person." }, "2 exceptions accepted"],
     [{ ...run, decision: "APPROVE" as const, sentence: "Approved, ready to pay. One exception was accepted by a person." }, "1 exception accepted"],
     [{ ...run, decision: "REJECT" as const, sentence: "Rejected. The finance manager declined it: Not agreed" }, "Rejected by the Finance manager"],
@@ -102,4 +107,13 @@ test("the line under a stage is short, for every rule and problem", () => {
     expect(tag, `${id}: ${name}`).not.toBe("Problem");
     expect(tag.length, tag).toBeLessThanOrEqual(15);
   }
+});
+
+test("sentences saved by earlier versions are still understood", () => {
+  const old = (ruleId: string, sentence: string, numbers = {}) => reasonFor({ ruleId, name: "", result: "hold", sentence, numbers }, "INR");
+  expect(old("items-match", 'The invoice bills 200 of "Bearing housing, cast iron", but 440 were ordered and 284 are already on approved invoices.')).toBe("44 more units than ordered");
+  expect(old("items-match", 'Line 1, "Casing", costs ₹2,500 each, but the order says ₹1,250. Line 2, "Crate", is not on PO-1.', { po: "PO-1" })).toBe("Line 1 costs ₹2,500, ordered at ₹1,250");
+  expect(old("items-match", 'Line 2, "Casing", is billed at ₹900, but 2 at the ordered ₹100 is ₹200.')).toBe("Line 2 bills ₹900 instead of ₹200");
+  expect(old("gst-charged", "The GST is ₹900, but 18% of ₹1,000 is ₹180.", { cgst: 45000, sgst: 45000, igst: 0, expected: 18000 })).toBe("GST is ₹900, expected ₹180");
+  expect(old("gst-charged", "A foreign vendor has charged Indian GST.")).toBe("Foreign vendor charged Indian GST");
 });

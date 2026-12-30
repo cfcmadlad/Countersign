@@ -27,9 +27,9 @@ export async function receive(sql: Db, storeFile: StoreFile, workspaceId: string
              s.runs_per_visitor_per_day as visitor_limit, s.ai_calls_per_day as daily_limit
       from settings s order by version desc limit 1`;
     if (!used) throw new Error("The settings table is empty. Run the seed script.");
-    if (used.visitorRuns >= used.visitorLimit) throw new PublicError(`You have reached the limit of ${used.visitorLimit} invoices a day.`);
+    if (used.visitorRuns >= used.visitorLimit) throw new PublicError(`Limit of ${used.visitorLimit} invoices a day reached. Resets within 24 hours.`);
     if (used.allRuns >= used.dailyLimit || used.storedBytes + file.length > MAX_STORED_BYTES) {
-      throw new PublicError("This demo has reached its free limit for today. Please try again tomorrow.");
+      throw new PublicError("Daily limit reached. Resets within 24 hours.");
     }
     await tx`insert into runs ${tx({ id: runId, workspaceId, fileName: fileName.slice(0, 120), fileHash, filePath, fileSize: file.length })}`;
   });
@@ -45,7 +45,7 @@ export async function receive(sql: Db, storeFile: StoreFile, workspaceId: string
       ]);
       const size = `PDF, ${Math.max(1, Math.round(file.length / 1024))} KB.`;
       if (!copy) return { summary: `${size} This file has not been approved before.`, outputs: { fileHash }, value: false };
-      const sentence = `Rejected. This is the same file as ${copy.number ?? "an earlier invoice"} of ${copy.date ?? "an unknown date"}, which was approved.`;
+      const sentence = `Rejected. Same file as ${copy.number ?? "an earlier invoice"}, ${copy.date ? `dated ${copy.date}` : "no readable date"}, already approved.`;
       await sql.begin(async (tx) => {
         await tx`update runs set status = 'done', decision = 'REJECT', sentence = ${sentence}, finished_at = now() where id = ${runId}`;
         await tx`insert into audit_events ${tx({ runId, actor: "File check", action: "REJECT", reason: sentence })}`;

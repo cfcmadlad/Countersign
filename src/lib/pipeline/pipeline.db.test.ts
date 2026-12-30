@@ -35,11 +35,11 @@ test("a normal invoice goes from upload to approval, and every stage is recorded
   expect(finished).toBe(false);
   await runPipeline(tools(), runId, 1);
   const run = (await getRun(sql, runId, workspace))!;
-  expect(run).toMatchObject({ status: "done", decision: "APPROVE", sentence: "Approved, ready to pay. All checks passed. PO-1043 will have ₹2,00,000 used of ₹6,00,000." });
+  expect(run).toMatchObject({ status: "done", decision: "APPROVE", sentence: "Approved. ₹2,00,000 of ₹6,00,000 billed on PO-1043." });
   expect(run.stages.map((s) => `${s.stage} ${s.status}`).sort()).toEqual(
     ["act done", "decide done", "inspect done", "match done", "read done", "receive done", "risk done", "validate done", "vendor done"]);
   expect(run.stages.every((s) => s.finishedAt && s.summary)).toBe(true);
-  expect(run.stages.find((s) => s.stage === "read")!.summary).toContain("All 8 key fields were also found");
+  expect(run.stages.find((s) => s.stage === "read")!.summary).toContain("8 of 8 key fields match the PDF text");
 
   // Another visitor sees neither the run nor the file.
   expect(await getRun(sql, runId, randomUUID())).toBeNull();
@@ -49,7 +49,7 @@ test("a normal invoice goes from upload to approval, and every stage is recorded
   // The same file again is rejected without using the AI.
   const again = await receive(sql, store, workspace, "copy.pdf", await pdf());
   expect(again.finished).toBe(true);
-  expect(await getRun(sql, again.runId, workspace)).toMatchObject({ decision: "REJECT", sentence: expect.stringContaining("the same file as KPC/26-27/0402") });
+  expect(await getRun(sql, again.runId, workspace)).toMatchObject({ decision: "REJECT", sentence: expect.stringContaining("Same file as KPC/26-27/0402") });
 });
 
 test("a total the AI made up is held, because it is not in the PDF", async () => {
@@ -59,7 +59,7 @@ test("a total the AI made up is held, because it is not in the PDF", async () =>
   wrong.total.source = "2,35,999.50";
   wrong.total.value = "235999.50"; // within the rounding allowance, so only the comparison can notice it
   await runPipeline(tools(reader(wrong)), runId, 1);
-  expect(await getRun(sql, runId, workspace)).toMatchObject({ status: "waiting", decision: "HOLD", assignedRole: "clerk", sentence: expect.stringContaining("clearly: total") });
+  expect(await getRun(sql, runId, workspace)).toMatchObject({ status: "waiting", decision: "HOLD", assignedRole: "clerk", sentence: expect.stringContaining("Not clearly readable: total") });
 });
 
 test("an invoice number with a missing digit and a wrong date are held, although the copied text is right", async () => {
@@ -69,16 +69,16 @@ test("an invoice number with a missing digit and a wrong date are held, although
   wrong.invoiceNumber.value = "KPC/26-27/040";
   wrong.invoiceDate.value = "2026-12-18";
   await runPipeline(tools(reader(wrong)), runId, 1);
-  expect(await getRun(sql, runId, workspace)).toMatchObject({ decision: "HOLD", assignedRole: "clerk", sentence: expect.stringContaining("clearly: invoice number, invoice date") });
+  expect(await getRun(sql, runId, workspace)).toMatchObject({ decision: "HOLD", assignedRole: "clerk", sentence: expect.stringContaining("Not clearly readable: invoice number, invoice date") });
 });
 
 test("a failed AI call stops the run, counts toward the limit, and can be retried once", async () => {
   const workspace = randomUUID();
   const { runId } = await receive(sql, store, workspace, "x.pdf", await pdf());
   expect(await claimRetry(sql, runId, workspace)).toBeNull(); // still running
-  const failure = Object.assign(new ReaderError("unavailable", "The AI reader is temporarily unavailable."), { attempts: 3 });
+  const failure = Object.assign(new ReaderError("unavailable", "AI reader not available. Try again."), { attempts: 3 });
   await runPipeline(tools(() => Promise.reject(failure)), runId, 1);
-  expect(await getRun(sql, runId, workspace)).toMatchObject({ status: "failed", decision: null, sentence: "The AI reader is temporarily unavailable." });
+  expect(await getRun(sql, runId, workspace)).toMatchObject({ status: "failed", decision: null, sentence: "AI reader not available. Try again." });
   expect((await sql`select ai_calls from runs where id = ${runId}`)[0]).toEqual({ aiCalls: 3 });
 
   expect(await claimRetry(sql, runId, randomUUID())).toBeNull(); // not theirs
@@ -91,7 +91,7 @@ test("a failed AI call stops the run, counts toward the limit, and can be retrie
 test("unexpected errors are not shown to the visitor", async () => {
   const workspace = randomUUID();
   const { runId } = await receive(sql, () => Promise.reject(new Error("secret host name")), workspace, "x.pdf", await pdf());
-  expect((await getRun(sql, runId, workspace))!.sentence).toBe("Something went wrong on our side. Please try again.");
+  expect((await getRun(sql, runId, workspace))!.sentence).toBe("Processing failed. Try again.");
 });
 
 test("bad files and too many uploads are refused", async () => {

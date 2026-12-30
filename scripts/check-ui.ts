@@ -13,12 +13,14 @@ function report(what: string, problems: string[] | string | null) {
   console.log(`${list.length ? "BROKEN" : "ok    "} ${what}${list.length ? `:\n         ${[...new Set(list)].slice(0, 12).join("\n         ")}` : ""}`);
 }
 
-const app = await startApp(2500);
+const app = await startApp(3500);
 // GitHub's computers have Chrome, Windows has Edge.
 const browser = await chromium.launch({ channel: process.platform === "win32" ? "msedge" : "chrome" });
 const visitor = await browser.newContext({ viewport: { width: 1440, height: 900 } });
 const page = await visitor.newPage();
 page.setDefaultTimeout(10_000);
+// The live updates of the real app are not used, so the page asks every 5 seconds. Nothing leaves this computer.
+await page.routeWebSocket(/supabase/, () => {});
 const failures: string[] = [];
 page.on("pageerror", (error) => failures.push(`${page.url()}: ${error.message}`));
 
@@ -122,6 +124,9 @@ try {
   await tabTo(/Matches its order/);
   await page.keyboard.press("Enter");
   await page.waitForURL(/runs/);
+  const id = page.url().split("/").pop()!;
+  for (let i = 0; i < 100 && (await app.sql`select from run_stages where run_id = ${id} and stage = 'read'`).length === 0; i++) await page.waitForTimeout(50);
+  await page.reload();
   await page.locator("[data-stage=read] .animate-turn").waitFor();
   const [reading, before] = [page.url(), await stageBoxes()];
   const clock = async () => page.locator("[data-clock]").textContent();

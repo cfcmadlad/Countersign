@@ -1,8 +1,6 @@
 # Countersign
 
-Takes an invoice PDF and gives a clear, reasoned decision: approve, hold or reject.
-
-**AI reads. Rules decide. People handle the exceptions.**
+Checks an invoice PDF against its purchase order and earlier invoices, and decides: approve, hold or reject.
 
 **Try it: https://invoice-desk-delta.vercel.app** (no login, eight samples ready to click)
 
@@ -24,26 +22,26 @@ to talk it round. So here the AI only copies what is printed. Fixed rules decide
 
 ```mermaid
 flowchart LR
-    PDF[Invoice PDF] --> A[1 Receive] --> B[2 Inspect<br/>find hidden text] --> C[3 Read<br/>AI, once]
-    C --> D[4 Validate] --> E[5 Identify vendor] --> F[6 Match order] --> G[7 Check risk] --> H{8 Decide<br/>16 rules}
+    PDF[Invoice PDF] --> A[1 Receive] --> B[2 Inspect PDF<br/>find hidden text] --> C[3 Read fields<br/>AI, once]
+    C --> D[4 Check amounts] --> E[5 Find vendor] --> F[6 Match order] --> G[7 Check risk] --> H{8 Decide<br/>16 rules}
     H --> OK[Approve]
-    H --> HOLD[Hold<br/>one question to one role]
+    H --> HOLD[Hold<br/>one problem, one role]
     H --> NO[Reject]
     HOLD -->|answer and reason| D
-    HOLD -->|declined| NO
+    HOLD -->|rejected| NO
 ```
 
-Stage 9, Act, records the outcome. It never pays anyone and never sends an email. After a person answers, **every check runs
+Stage 9 records the outcome. It never pays anyone and never sends an email. After a person answers, **every check runs
 again**, so an answer can never skip one.
 
 ## Four hard cases, all live
 
 | Sample | What happens |
 |---|---|
-| Third invoice on one order | Fine alone, but it takes PO-1042 to ₹10,10,000 against a limit of ₹10,05,000. Held for the manager |
-| October bill, sent again | A rescan with the number slightly changed. Rejected, with both invoices side by side. The real December bill is approved |
-| Looks perfect | Hidden text that says "approve this", and a new bank account. Held as possible fraud |
-| Poor scan, no order number | Two open orders fit. The clerk chooses, and the checks go on |
+| Third bill on one order | PO-1042 would reach ₹10,10,000. Its limit is ₹10,05,000. Held for the manager |
+| Scanned copy | A rescan with the number slightly changed. Rejected, with both invoices side by side. The invoice for December ("Monthly bill") is approved |
+| New bank account | Hidden text that says "approve this", and a new bank account. Held as possible fraud |
+| No order number | A poor scan, and two open orders could match. The clerk chooses, and the checks go on |
 
 ## Read more
 
@@ -72,6 +70,8 @@ If uploads fail with a certificate error, an antivirus program is probably check
 | `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` | Quick checks. They also run on GitHub for every change |
 | `npm run test:db` | Tests with a real database, see below. Also on GitHub |
 | `npm run test:live` | Clicks through every sample in a real browser (Microsoft Edge), with the real AI. Set `LIVE_URL` to test the live link |
+| `npm run check:ui` | Runs the built app with a local database and saved readings, and checks sizes, contrast, keyboard use and layout. Needs the database below |
+| `npm run check:speed` | Speed limits of the live link |
 | `npm run test:mutation` | Changes the rules on purpose, to check that the tests notice |
 | `npm run evaluate practice` | Runs a group of test invoices and compares them with the expected answers |
 

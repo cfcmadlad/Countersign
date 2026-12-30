@@ -51,5 +51,5 @@ export function summarise(results: RuleResult[]): string {
   const notes = results.filter((r) => r.result === "note" || r.result === "accepted").map((r) => r.sentence);
   const skipped = results.filter((r) => r.result === "skipped").length;
   const passed = results.filter((r) => r.result === "pass").length;
-  return [`${passed} of ${results.length} checks passed.`, skipped ? `${skipped} could not run yet.` : "", ...notes].filter(Boolean).join(" ");
+  return [`${passed} of ${results.length} checks passed.`, skipped ? `${skipped} not checked.` : "", ...notes].filter(Boolean).join(" ");
 }

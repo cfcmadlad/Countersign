@@ -49,7 +49,7 @@ test("two orders fit: the clerk chooses, and the run continues to a decision", a
   expect(held).toMatchObject({ status: "waiting", assignedRole: "clerk", sentence: expect.stringContaining("2 open orders") });
   expect(held.orderChoices.map((o) => o.number)).toEqual(["PO-1046", "PO-1047"]);
   const done = await run.reply("clerk", { kind: "choose", id: held.orderChoices[0]!.id });
-  expect(done).toMatchObject({ status: "done", decision: "APPROVE", sentence: expect.stringContaining("PO-1046 will have ₹6,60,000 used") });
+  expect(done).toMatchObject({ status: "done", decision: "APPROVE", sentence: expect.stringContaining("₹6,60,000 of ") });
   expect(done.stages.filter((s) => s.attempt === 2).map((s) => s.stage).sort()).toEqual(["act", "decide", "match", "risk", "validate", "vendor"]);
   expect(done.events.map((e) => [e.actor, e.action])).toEqual([["Rules engine", "HOLD"], ["AP clerk", "Chose PO-1046"], ["Rules engine", "APPROVE"]]);
 });
@@ -57,7 +57,7 @@ test("two orders fit: the clerk chooses, and the run continues to a decision", a
 test("choosing an order never skips the later checks", async () => {
   const run = await start(steel, (fields) => { fields.bankAccountNumber.value = "999900001111"; });
   // The bank change is the more serious question, so the manager is asked first.
-  expect(await run.see()).toMatchObject({ assignedRole: "manager", sentence: expect.stringContaining("Bank account changed") });
+  expect(await run.see()).toMatchObject({ assignedRole: "manager", sentence: expect.stringContaining("Bank account ••••") });
   const next = await run.reply("manager", { kind: "accept" });
   expect(next).toMatchObject({ status: "waiting", assignedRole: "clerk", review: { ruleId: "po-found" } });
 
@@ -79,20 +79,20 @@ test("only an open order of the same vendor can be chosen", async () => {
 test("the slow overrun: the manager accepts the money, then the units, and both are on record", async () => {
   const run = await start(castings("K-3", 200, 100));
   const held = await run.see();
-  expect(held.sentence).toBe("Held. This invoice is fine alone, but it takes PO-1042 to ₹10,10,000 against an order of ₹10,00,000. The limit is ₹10,05,000.");
+  expect(held.sentence).toBe("Held. PO-1042 would reach ₹10,10,000. Order value ₹10,00,000, limit ₹10,05,000.");
   expect(held.orderUse!.approved.map((a) => a.amountMinor)).toEqual([335000_00, 335000_00]);
   await expect(run.reply("clerk", { kind: "accept" })).rejects.toThrow("Only the Finance manager");
   expect(await run.reply("manager", { kind: "accept" })).toMatchObject({ status: "waiting", review: { ruleId: "items-match" } });
-  expect(await run.reply("manager", { kind: "accept" })).toMatchObject({ decision: "APPROVE", sentence: expect.stringContaining("2 exceptions were accepted by a person") });
+  expect(await run.reply("manager", { kind: "accept" })).toMatchObject({ decision: "APPROVE", sentence: expect.stringContaining("Approved with 2 accepted exceptions. ") });
 });
 
 test("declining ends in a rejection with the person's reason, and uses nothing up", async () => {
   const run = await start(castings("K-4", 200, 100));
   const reviewId = (await run.see()).review!.id;
   const done = await run.reply("manager", { kind: "decline" }, "We never ordered these");
-  expect(done).toMatchObject({ status: "done", decision: "REJECT", assignedRole: null, review: null, sentence: "Rejected. The finance manager declined it: We never ordered these" });
+  expect(done).toMatchObject({ status: "done", decision: "REJECT", assignedRole: null, review: null, sentence: "Rejected by the Finance manager: We never ordered these" });
   expect(done.events.at(-1)).toMatchObject({ actor: "Finance manager", action: "Declined", reason: "We never ordered these" });
-  expect(done.stages.find((s) => s.stage === "act")!.summary).toBe("Closed. Nothing will be paid.");
+  expect(done.stages.find((s) => s.stage === "act")!.summary).toBe("Closed, not payable.");
   expect(await sql`select 1 from approvals where run_id = ${run.runId}`).toHaveLength(0);
   // It stays closed.
   await expect(answerReview(sql, { ...run, role: "manager" }, reviewId, { answer: { kind: "accept" }, reason: "Changed my mind" })).rejects.toThrow("already answered");
@@ -117,9 +117,9 @@ test("another visitor cannot answer, and nobody can answer the sample history", 
 test("a missing total can be typed in but not accepted, and everything is checked again", async () => {
   const run = await start(castings("K-7", 10, 0), (fields) => { fields.total = { value: null, source: null, page: null, unclear: false }; fields.lineItems.pop(); });
   expect(await run.see()).toMatchObject({ review: { ruleId: "required-fields" }, assignedRole: "clerk" });
-  await expect(run.reply("clerk", { kind: "accept" })).rejects.toThrow("cannot be answered that way");
-  await expect(run.reply("clerk", { kind: "correct", values: {} })).rejects.toThrow("Please check: total");
-  await expect(run.reply("clerk", { kind: "correct", values: { total: "lots" } })).rejects.toThrow("Please check: total");
+  await expect(run.reply("clerk", { kind: "accept" })).rejects.toThrow("not possible for this hold");
+  await expect(run.reply("clerk", { kind: "correct", values: {} })).rejects.toThrow("Not valid: total");
+  await expect(run.reply("clerk", { kind: "correct", values: { total: "lots" } })).rejects.toThrow("Not valid: total");
   // A wrong total is caught by the arithmetic.
   expect(await run.reply("clerk", { kind: "correct", values: { total: "99999.00" } })).toMatchObject({ review: { ruleId: "total-arithmetic" } });
 });
@@ -129,7 +129,7 @@ test("a clerk corrects an unclear field, but cannot change a field that was not 
   const done = await run.reply("clerk", { kind: "correct", values: { invoiceNumber: "K-8", total: "1.00" } });
   expect(done).toMatchObject({ decision: "APPROVE" });
   expect(done.fields).toMatchObject({ invoiceNumber: { value: "K-8", unclear: false }, total: { value: "25370.00" } });
-  expect(done.events[1]).toMatchObject({ action: "Typed in invoice number K-8 (was K-B)" });
+  expect(done.events[1]).toMatchObject({ action: "Entered invoice number K-8 (was K-B)" });
 });
 
 test("an unknown vendor is chosen from the list, and the bank account is still compared", async () => {

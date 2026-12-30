@@ -15,7 +15,7 @@ type KeyField = keyof typeof KEY_FIELDS;
 export const CORRECTABLE = (Object.keys(KEY_FIELDS) as KeyField[]).filter((key) => key !== "bankAccountNumber");
 
 export const answerSchema = z.object({
-  reason: z.string().trim().min(3, "Please write a short reason.").max(500, "Please keep the reason under 500 characters."),
+  reason: z.string().trim().min(3, "Enter a reason of at least 3 characters.").max(500, "The reason can have up to 500 characters."),
   answer: z.discriminatedUnion("kind", [
     z.object({ kind: z.literal("accept") }),
     z.object({ kind: z.literal("decline") }),
@@ -58,9 +58,9 @@ export async function answerReview(sql: Db, { runId, workspaceId, role }: Asker,
       select v.rule_id, v.assigned_role, v.numbers, d.result from reviews v
       join rule_results d on d.run_id = v.run_id and d.attempt = v.attempt and d.rule_id = v.rule_id
       where v.id = ${reviewId} and v.run_id = ${runId} and v.answered_at is null`;
-    if (!run || !review) throw new PublicError("This question was already answered. Reload the page to see where it stands.");
-    if (review.assignedRole !== role) throw new PublicError(`Only the ${ROLE_NAMES[review.assignedRole]} can answer this question.`);
-    if (!allowedAnswers(review.ruleId, review.result, review.numbers).includes(answer.kind)) throw new PublicError("This question cannot be answered that way.");
+    if (!run || !review) throw new PublicError("This hold was already answered. Reload the page.");
+    if (review.assignedRole !== role) throw new PublicError(`Only the ${ROLE_NAMES[review.assignedRole]} can answer this hold.`);
+    if (!allowedAnswers(review.ruleId, review.result, review.numbers).includes(answer.kind)) throw new PublicError("This answer is not possible for this hold.");
 
     let action = "Declined";
     if (answer.kind === "accept") action = `Accepted: ${RULES.find((r) => r.id === review.ruleId)!.name}`;
@@ -73,7 +73,7 @@ export async function answerReview(sql: Db, { runId, workspaceId, role }: Asker,
       where id = ${reviewId}`;
     await tx`insert into audit_events ${tx({ runId, actor, action, reason })}`;
     if (answer.kind === "decline") {
-      await reject(tx, runId, `Rejected. The ${role === "manager" ? "finance manager" : "AP clerk"} declined it: ${reason}`);
+      await reject(tx, runId, `Rejected by the ${actor}: ${reason}`);
       return null;
     }
     return reopen(tx, runId);
@@ -86,18 +86,18 @@ export async function answerReview(sql: Db, { runId, workspaceId, role }: Asker,
  */
 export async function clearRejectedCopy(sql: Db, { runId, workspaceId, role }: Asker, reason: string): Promise<number> {
   return sql.begin(async (tx) => {
-    if (role !== "manager") throw new PublicError("Only the Finance manager can reopen a rejected copy.");
+    if (role !== "manager") throw new PublicError("Only the Finance manager can reopen a rejected duplicate.");
     const [found] = await tx<{ attempt: number; sentence: string; numbers: Numbers }[]>`
       select r.attempt, d.sentence, d.numbers from runs r
       join rule_results d on d.run_id = r.id and d.attempt = r.attempt and d.rule_id = 'duplicate' and d.result = 'reject'
       where r.id = ${runId} and r.workspace_id = ${workspaceId} and r.status = 'done' and r.decision = 'REJECT' for update of r`;
-    if (!found) throw new PublicError("Only an invoice rejected as a copy can be reopened.");
+    if (!found) throw new PublicError("Only an invoice rejected as a duplicate can be reopened.");
     const actor = ROLE_NAMES[role];
     await tx`insert into reviews ${tx({
       runId, attempt: found.attempt, ruleId: "duplicate", assignedRole: role, question: found.sentence,
       numbers: tx.json(found.numbers), answer: "accept", reason, answeredBy: actor, answeredAt: new Date(),
     })}`;
-    await tx`insert into audit_events ${tx({ runId, actor, action: `Not a copy of ${found.numbers.earlierInvoice ?? "the earlier invoice"}`, reason })}`;
+    await tx`insert into audit_events ${tx({ runId, actor, action: `Not a duplicate of ${found.numbers.earlierInvoice ?? "the earlier invoice"}`, reason })}`;
     return reopen(tx, runId);
   });
 }
@@ -138,10 +138,10 @@ async function correct(tx: Transaction, runId: string, asked: KeyField[], values
   };
   const unusable = asked.filter((key) => key in read && read[key as keyof typeof read] === null);
   if (unusable.length) {
-    throw new PublicError(`Please check: ${unusable.map((key) => KEY_FIELDS[key]).join(", ")}. Dates look like 2026-12-28, amounts like 236000.00, currencies like INR.`);
+    throw new PublicError(`Not valid: ${unusable.map((key) => KEY_FIELDS[key]).join(", ")}. Use dates like 2026-12-28, amounts like 236000.00, currencies like INR.`);
   }
   await saveFields(tx, runId, fields);
-  return changes.length ? `Typed in ${changes.join(", ")}` : "Confirmed what was read";
+  return changes.length ? `Entered ${changes.join(", ")}` : "Confirmed the values";
 }
 
 async function lastStageAttempt(tx: Transaction, runId: string) {
@@ -160,6 +160,6 @@ async function reject(tx: Transaction, runId: string, sentence: string) {
   const stage = { runId, attempt, status: "done", startedAt: new Date(), finishedAt: new Date(), inputs: tx.json({ answeredBy: "A person" }) };
   await tx`insert into run_stages ${tx([
     { ...stage, stage: "decide", summary: sentence },
-    { ...stage, stage: "act", summary: "Closed. Nothing will be paid." },
+    { ...stage, stage: "act", summary: "Closed, not payable." },
   ])}`;
 }

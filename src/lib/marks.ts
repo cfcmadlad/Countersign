@@ -45,11 +45,11 @@ export function marksFor(fields: ExtractedInvoice | null, rules: Pick<RuleResult
       case "line-arithmetic":
       case "items-match": {
         for (const [, number, rest] of sentence.matchAll(/Line (\d+)(.*?)(?= Line \d+|$)/g)) {
-          line(Number(number) - 1, ruleId === "line-arithmetic" ? "amount" : / costs /.test(rest!) ? "unitPrice" : / is billed at /.test(rest!) ? "amount" : "description");
+          line(Number(number) - 1, ruleId === "line-arithmetic" ? "amount" : / costs | each, ordered at /.test(rest!) ? "unitPrice" : / is billed at | billed, .* at the ordered /.test(rest!) ? "amount" : "description");
         }
-        if (/^The lines add up|\. The lines add up/.test(sentence)) field("taxableValue");
+        if (/(?:^|\. )(?:The lines add up|Lines total)/.test(sentence)) field("taxableValue");
         const compared = Array.isArray(evidence) ? (evidence as { ordered: { description: string } | null }[]) : [];
-        for (const [, item] of sentence.matchAll(/The invoice bills \S+ of "(.*?)", but/g)) compared.forEach((c, index) => c.ordered?.description === item && line(index, "quantity"));
+        for (const [, item] of sentence.matchAll(/\S+ of "([^"]*)"(?:, but| billed,)/g)) compared.forEach((c, index) => c.ordered?.description === item && line(index, "quantity"));
       }
     }
   }

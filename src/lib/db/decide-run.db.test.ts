@@ -69,7 +69,7 @@ test("440 units and then 360 more are not both approved when 440 were ordered", 
   const second = await newRun(boxes("Q-2", 360), workspace);
   expect(await decideRun(sql, second, today)).toEqual({
     decision: "HOLD",
-    sentence: 'Held. The invoice bills 360 of "Terminal box", but 440 were ordered and 440 are already on approved invoices.',
+    sentence: 'Held. 360 of "Terminal box" billed, 440 ordered, 440 already on approved invoices.',
   });
   const [failed] = await sql`select array_agg(rule_id) as rules from rule_results where run_id = ${second} and result = 'hold'`;
   expect(failed!.rules).toEqual(["items-match"]);
@@ -101,7 +101,7 @@ test("an accepted overrun is asked again when the balance has changed", async ()
   expect((await decideRun(sql, id, today)).sentence).toContain("₹10,12,050");
   await accept();
   // The units are a separate question from the money.
-  expect((await decideRun(sql, id, today)).sentence).toContain("bills 156");
+  expect((await decideRun(sql, id, today)).sentence).toContain("156 of ");
   await accept();
   expect((await decideRun(sql, id, today)).decision).toBe("APPROVE");
 });
@@ -115,7 +115,7 @@ test("the same bill with ₹0.50 more and another number is found", async () => 
   const [again] = await sql<{ id: string }[]>`
     insert into runs (workspace_id, file_name, file_hash) values (${workspace}, 'x.pdf', ${randomUUID()}) returning id`;
   await saveInvoice(sql, again!.id, fields);
-  expect(await decideRun(sql, again!.id, today)).toMatchObject({ decision: "HOLD", sentence: expect.stringContaining("copy of H-1") });
+  expect(await decideRun(sql, again!.id, today)).toMatchObject({ decision: "HOLD", sentence: expect.stringContaining("duplicate of H-1") });
 });
 
 test("a line outside the order that a person accepted is left out of the price allowance of later invoices", async () => {
@@ -123,7 +123,7 @@ test("a line outside the order that a person accepted is left out of the price a
   const withCrate = kaveri("G-1", 5);
   withCrate.lines.push(["Wooden crate", 1, 8000]);
   const first = await newRun(withCrate, workspace);
-  expect((await decideRun(sql, first, today)).sentence).toContain('"Wooden crate", is not on PO-1042');
+  expect((await decideRun(sql, first, today)).sentence).toContain('"Wooden crate": not on PO-1042');
   await sql`update reviews set answer = 'accept', reason = 'Agreed by phone', answered_by = 'Test', answered_at = now() where run_id = ${first}`;
   expect((await decideRun(sql, first, today)).decision).toBe("APPROVE");
   expect((await decideRun(sql, await newRun(kaveri("G-2", 7), workspace), today)).decision).toBe("APPROVE");
@@ -149,9 +149,9 @@ test("a manager clears a rejected copy, with a reason, and every check runs agai
   await expect(clearRejectedCopy(sql, { ...asker, workspaceId: randomUUID() }, "Second delivery")).rejects.toThrow("Only an invoice rejected");
   await clearRejectedCopy(sql, asker, "Second delivery, confirmed with the store");
   // It is no longer a copy, but two times 100 housings do not fit the order.
-  expect((await decideRun(sql, copy, today)).sentence).toContain("384 are already on approved invoices");
+  expect((await decideRun(sql, copy, today)).sentence).toContain("384 already on approved invoices");
   const events = await sql`select actor, action, reason from audit_events where run_id = ${copy} order by id`;
-  expect(events.map((e) => e.action)).toEqual(["REJECT", "Not a copy of J-1", "HOLD"]);
+  expect(events.map((e) => e.action)).toEqual(["REJECT", "Not a duplicate of J-1", "HOLD"]);
   expect(events[1]).toMatchObject({ actor: "Finance manager", reason: "Second delivery, confirmed with the store" });
 });
 

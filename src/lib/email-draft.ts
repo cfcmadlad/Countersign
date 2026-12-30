@@ -17,7 +17,7 @@ const FIXABLE = ["dates", "line-arithmetic", "total-arithmetic", "gstin", "gst-c
 /** An email a person can copy and send. The app never sends it. Null if there is nothing to ask the vendor. */
 export function draftEmail(held: Held): string | null {
   const request = REQUESTS[held.ruleId]?.(held)
-    ?? (FIXABLE.includes(held.ruleId) ? `${held.sentence.replace("This invoice is fine alone, but it takes", "It takes")} Could you please check this, and send a corrected invoice or tell us if we are missing something?` : null);
+    ?? (FIXABLE.includes(held.ruleId) ? `${held.sentence} Could you please check this, and send a corrected invoice or tell us if we are missing something?` : null);
   if (!request) return null;
   const name = held.invoiceNumber ? `Invoice ${held.invoiceNumber}` : "Your invoice";
   return `To: ${held.vendorEmail}\nSubject: ${name}: a question before we can process it\n\nHello,\n\nThank you for ${held.invoiceNumber ? `invoice ${held.invoiceNumber}` : "your invoice"}. ${request}\n\nKind regards,\nAccounts Payable\n${held.companyName}`;

@@ -12,7 +12,7 @@
 | 5 The run page | Replaced by UI, parts A to D |
 | 6 The dashboard says why | Done, `2b2f7d1` |
 | UI, parts A to D | Done |
-| 7 Plain wording on every screen | To do |
+| 7 Plain wording on every screen | Done |
 | 8 Speed, and an honest wait | To do |
 | 9 "Rob this company" | To do |
 | Freeze | To do |
@@ -67,6 +67,10 @@ which two were made from a laptop. AI calls: 3.
 and "Page not found" use the same parts. `npm run check:ui` runs the built app with a local database and saved readings, so
 it makes no AI calls, and checks 20 things in about a minute. On GitHub it is the job "screens". It found one real mistake,
 a list built in a way screen readers can't follow, which is fixed. AI calls: 0.
+
+**Step 7.** New texts for every rule, stage, error and button. Rules version 6. No number was left out: the tests compare the
+whole sentences. The changes that were not in the plan are in [WORDING.md](WORDING.md). Older results in the history keep
+their old wording, and the short reasons understand both. The journeys in `tests/journeys.spec.ts` have the new texts. AI calls: 0.
 
 ## The plan
 
