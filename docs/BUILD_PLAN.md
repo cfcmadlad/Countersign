@@ -828,7 +828,7 @@ Copy this into docs/BUILD_PLAN.md without the last group, and tick each line wit
 | A4 Speed and the busy AI | Done |
 | A5 Proforma invoices and credit notes | Built, tested and undone |
 | A6 Freeze again | Done, code commit `3134710` |
-| B Second reader | Dropped. The model was not trained, so nothing was measured. Not in the app |
+| B Second reader | Not merged, not in the app. Trained on Kaggle on 30 December and measured there on 60 made-up invoices: it caught 16 of Gemini's 17 wrong values, but would hold 19 of 60 invoices for nothing. The limit is 10%. The laptop check in B3 was not done |
 
 ### Starting numbers of Round 2
 
