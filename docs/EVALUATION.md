@@ -1,7 +1,8 @@
 # Evaluation
 
-**Not finished.** The two sealed reading sets were run once on 30 December, see below. The sealed set for decisions has not been
-run. Until then there is **no result about wrong approvals on unseen invoices**, and this page does not claim one.
+**Closed on 30 December 2026.** Reading was tested on 18 unseen documents. Decisions were tested only on our own samples and in our own
+tests. So there is **no result about wrong approvals on unseen invoices**, and this page does not claim one. Two planned tests were not
+done: eight unseen invoices for decisions, and six printed and photographed ones.
 
 ## Sealed reading sets, 30 December 2026
 
@@ -49,6 +50,7 @@ slightly different amount, and one month billed in two parts. Each was first sho
 | Mutation test on the rules, one run | 1,804 of 1,980 changes noticed, 91.1%. We have not examined each of the 176 others |
 | Eight practice samples, once | 8 of 8 decisions as expected, 193 of 204 fields exact |
 | Every sample twice on the live link, each time as a new visitor | 16 of 16 as expected: the decision, the rule that decided and the person asked |
+| The same again in the evening, after the documents were updated | 16 of 16 as expected. One used the saved reading. The other readings took 2.7 to 16.3 s |
 
 - In 2 of the 16 live runs the AI did not answer, and the saved reading of that sample was used. So 14 of them tested the AI too. Those
   readings took 2.1 to 8.3 s. In an earlier set of 16 the same day it was 3 saved, and 13 readings of 2.0 to 16.1 s.
@@ -104,10 +106,10 @@ service answered "busy, try again in 30 s" and we waited that long. We now try a
 | Practice | 8, first 6 | Us, the samples in the app | Yes | Done |
 | Real, for tuning | 4 | Real shops in Portugal, CC BY 4.0. Reading only | Yes | Done, 73 of 88 fields right after one change to the AI instructions |
 | FATURA, reading only | 4 | A public dataset, four different templates | No | Done |
-| Photos | 6 | Us, printed, damaged and photographed | No | Waiting for the photos |
+| Photos | 6 | Us, printed, damaged and photographed | No | Not done, no photos were taken |
 | Real receipts and invoices, reading only | 8 | Real shops in Portugal, CC BY 4.0 | No | Done, 119 of 144 fields right |
 | InvoiceLM, reading only | 10 | A public made-up Indian GST set, CC BY 4.0 | No | Done, 221 of 226 fields right |
-| Decisions on invoices we didn't write | 8 | A separate AI session | No | Not run |
+| Decisions on invoices we didn't write | 8 | A separate AI session | No | Not done |
 
 ## Results of the first freeze
 

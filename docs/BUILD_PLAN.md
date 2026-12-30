@@ -17,8 +17,8 @@
 | 9 "Rule stress test" | Done, `15be120` |
 | Freeze | Done, code commit `415771d` |
 | Sealed reading sets | Done on 30 December, readings `77cf28a` |
-| Sealed decision set (antigravity) | To do. The files and the hash are missing |
-| Photos | To do. No photos yet |
+| Sealed decision set (antigravity) | Dropped. The files were not available |
+| Photos | Dropped. No photos were taken |
 
 ## Starting numbers, before any fix
 
@@ -828,7 +828,7 @@ Copy this into docs/BUILD_PLAN.md without the last group, and tick each line wit
 | A4 Speed and the busy AI | Done |
 | A5 Proforma invoices and credit notes | Built, tested and undone |
 | A6 Freeze again | Done, code commit `3134710` |
-| B Second reader, on its own branch | To do |
+| B Second reader | Dropped. The model was not trained, so nothing was measured. Not in the app |
 
 ### Starting numbers of Round 2
 
@@ -886,6 +886,10 @@ AI calls: 11. One fix from this step stays: `npm run evaluate` never uses a save
 **Sealed reading sets, run a day early.** Eight real documents: 119 of 144 fields right. Ten InvoiceLM pictures: 221 of 226. Every
 total, tax and date was right. One receipt had two wrong digits that were not marked as unclear. Nothing was changed because of it.
 The decision set was not in `D:\Countersign-sealed`, so there is still no result about wrong approvals on unseen invoices.
+
+**Closed on 30 December.** All steps are done or dropped. Every sample ran twice more on the live link, 16 of 16 as expected. The video
+script and the interview steps were also clicked through on the live site as new visitors, without a page error. AI calls: about 60, with
+the sealed sets.
 
 ### The prompt of Round 2
 

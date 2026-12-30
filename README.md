@@ -114,7 +114,7 @@ refuses to run against anything but localhost:
 | An item name with an added word passes, such as "Copper winding wire, aluminium" for copper wire | A list of item codes shared with the vendor |
 | Vendors in special economic zones charge IGST inside the state too. We hold that | Mark such vendors in the vendor list |
 | PDFs with owner restrictions are refused, even though they open normally | A PDF library that can open them without the owner password |
-| The AI service is free, and often busy. In the last 16 live runs it did not answer twice, and the other readings took 2.1 to 8.3 seconds. Our own steps took 0.4 to 2.1. Only our own samples have a saved reading for such a moment. An upload has to be sent again | A paid plan |
+| The AI service is free, and often busy. In the last 32 live runs it did not answer three times, and the other readings took 2.1 to 16.3 seconds. Our own steps took 0.4 to 2.1. Only our own samples have a saved reading for such a moment. An upload has to be sent again | A paid plan |
 | "Powered by TCPDF", which a common PDF program adds as invisible text, holds the invoice for a manager | Allow that phrase, like the copy marks on GST invoices |
 | The title of the document is not read, so a proforma invoice, quotation or credit note with a positive total is treated as an invoice | Read the title too. We built it and took it out again on 30 December, because the AI then wrote other fields differently |
 | One invoice per file. No credit notes, and no invoice for two orders | Split the file, and match each line to its own order |
