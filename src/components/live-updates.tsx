@@ -15,7 +15,7 @@ export function LiveUpdates({ runId }: { runId: string }) {
       timer ??= setTimeout(() => {
         timer = undefined;
         router.refresh();
-      }, 100);
+      }, 300);
     };
     void import("@supabase/supabase-js").then(({ createClient }) => {
       if (ended) return;

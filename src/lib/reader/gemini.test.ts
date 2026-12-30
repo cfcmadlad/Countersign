@@ -53,6 +53,25 @@ describe("geminiReader", () => {
     await expect(read(pages)).rejects.toMatchObject({ reason: "rate-limited" });
   });
 
+  it("waits as long as the service says, and tells which attempt is next", async () => {
+    const limited = (seconds: number) => Response.json({ error: { details: [{ retryDelay: `${seconds}s` }] } }, { status: 429 });
+    const told: string[] = [];
+    answerWith(limited(0.2), new Response("<html>busy</html>", { status: 503, headers: { "retry-after": "0.1" } }), reply(JSON.stringify(invoice)));
+    const start = performance.now();
+    await read(pages, async (attempt, most) => told.push(`${attempt} of ${most}`));
+    expect(performance.now() - start).toBeGreaterThan(290); // the test's own waits are 0
+    expect(told).toEqual(["2 of 3", "3 of 3"]);
+
+    const fetch = answerWith(limited(3600));
+    await expect(read(pages)).rejects.toThrow("AI limit reached. Try again in 60 min.");
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("an answer that is cut off is tried again", async () => {
+    answerWith(new Response('{"status": "comp'), reply(JSON.stringify(invoice)));
+    await expect(read(pages)).resolves.toMatchObject({ attempts: 2 });
+  });
+
   it("does not retry a refused request", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const fetch = answerWith(reply("", 400));

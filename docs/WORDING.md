@@ -31,7 +31,7 @@ Numbers and names are shown as "…". Older results in the history keep their ol
 | The vendor is in our state, so the tax should be CGST and SGST, not IGST. | Vendor in our state: the tax should be CGST and SGST, not IGST. |
 | CGST and SGST should be equal, but they are not. | CGST and SGST should be equal. CGST is ₹…, SGST is ₹…. |
 | The vendor is in another state, so the tax should be IGST, not CGST and SGST. | Vendor in another state: the tax should be IGST, not CGST and SGST. |
-| The GST is ₹…, but …% of ₹… is ₹…. | GST is ₹…. …% of ₹… is ₹….| GST is ₹…. ${shares |
+| The GST is ₹…, but …% of ₹… is ₹…. | GST is ₹…. …% of ₹… is ₹….|
 | The invoice adds ₹… of other tax, which the order does not mention. | Other tax of ₹… is not on the order. |
 | No GST is charged, as the order expects. | No GST charged, as on the order. |
 | CGST and SGST in equal parts, because the vendor is in our state. / IGST, because the vendor is in another state | CGST and SGST in equal parts, vendor in our state. / IGST, vendor in another state |
@@ -93,7 +93,7 @@ Numbers and names are shown as "…". Older results in the history keep their ol
 | Only an invoice rejected as a copy can be reopened. | Only an invoice rejected as a duplicate can be reopened. |
 | Not a copy of … | Not a duplicate of … |
 | Please check: …. Dates look like 2026-12-28, amounts like 236000.00, currencies like INR. | Not valid: …. Use dates like 2026-12-28, amounts like 236000.00, currencies like INR. |
-| Typed in … : "Confirmed what was read | Entered … : "Confirmed the values |
+| Typed in … / Confirmed what was read | Entered … / Confirmed the values |
 | Please fill in the form. | The answer is incomplete. |
 | Please write a short reason. | Enter a reason of at least 3 characters. |
 | This run cannot be retried now. | Processing cannot be started again now. |

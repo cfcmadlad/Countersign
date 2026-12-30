@@ -1,13 +1,15 @@
 import type { Db } from "../db/client.ts";
-import { decideRun, previewRules } from "../db/decide-run.ts";
+import { decideRun, previewInput, type Preview } from "../db/decide-run.ts";
 import { linkPo, linkVendor, saveFields } from "../db/save-invoice.ts";
 import { PublicError } from "../errors.ts";
 import { inspectPdf } from "../pdf/inspect.ts";
 import { checkSource } from "../reader/check-source.ts";
 import { ReaderError, type ExtractedInvoice, type InvoiceReader } from "../reader/types.ts";
+import { decide } from "../rules/decide.ts";
 import { toFacts } from "../rules/facts.ts";
+import type { RuleInput } from "../rules/types.ts";
 import { failRun } from "./receive.ts";
-import { runStage, STAGE_RULES, summarise, type StageId } from "./stages.ts";
+import { stageRunner, STAGE_RULES, summarise, type StageId } from "./stages.ts";
 
 const MAX_PAGES = 5;
 
@@ -18,22 +20,25 @@ export type PipelineTools = {
   today: () => string;
 };
 
-/** Takes a received run to its decision. Repeating it is safe, and never reads the same invoice twice. */
-export async function runPipeline({ sql, loadFile, read, today }: PipelineTools, runId: string, attempt: number) {
-  const stage = <T>(id: StageId, inputs: unknown, work: Parameters<typeof runStage<T>>[5]) => runStage(sql, runId, attempt, id, inputs, work);
-  const checks = async (id: StageId) => {
-    const results = (await previewRules(sql, runId, today())).filter((r) => STAGE_RULES[id]!.includes(r.ruleId));
+/** Takes a received run to its decision. Repeating it is safe, and never reads the same invoice twice. "file" saves a download right after the upload. */
+export async function runPipeline({ sql, loadFile, read, today }: PipelineTools, runId: string, attempt: number, file?: Uint8Array) {
+  const stages = stageRunner(sql, runId, attempt);
+  const stage = stages.run;
+  /** The rules of one stage, run in memory. The decision loads everything again under its locks. */
+  const checks = (id: StageId, input: RuleInput) => {
+    const results = decide(input).results.filter((r) => STAGE_RULES[id]!.includes(r.ruleId));
     return { summary: summarise(results), outputs: { checks: results }, value: undefined };
   };
 
   try {
-    const [saved] = await sql<{ fields: ExtractedInvoice }[]>`select fields from invoices where run_id = ${runId}`;
-    let fields = saved?.fields;
+    const [saved] = await sql<(Omit<Preview, "fields"> & { filePath: string; fields: ExtractedInvoice | null })[]>`
+      select r.file_path, r.workspace_id, r.created_at, r.hidden_text, r.vendor_id, r.vendor_matched_by, r.po_id, r.po_matched_by, i.fields
+      from runs r left join invoices i on i.run_id = r.id where r.id = ${runId}`;
+    let { fields, hiddenText } = saved!;
     if (!fields) {
-      const [run] = await sql<{ filePath: string }[]>`select file_path from runs where id = ${runId}`;
-
       const document = await stage("inspect", { maxPages: MAX_PAGES }, async () => {
-        const { images, visibleText, ...found } = await inspectPdf(await loadFile(run!.filePath), MAX_PAGES);
+        const { images, visibleText, ...found } = await inspectPdf(file ?? await loadFile(saved!.filePath), MAX_PAGES);
+        hiddenText = found.hidden;
         await sql`update runs set page_count = ${found.pageCount}, hidden_text = ${sql.json(found.hidden)} where id = ${runId}`;
         const pages = `${found.pageCount} ${found.pageCount === 1 ? "page" : "pages"}, ${found.kind === "scan" ? "scanned" : "with text"}.`;
         const hidden = found.hidden.length ? `${found.hidden.length} ${found.hidden.length === 1 ? "piece" : "pieces"} of hidden or very small text.` : "No hidden text.";
@@ -42,7 +47,8 @@ export async function runPipeline({ sql, loadFile, read, today }: PipelineTools,
 
       fields = await stage("read", { sent: "Page images only", pages: document.images.length }, async () => {
         await checkDailyLimit(sql);
-        const result = await read(document.images).catch(async (error) => {
+        const result = await read(document.images, (next, most) => sql`
+          update run_stages set summary = ${`Reader busy, attempt ${next} of ${most}`} where run_id = ${runId} and stage = 'read' and attempt = ${attempt}`).catch(async (error) => {
           if (error instanceof ReaderError) await sql`update runs set ai_calls = ai_calls + ${error.attempts} where id = ${runId}`;
           throw error;
         });
@@ -63,30 +69,30 @@ export async function runPipeline({ sql, loadFile, read, today }: PipelineTools,
 
     const facts = toFacts(fields);
     const { number, date, currency, taxable, cgst, sgst, igst, otherTax, total, vendorName, vendorTaxId, poReference, bankAccount } = facts;
-    await stage("validate", { number, date, currency, taxable, cgst, sgst, igst, otherTax, total }, () => checks("validate"));
+    let run: Preview = { ...saved!, fields, hiddenText };
+    let input: RuleInput;
+    await stage("validate", { number, date, currency, taxable, cgst, sgst, igst, otherTax, total }, async () => {
+      input = await previewInput(sql, runId, run, today());
+      return checks("validate", input);
+    });
     await stage("vendor", { vendorName, vendorTaxId }, async () => {
-      await linkVendor(sql, runId, facts);
-      return checks("vendor");
+      run = { ...run, ...(await linkVendor(sql, runId, facts)) };
+      input = await previewInput(sql, runId, run, today());
+      return checks("vendor", input);
     });
     await stage("match", { poReference, items: facts.lines.length }, async () => {
-      await linkPo(sql, runId, facts);
-      return checks("match");
+      run = { ...run, ...(await linkPo(sql, runId, facts)) };
+      input = await previewInput(sql, runId, run, today());
+      return checks("match", input);
     });
-    await stage("risk", { bankAccount: bankAccount && `••••${bankAccount.slice(-4)}`, number, date, total }, () => checks("risk"));
+    await stage("risk", { bankAccount: bankAccount && `••••${bankAccount.slice(-4)}`, number, date, total }, async () => checks("risk", input));
 
-    const { decision } = await stage("decide", { rules: "All 16, with the order locked" }, async () => {
+    const { decision, assignedRole } = await stage("decide", { rules: "All 16, with the order locked" }, async () => {
       const outcome = await decideRun(sql, runId, today());
-      return { summary: outcome.sentence, outputs: outcome, value: outcome };
+      return { summary: outcome.sentence, outputs: { decision: outcome.decision, sentence: outcome.sentence }, value: outcome };
     });
-    await stage("act", { decision }, async () => {
-      const [run] = await sql<{ assignedRole: string | null }[]>`select assigned_role from runs where id = ${runId}`;
-      const summary = {
-        APPROVE: "Ready for payment.",
-        HOLD: `Assigned to ${run!.assignedRole === "manager" ? "Finance manager" : "AP clerk"}.`,
-        REJECT: "Closed, not payable.",
-      }[decision];
-      return { summary, outputs: { assignedRole: run!.assignedRole }, value: undefined };
-    });
+    const recorded = { APPROVE: "Ready for payment.", HOLD: `Assigned to ${assignedRole === "manager" ? "Finance manager" : "AP clerk"}.`, REJECT: "Closed, not payable." }[decision];
+    await stages.record("act", { decision }, recorded, { assignedRole });
   } catch (error) {
     await failRun(sql, runId, error);
   }

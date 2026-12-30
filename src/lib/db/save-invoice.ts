@@ -1,6 +1,7 @@
 import type { ExtractedInvoice } from "../reader/types.ts";
 import { itemsKey, toFacts, type InvoiceFacts } from "../rules/facts.ts";
 import { lookAlikeKey } from "../rules/keys.ts";
+import type { RuleInput } from "../rules/types.ts";
 import type { Db, Queries } from "./client.ts";
 import { findPo, findVendor } from "./identify.ts";
 
@@ -26,23 +27,26 @@ export async function saveFields(sql: Queries, runId: string, fields: ExtractedI
 
 export async function linkVendor(sql: Db, runId: string, facts: InvoiceFacts) {
   const vendor = await findVendor(sql, facts);
-  await sql`
+  const [linked] = await sql<Pick<RuleInput, "vendorMatchedBy">[] & { vendorId: number | null }[]>`
     with run as (
       update runs set
         vendor_id = case when vendor_matched_by = 'person' then vendor_id else ${vendor?.vendorId ?? null} end,
         vendor_matched_by = case when vendor_matched_by = 'person' then 'person' else ${vendor?.matchedBy ?? null} end
-      where id = ${runId} returning id, vendor_id
+      where id = ${runId} returning id, vendor_id, vendor_matched_by
     )
-    update invoices i set vendor_id = run.vendor_id from run where i.run_id = run.id`;
+    update invoices i set vendor_id = run.vendor_id from run where i.run_id = run.id
+    returning run.vendor_id, run.vendor_matched_by`;
+  return linked!;
 }
 
 export async function linkPo(sql: Db, runId: string, facts: InvoiceFacts) {
   const po = await findPo(sql, facts);
-  await sql`
+  const [linked] = await sql<Pick<RuleInput, "poMatchedBy">[] & { poId: number | null }[]>`
     update runs set
       po_id = case when po_matched_by = 'person' then po_id else ${po?.poId ?? null} end,
       po_matched_by = case when po_matched_by = 'person' then 'person' else ${po?.matchedBy ?? null} end
-    where id = ${runId}`;
+    where id = ${runId} returning po_id, po_matched_by`;
+  return linked!;
 }
 
 /** All three at once, for the sample history and tests. */

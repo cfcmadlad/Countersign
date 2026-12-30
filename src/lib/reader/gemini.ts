@@ -6,6 +6,7 @@ import { ReaderError, type InvoiceReader, type ReadResult } from "./types.ts";
 
 const URL = "https://generativelanguage.googleapis.com/v1beta/interactions";
 const TIMEOUT_MS = 25_000; // a normal answer takes about 3 seconds
+const LONGEST_WAIT_MS = 30_000; // the server has three minutes for the whole run
 const WAITS_MS = [1_000, 2_000, 4_000, 8_000]; // pauses before each new attempt. The free service is often briefly overloaded
 
 const INSTRUCTIONS = `You copy facts from images of one invoice into fields.
@@ -36,7 +37,7 @@ const replySchema = z.object({
 type Settings = { apiKey: string; model: string; waitsMs?: number[] };
 
 export function geminiReader({ apiKey, model, waitsMs = WAITS_MS }: Settings): InvoiceReader {
-  return async (pages) => {
+  return async (pages, onRetry) => {
     for (let attempt = 1; ; attempt++) {
       try {
         return { ...(await readOnce(pages, apiKey, model)), attempts: attempt };
@@ -45,7 +46,11 @@ export function geminiReader({ apiKey, model, waitsMs = WAITS_MS }: Settings): I
         const pause = waitsMs[attempt - 1];
         const canRetry = error instanceof ReaderError && error.reason !== "refused";
         if (!canRetry || pause === undefined) throw error;
-        await wait(pause);
+        // When the service says how long to wait, that is followed. A wait that is too long ends the run with the time in the message.
+        const told = error.waitMs;
+        if (told !== null && told > LONGEST_WAIT_MS) throw error;
+        await onRetry?.(attempt + 1, waitsMs.length + 1);
+        await wait(told ?? pause);
       }
     }
   };
@@ -53,7 +58,6 @@ export function geminiReader({ apiKey, model, waitsMs = WAITS_MS }: Settings): I
 
 async function readOnce(pages: PageImage[], apiKey: string, model: string): Promise<Omit<ReadResult, "attempts">> {
   let response: Response;
-  let body: unknown;
   try {
     response = await fetch(URL, {
       method: "POST",
@@ -76,18 +80,27 @@ async function readOnce(pages: PageImage[], apiKey: string, model: string): Prom
         generation_config: { thinking_level: "minimal" },
       }),
     });
-    body = await response.json();
   } catch {
     throw new ReaderError("unavailable", "No answer from the AI reader in time. Try again.");
   }
 
-  if (response.status === 429) throw new ReaderError("rate-limited", "AI limit reached. Try again later.");
-  if (response.status >= 500) throw new ReaderError("unavailable", "AI reader not available. Try again.");
+  // The status comes first: an error page may not be JSON.
   if (!response.ok) {
-    console.error("Gemini refused the request", response.status, JSON.stringify(body).slice(0, 500));
+    const text = await response.text().catch(() => "");
+    const waitMs = waitTold(response.headers.get("retry-after"), text);
+    if (response.status === 429 || response.status >= 500) {
+      const when = waitMs !== null && waitMs > LONGEST_WAIT_MS ? `in ${Math.ceil(waitMs / 60_000)} min` : null;
+      const error = response.status === 429
+        ? new ReaderError("rate-limited", `AI limit reached. Try again ${when ?? "later"}.`)
+        : new ReaderError("unavailable", `AI reader not available. Try again${when ? ` ${when}` : ""}.`);
+      error.waitMs = waitMs;
+      throw error;
+    }
+    console.error("Gemini refused the request", response.status, text.slice(0, 500));
     throw new ReaderError("refused", "The AI reader refused the request.");
   }
 
+  const body: unknown = await response.json().catch(() => null); // cut off or not JSON
   const answer = replySchema.safeParse(body);
   if (!answer.success || answer.data.status !== "completed") {
     throw new ReaderError("invalid-answer", "Incomplete answer from the AI reader. Try again.");
@@ -104,6 +117,12 @@ async function readOnce(pages: PageImage[], apiKey: string, model: string): Prom
     inputTokens: usage.total_input_tokens,
     outputTokens: usage.total_output_tokens + usage.total_thought_tokens,
   };
+}
+
+/** The wait the service asks for, from the header or from "retryDelay" in the message. */
+function waitTold(header: string | null, text: string): number | null {
+  const seconds = Number(header || NaN) || Number(/"retryDelay":\s*"([\d.]+)s"/.exec(text)?.[1] ?? NaN);
+  return seconds > 0 ? Math.ceil(seconds * 1000) : null;
 }
 
 function parseInvoice(text: string) {

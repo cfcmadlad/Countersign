@@ -8,7 +8,7 @@ export function NavLink({ href, children }: { href: string; children: React.Reac
   const path = usePathname();
   const current = href === "/" ? path === "/" || path.startsWith("/runs") : path.startsWith(href);
   return (
-    <Link href={href} prefetch={false} aria-current={current ? "page" : undefined} onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="group flex min-h-11 items-center text-soft">
+    <Link href={href} aria-current={current ? "page" : undefined} onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className="group flex min-h-11 items-center text-soft">
       <span className="rounded-md px-3 py-1.25 group-hover:bg-ground group-aria-[current]:bg-ground group-aria-[current]:font-semibold group-aria-[current]:text-ink">{children}</span>
     </Link>
   );

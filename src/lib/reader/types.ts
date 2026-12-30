@@ -22,11 +22,14 @@ export type ReadResult = {
 };
 
 // The one interface between the app and any AI provider.
-export type InvoiceReader = (pages: PageImage[]) => Promise<ReadResult>;
+/** "onRetry" is told before each new attempt, with its number and how many there can be. */
+export type InvoiceReader = (pages: PageImage[], onRetry?: (attempt: number, most: number) => Promise<unknown>) => Promise<ReadResult>;
 
 export class ReaderError extends PublicError {
   readonly reason: "rate-limited" | "unavailable" | "invalid-answer" | "refused";
   attempts = 1; // failed calls also count toward the daily limit
+  /** How long the service told us to wait. */
+  waitMs: number | null = null;
   constructor(reason: ReaderError["reason"], message: string) {
     super(message);
     this.reason = reason;

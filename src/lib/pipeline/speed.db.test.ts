@@ -11,7 +11,7 @@ import { receive } from "./receive.ts";
 import { runPipeline } from "./run.ts";
 
 // Counts every statement sent to the database, BEGIN and COMMIT included, and every AI call. The AI is a stand-in.
-const LIMIT = 88; // where we started on 30 December. The target from step 8 is 45, see docs/BUILD_PLAN.md
+const LIMIT = 45; // it was 88 on 30 December, before step 8 of docs/BUILD_PLAN.md
 
 const statements: string[] = [];
 const sql = testDatabase((text) => void statements.push(text));
@@ -42,7 +42,8 @@ test("an approved run stays inside its limit of statements and uses the AI once,
   await sql`select 1`; // opens a connection, so its own set-up is not counted
   statements.length = 0;
   const { runId } = await receive(sql, store, workspace, "x.pdf", pdf);
-  await runPipeline(tools, runId, 1);
+  // The file is still in memory after the upload, so it is not downloaded.
+  await runPipeline({ ...tools, loadFile: () => Promise.reject(new Error("downloaded again")) }, runId, 1, pdf);
   const count = statements.length;
   console.log(`Database statements for one approved run: ${count} (limit ${LIMIT})`);
   expect((await getRun(sql, runId, workspace))!.decision).toBe("APPROVE");

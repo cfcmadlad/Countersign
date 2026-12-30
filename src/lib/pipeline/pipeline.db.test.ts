@@ -104,3 +104,17 @@ test("bad files and too many uploads are refused", async () => {
   const sent = await Promise.allSettled(Array.from({ length: 22 }, () => send(file, workspace)));
   expect(sent.filter((r) => r.status === "fulfilled")).toHaveLength(20);
 });
+
+test("while the AI is busy, the reading stage says which attempt is next", async () => {
+  const seen: string[] = [];
+  const { runId } = await receive(sql, store, randomUUID(), "x.pdf", await pdf());
+  const busy: InvoiceReader = async (pages, onRetry) => {
+    await onRetry!(2, 5);
+    const [stage] = await sql<{ summary: string }[]>`select summary from run_stages where run_id = ${runId} and stage = 'read'`;
+    seen.push(stage!.summary);
+    return reader()(pages);
+  };
+  await runPipeline(tools(busy), runId, 1);
+  expect(seen).toEqual(["Reader busy, attempt 2 of 5"]);
+  expect((await sql`select from run_stages where run_id = ${runId} and status <> 'done'`).length).toBe(0);
+});

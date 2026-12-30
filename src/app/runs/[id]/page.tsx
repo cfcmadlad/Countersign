@@ -36,7 +36,7 @@ export default async function InvoicePage({ params }: PageProps<"/runs/[id]">) {
   const pages = run.pageCount && `${run.pageCount} ${run.pageCount === 1 ? "page" : "pages"}`;
   const name = run.fields?.invoiceNumber.value ?? run.fileName;
   const vendor = run.vendorName ? shortName(run.vendorName) : run.fields?.vendorName.value;
-  const meta = [word, name, ...(run.fields ? [vendor, total] : [pages])].filter(Boolean);
+  const meta = [word, name, ...(run.fields ? [vendor, total] : [pages, reading?.status === "running" && reading.summary])].filter(Boolean);
   const { review } = run;
   const email = review && run.vendorEmail && !run.isSample
     ? draftEmail({ ruleId: review.ruleId, sentence: review.question, numbers: review.numbers, invoiceNumber: run.fields?.invoiceNumber.value ?? null, vendorEmail: run.vendorEmail, companyName: run.companyName })

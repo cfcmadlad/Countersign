@@ -70,6 +70,7 @@ test("440 units and then 360 more are not both approved when 440 were ordered", 
   expect(await decideRun(sql, second, today)).toEqual({
     decision: "HOLD",
     sentence: 'Held. 360 of "Terminal box" billed, 440 ordered, 440 already on approved invoices.',
+    assignedRole: "manager",
   });
   const [failed] = await sql`select array_agg(rule_id) as rules from rule_results where run_id = ${second} and result = 'hold'`;
   expect(failed!.rules).toEqual(["items-match"]);

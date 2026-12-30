@@ -12,9 +12,10 @@ export async function POST(request: Request) {
     const file = (await request.formData()).get("file");
     if (!(file instanceof File)) throw new PublicError("Choose a PDF file first.");
     const workspace = (await currentWorkspace()) ?? (await startWorkspace());
-    const { runId, finished } = await receive(db(), storeFile, workspace, file.name, new Uint8Array(await file.arrayBuffer()));
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const { runId, finished } = await receive(db(), storeFile, workspace, file.name, bytes);
     // The page opens at once and follows the run while the work continues here.
-    if (!finished) after(() => runPipeline(pipelineTools(), runId, 1));
+    if (!finished) after(() => runPipeline(pipelineTools(), runId, 1, bytes));
     return Response.json({ id: runId });
   } catch (error) {
     if (!(error instanceof PublicError)) console.error("Upload failed", error);

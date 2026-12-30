@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { Db } from "../db/client.ts";
 import { PublicError } from "../errors.ts";
-import { runStage } from "./stages.ts";
+import { stageRunner } from "./stages.ts";
 
 export const MAX_FILE_BYTES = 4 * 1024 * 1024; // Vercel accepts request bodies up to 4.5 MB
 const MAX_STORED_BYTES = 800 * 1024 * 1024; // the free plan has 1 GB
@@ -35,8 +35,9 @@ export async function receive(sql: Db, storeFile: StoreFile, workspaceId: string
   });
 
   const inputs = { fileName, bytes: file.length };
+  const stages = stageRunner(sql, runId, 1);
   try {
-    const finished = await runStage(sql, runId, 1, "receive", inputs, async () => {
+    const finished = await stages.run("receive", inputs, async () => {
       const [[copy]] = await Promise.all([
         sql<{ id: string; number: string | null; date: string | null }[]>`
           select r.id, i.number, i.invoice_date as date from runs r left join invoices i on i.run_id = r.id
@@ -52,6 +53,7 @@ export async function receive(sql: Db, storeFile: StoreFile, workspaceId: string
       });
       return { summary: sentence, outputs: { fileHash, earlierRun: copy.id }, value: true };
     });
+    await stages.finish();
     return { runId, finished };
   } catch (error) {
     await failRun(sql, runId, error);
