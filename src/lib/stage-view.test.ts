@@ -11,6 +11,10 @@ const lines = (run: object) => view(run).map((s) => `${s.state} ${s.line}`.trim(
 test("approved", () => {
   expect(lines({})).toEqual(["done 0.6 s", "done 0.6 s", "done 0.6 s", "done 5 of 5", "done 2 of 2", "done 5 of 5", "done 4 of 4", "done Approve", "done Ready to pay"]);
 });
+test("a saved reading is named in place of a reading time", () => {
+  const stages = STAGES.map((s) => ({ ...stage(s.id), outputs: s.id === "read" ? { model: "saved reading" } : null }));
+  expect(lines({ stages })[2]).toBe("done Saved reading");
+});
 test("on hold: the stage with the problem says which", () => {
   const held = { "po-balance": { result: "hold", numbers: { currency: "INR", newTotal: 1010000_00, limit: 1005000_00, poValue: 1000000_00 } } };
   expect(lines({ status: "waiting", decision: "HOLD", assignedRole: "manager", rules: rules(held) }).slice(6)).toEqual(["hold ₹10,000 over", "done Hold", "done Manager"]);

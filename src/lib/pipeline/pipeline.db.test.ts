@@ -15,7 +15,8 @@ afterAll(() => sql.end());
 
 const files = new Map<string, Uint8Array>();
 const store = async (path: string, file: Uint8Array) => void files.set(path, file);
-const pdf = async () => new Uint8Array(await readFile("public/samples/normal.pdf"));
+// One byte more than the sample, so that it counts as an upload and never uses the saved reading.
+const pdf = async () => new Uint8Array([...await readFile("public/samples/normal.pdf"), 10]);
 
 // What a correct reading of the sample looks like, with the date as it is printed.
 function correct(): ExtractedInvoice {

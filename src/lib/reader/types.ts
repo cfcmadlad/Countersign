@@ -21,6 +21,10 @@ export type ReadResult = {
   attempts: number;
 };
 
+/** The model name of a run that used a saved reading. Such a run is left out of the reading times. */
+export const SAVED_READING = "saved reading";
+export const SAVED_READING_SENTENCE = "AI reader busy. Used the reading of this sample saved on 30 December.";
+
 // The one interface between the app and any AI provider.
 /** "onRetry" is told before each new attempt, with its number and how many there can be. */
 export type InvoiceReader = (pages: PageImage[], onRetry?: (attempt: number, most: number) => Promise<unknown>) => Promise<ReadResult>;

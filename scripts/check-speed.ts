@@ -76,7 +76,7 @@ if (wants("--runs")) {
     select extract(epoch from sum(s.finished_at - s.started_at) filter (where stage <> 'read'))::float as ours,
            extract(epoch from sum(s.finished_at - s.started_at) filter (where stage = 'read'))::float as reading
     from run_stages s join runs r on r.id = s.run_id
-    where r.workspace_id is not null and r.ai_calls > 0 and s.attempt = 1 and r.decision is not null
+    where r.workspace_id is not null and r.ai_calls > 0 and r.model is distinct from 'saved reading' and s.attempt = 1 and r.decision is not null
     group by r.id, r.created_at order by r.created_at desc limit 5`;
   await sql.end();
   console.log(`Last ${runs.length} live runs. Ours: ${runs.map((r) => r.ours.toFixed(2)).join(", ")} s. Reading: ${runs.map((r) => r.reading.toFixed(1)).join(", ")} s`);

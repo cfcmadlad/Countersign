@@ -1,5 +1,6 @@
 import type { State } from "../components/icons.tsx";
 import type { RunView } from "./db/get-run.ts";
+import { SAVED_READING } from "./reader/types.ts";
 import { STAGE_RULES, STAGES, type StageId } from "./pipeline/stages.ts";
 import { tagFor } from "./rules/reason.ts";
 
@@ -9,6 +10,9 @@ type Run = Pick<RunView, "status" | "decision" | "isSample" | "assignedRole" | "
 const WORDS: Partial<Record<State, string>> = { hold: "On hold", rejected: "Rejected", done: "Done", running: "Running", stopped: "Stopped", todo: "Not started" };
 export const seconds = (ms: number) => (ms < 100 ? "< 0.1 s" : `${(ms / 1000).toFixed(1)} s`);
 export const isProblem = ({ result }: { result: string }) => result === "hold" || result === "reject";
+
+/** Whether the AI did not answer, and the saved reading of this sample was used. */
+export const usedSavedReading = ({ stages }: Pick<RunView, "stages">) => (stages.find((s) => s.stage === "read")?.outputs as { model?: string } | null)?.model === SAVED_READING;
 
 /** The nine stages as the strip shows them. There are always nine, so nothing moves when a result arrives. */
 export function stageViews(run: Run): StageView[] {
@@ -36,6 +40,7 @@ export function stageViews(run: Run): StageView[] {
     // An exact copy of an approved file ends here, before anything is read.
     if (id === "receive" && run.status === "done" && run.decision === "REJECT" && run.stages.length === 1) return show("rejected", "Same file");
     if (id === "inspect" && run.rules.some((rule) => rule.ruleId === "hidden-text" && isProblem(rule))) return show("done", "Hidden text");
+    if (id === "read" && usedSavedReading(run)) return show("done", "Saved reading");
     return show("done", stage?.finishedAt ? seconds(stage.finishedAt.getTime() - stage.startedAt.getTime()) : "");
   });
 }

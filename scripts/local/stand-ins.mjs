@@ -30,6 +30,7 @@ globalThis.fetch = async (input, init) => {
     return Response.json({ Key: file });
   }
   if (url.startsWith("https://generativelanguage.googleapis.com/")) {
+    if (process.env.AI_BUSY) return new Response("{}", { status: 503 }); // to see what a sample does then
     const sample = latest;
     await new Promise((done) => setTimeout(done, Number(process.env.READING_MS ?? 3000))); // time to look at the reading screen
     return Response.json({

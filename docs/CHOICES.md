@@ -132,3 +132,7 @@ comparing others. Technical reasons are in [DECISIONS.md](../DECISIONS.md).
 | 93 | The attack screen has a control for the cap next to the one for the tolerance | Only the tolerance, as planned | With today's cap a looser tolerance costs nothing more, so the tolerance alone would show no difference |
 | 94 | Bank details are replaced before the attack screen gets an order | Send the real ones | The rules only need to see that an account differs. The browser does not need the number |
 | 95 | Changing a choice after the first attack starts the next one | Wait for the button | A result next to other settings would be wrong |
+| 96 | A swapped word makes another item only when a word of the ordered name is also missing | Hold every added word | Suppliers add their own words and codes, and genuine invoices would be held |
+| 97 | Sample history shows "Sample" in place of its date | A label next to the date | The invoices were never received, and there is no room for both |
+| 98 | A saved reading is found by the hash of the file, in a list in the code | A flag sent with the sample button | A flag comes from the browser, and anyone could send it with another file |
+| 99 | When a sample's reading is given up after 30 s, the call that is running still counts toward the daily limit, and no other is made | Not count it | It was sent, so it uses up the free limit |

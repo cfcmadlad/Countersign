@@ -823,7 +823,7 @@ Copy this into docs/BUILD_PLAN.md without the last group, and tick each line wit
 | A1 Close the wrong approvals | Done |
 | A2 Say what the app does | Done |
 | A3 Rule stress test | Done |
-| A4 Speed and the busy AI | To do |
+| A4 Speed and the busy AI | In progress |
 | A5 Proforma invoices and credit notes | To do |
 | A6 Freeze again | To do |
 | B Second reader, on its own branch | To do |

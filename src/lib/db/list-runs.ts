@@ -1,3 +1,4 @@
+import { SAVED_READING } from "../reader/types.ts";
 import { resultOf } from "../rules/reason.ts";
 import type { Decision, Role, RuleResult } from "../rules/types.ts";
 import type { Db } from "./client.ts";
@@ -38,12 +39,12 @@ export async function getSummary(sql: Db, { workspaceId, role }: Viewer): Promis
       from runs r join invoices i on i.run_id = r.id
       where (r.workspace_id is null or r.workspace_id = ${workspaceId}::uuid) and i.currency is not null and r.status in ('done', 'waiting')
       group by i.currency order by i.currency`,
-    // Only this visitor's runs: the sample history was never read by the AI.
+    // Only this visitor's runs that the AI read. Not the sample history, and not a saved reading.
     sql<Pick<Summary, "medianMs">[]>`
       select percentile_cont(0.5) within group (order by ms)::int as median_ms from (
         select sum(extract(epoch from s.finished_at - s.started_at) * 1000) as ms
         from runs r join run_stages s on s.run_id = r.id
-        where r.workspace_id = ${workspaceId}::uuid and r.decision is not null and r.ai_calls > 0 group by r.id) t`,
+        where r.workspace_id = ${workspaceId}::uuid and r.decision is not null and r.ai_calls > 0 and r.model is distinct from ${SAVED_READING} group by r.id) t`,
   ]);
   return { ...counts!, ...time!, amounts };
 }

@@ -2,9 +2,9 @@ import { StateIcon, type State } from "@/components/icons";
 import type { RunView } from "@/lib/db/get-run";
 import { nearOf } from "@/lib/marks";
 import { STAGE_RULES, STAGES, type StageId } from "@/lib/pipeline/stages";
-import type { ExtractedInvoice } from "@/lib/reader/types";
+import { SAVED_READING_SENTENCE, type ExtractedInvoice } from "@/lib/reader/types";
 import { reasonFor, resultOf } from "@/lib/rules/reason";
-import { seconds } from "@/lib/stage-view";
+import { seconds, usedSavedReading } from "@/lib/stage-view";
 import { Heading } from "./evidence";
 import { AllChecks, ScanNote, StageSection, Value } from "./run-state";
 
@@ -39,6 +39,7 @@ export function FieldsTab({ run }: { run: RunView }) {
   return (
     <>
       <Heading>8 key fields</Heading>
+      {usedSavedReading(run) && <p>{SAVED_READING_SENTENCE}</p>}
       {fields && !run.isSample && <ScanNote />}
       <dl aria-busy={!fields && run.status === "running"}>{KEY.map(([key, label, width]) => show(key, label, width))}</dl>
       {fields && (

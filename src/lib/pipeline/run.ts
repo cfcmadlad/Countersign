@@ -4,7 +4,8 @@ import { linkPo, linkVendor, saveFields } from "../db/save-invoice.ts";
 import { PublicError } from "../errors.ts";
 import { inspectPdf } from "../pdf/inspect.ts";
 import { checkSource } from "../reader/check-source.ts";
-import { ReaderError, type ExtractedInvoice, type InvoiceReader } from "../reader/types.ts";
+import { savedReading } from "../reader/saved-readings.ts";
+import { ReaderError, SAVED_READING, SAVED_READING_SENTENCE, type ExtractedInvoice, type InvoiceReader } from "../reader/types.ts";
 import { decide } from "../rules/decide.ts";
 import { toFacts } from "../rules/facts.ts";
 import type { RuleInput } from "../rules/types.ts";
@@ -12,16 +13,18 @@ import { failRun } from "./receive.ts";
 import { stageRunner, STAGE_RULES, summarise, type StageId } from "./stages.ts";
 
 const MAX_PAGES = 5;
+const GIVES_UP_MS = 30_000; // only for our own samples, which have a saved reading
 
 export type PipelineTools = {
   sql: Db;
   loadFile: (path: string) => Promise<Uint8Array>;
   read: InvoiceReader;
   today: () => string;
+  givesUpMs?: number;
 };
 
 /** Takes a received run to its decision. Repeating it is safe, and never reads the same invoice twice. "file" saves a download right after the upload. */
-export async function runPipeline({ sql, loadFile, read, today }: PipelineTools, runId: string, attempt: number, file?: Uint8Array) {
+export async function runPipeline({ sql, loadFile, read, today, givesUpMs = GIVES_UP_MS }: PipelineTools, runId: string, attempt: number, file?: Uint8Array) {
   const stages = stageRunner(sql, runId, attempt);
   const stage = stages.run;
   /** The rules of one stage, run in memory. The decision loads everything again under its locks. */
@@ -31,8 +34,8 @@ export async function runPipeline({ sql, loadFile, read, today }: PipelineTools,
   };
 
   try {
-    const [saved] = await sql<(Omit<Preview, "fields"> & { filePath: string; fields: ExtractedInvoice | null })[]>`
-      select r.file_path, r.workspace_id, r.created_at, r.hidden_text, r.vendor_id, r.vendor_matched_by, r.po_id, r.po_matched_by, i.fields
+    const [saved] = await sql<(Omit<Preview, "fields"> & { filePath: string; fileHash: string; fields: ExtractedInvoice | null })[]>`
+      select r.file_path, r.file_hash, r.workspace_id, r.created_at, r.hidden_text, r.vendor_id, r.vendor_matched_by, r.po_id, r.po_matched_by, i.fields
       from runs r left join invoices i on i.run_id = r.id where r.id = ${runId}`;
     let { fields, hiddenText } = saved!;
     if (!fields) {
@@ -46,11 +49,10 @@ export async function runPipeline({ sql, loadFile, read, today }: PipelineTools,
       });
 
       fields = await stage("read", { sent: "Page images only", pages: document.images.length }, async () => {
-        await checkDailyLimit(sql);
-        const result = await read(document.images, (next, most) => sql`
-          update run_stages set summary = ${`Reader busy, attempt ${next} of ${most}`} where run_id = ${runId} and stage = 'read' and attempt = ${attempt}`).catch(async (error) => {
-          if (error instanceof ReaderError) await sql`update runs set ai_calls = ai_calls + ${error.attempts} where id = ${runId}`;
-          throw error;
+        const fallback = savedReading(saved!.fileHash);
+        const result = await readLive({ sql, read, givesUpMs: fallback && givesUpMs }, document.images, runId, attempt).catch((error) => {
+          if (!fallback || !(error instanceof PublicError)) throw error;
+          return { invoice: fallback, model: SAVED_READING, inputTokens: 0, outputTokens: 0, attempts: 0 }; // the failed calls are counted
         });
         const { attempts, model, inputTokens, outputTokens } = result;
         await sql`
@@ -60,7 +62,7 @@ export async function runPipeline({ sql, loadFile, read, today }: PipelineTools,
         await saveFields(sql, runId, invoice);
         const items = `${invoice.lineItems.length} ${invoice.lineItems.length === 1 ? "line" : "lines"}`;
         return {
-          summary: `${items} read. ${source.sentence}`,
+          summary: model === SAVED_READING ? SAVED_READING_SENTENCE : `${items} read. ${source.sentence}`,
           outputs: { model, calls: attempts, inputTokens, outputTokens, ...source },
           value: invoice,
         };
@@ -95,6 +97,31 @@ export async function runPipeline({ sql, loadFile, read, today }: PipelineTools,
     await stages.record("act", { decision }, recorded, { assignedRole });
   } catch (error) {
     await failRun(sql, runId, error);
+  }
+}
+
+/** Asks the AI, and counts every failed call. "givesUpMs" ends the wait for a slow answer, and then no further call is made. */
+async function readLive({ sql, read, givesUpMs }: Pick<PipelineTools, "sql" | "read"> & { givesUpMs: number | null }, images: Parameters<InvoiceReader>[0], runId: string, attempt: number) {
+  await checkDailyLimit(sql);
+  let calls = 1;
+  let timer: NodeJS.Timeout | undefined;
+  const tooLate = new ReaderError("unavailable", "No answer from the AI reader in time. Try again.");
+  let gaveUp = false;
+  const answer = read(images, async (next, most) => {
+    if (gaveUp) throw tooLate;
+    calls = next;
+    await sql`update run_stages set summary = ${`Reader busy, attempt ${next} of ${most}`} where run_id = ${runId} and stage = 'read' and attempt = ${attempt}`;
+  });
+  const limit = new Promise<never>((_, reject) => {
+    if (givesUpMs !== null) timer = setTimeout(() => { gaveUp = true; tooLate.attempts = calls; reject(tooLate); }, givesUpMs);
+  });
+  try {
+    return await Promise.race([answer, limit]);
+  } catch (error) {
+    if (error instanceof ReaderError) await sql`update runs set ai_calls = ai_calls + ${error.attempts} where id = ${runId}`;
+    throw error;
+  } finally {
+    clearTimeout(timer);
   }
 }
 

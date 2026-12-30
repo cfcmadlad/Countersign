@@ -71,6 +71,10 @@ Version 6 has shorter sentences and the same conditions. Version 7 closes the wr
 - **Stages 4 to 7 show their checks early. Stage 8 loads everything and runs all rules again** with the order locked. Only
   stage 8 decides.
 - **All inputs of the rules come in one statement**, so they are also from one moment.
+- **When the AI does not answer, our own eight samples use a saved reading.** Only after every try has failed, after 30 seconds, or when
+  the daily limit is used up. It is a real AI reading of the same file, saved on 30 December. The file is recognised by its SHA-256, never
+  by its name, so an upload cannot get one. The page says so, the model is "saved reading", and all 16 rules still run on it. These
+  runs are left out of the reading times and of every accuracy number.
 - **When the AI is busy we try again after 1, 2, 4 and 8 seconds**, and the page says which attempt it is. When a limit is
   reached, we wait as long as the service asks, up to 30 seconds.
 - **One query at a time per database connection.** The Supabase pooler lost replies when a connection sent several at once.

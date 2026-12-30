@@ -18,7 +18,7 @@ import { resultOf } from "@/lib/rules/reason";
 import { currentRole } from "@/lib/server/role";
 import { db } from "@/lib/server/tools";
 import { currentWorkspace } from "@/lib/server/workspace";
-import { stageViews, type StageView } from "@/lib/stage-view";
+import { stageViews, usedSavedReading, type StageView } from "@/lib/stage-view";
 
 export default async function InvoicePage({ params }: PageProps<"/runs/[id]">) {
   const [run, role] = await Promise.all([getRun(db(), (await params).id, await currentWorkspace()), currentRole()]);
@@ -59,7 +59,7 @@ export default async function InvoicePage({ params }: PageProps<"/runs/[id]">) {
               <div className="text-right text-sm leading-normal whitespace-nowrap text-soft max-sm:hidden">
                 {working && reading?.status === "running" ? <ReadingClock startedAt={reading.startedAt.getTime()} now={run.now.getTime()} usualMs={run.usualReadingMs} /> : (
                   <>
-                    {run.readingMs > 0 && <p>Reading <b className="font-semibold text-ink">{(run.readingMs / 1000).toFixed(1)} s</b></p>}
+                    {run.readingMs > 0 && !usedSavedReading(run) && <p>Reading <b className="font-semibold text-ink">{(run.readingMs / 1000).toFixed(1)} s</b></p>}
                     {!working && run.readingMs > 0 && <p>Checks <b className="font-semibold text-ink">{(run.checksMs / 1000).toFixed(1)} s</b></p>}
                   </>
                 )}

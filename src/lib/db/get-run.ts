@@ -1,5 +1,5 @@
 import type { StageId } from "../pipeline/stages.ts";
-import type { ExtractedInvoice } from "../reader/types.ts";
+import { SAVED_READING, type ExtractedInvoice } from "../reader/types.ts";
 import type { DuplicateMatch } from "../rules/duplicates.ts";
 import type { PoScore } from "../rules/match.ts";
 import { toFacts } from "../rules/facts.ts";
@@ -54,7 +54,7 @@ export async function getRun(sql: Db, id: string, workspaceId: string | null): P
              case when r.status = 'running' then (
                select case when count(*) >= 3 then percentile_cont(0.5) within group (order by ms)::int end from (
                  select extract(epoch from finished_at - started_at) * 1000 as ms from run_stages
-                 where stage = 'read' and status = 'done' order by finished_at desc limit 50) l) end as usual_reading_ms,
+                 where stage = 'read' and status = 'done' and outputs->>'model' is distinct from ${SAVED_READING} order by finished_at desc limit 50) l) end as usual_reading_ms,
              (select company_name from settings order by version desc limit 1),
              r.status = 'running' and coalesce(t.last_change, r.created_at) < now() - interval '3 minutes' as stalled
       from runs r left join invoices i on i.run_id = r.id left join vendors v on v.id = r.vendor_id left join purchase_orders p on p.id = r.po_id
