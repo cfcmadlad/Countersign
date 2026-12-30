@@ -80,7 +80,9 @@ asked about before the units, because money is the bigger question. The rules ar
    noticed when a rule stopped recording its numbers, or when a person was allowed to accept a hold that nobody may accept.
    Changes to text alone are not made, because the wording is fixed by the examples.
 
-The changes that still go unnoticed cannot change a decision:
+   On 30 December, with rules version 6 and more code, it was 1,619 of 1,762 (91.9%), see `evaluation/results/freeze.json`.
+
+The changes to version 3 that went unnoticed could not change a decision. We have not gone through all 143 of version 6:
 
 | Where | Change | Why it is harmless |
 |---|---|---|
@@ -148,6 +150,7 @@ because the free AI is limited and often busy. The automatic checks cover the sa
 | 29 Dec 2026 | Main page queries with 20,000 invoices | Local database, 15 times each | Medians: dashboard numbers 20 ms, list 3.6, search 3.9, one invoice 6.7, orders 5.7. `EXPLAIN ANALYZE` shows the list uses its index: 0.4 ms |
 | 29 Dec 2026 | Lighthouse on a simulated phone, performance / accessibility | Live URL | Home 94 / 100, orders 98 / 100, invoice page **88 before, 97 after** loading the PDF viewer only when needed |
 | 30 Dec 2026 | Our own steps, without the AI, after step 8 | Live URL, 5 runs | Middle 1.21 s, slowest 1.97 s. Reading in the same runs: 3.3, 3.5, 6.4, 9.6 and 11.0 s |
+| 30 Dec 2026 | Inspecting the PDF: a count per colour value in place of lists that are sorted, and the picture read without a copy | Developer's PC, 8 samples | Middle per sample 154 to 431 ms before, 87 to 252 ms after, same output to the byte. **On the live server no gain was measured**: middle 429 and 469 ms |
 | 30 Dec 2026 | Database statements for one approved run | Test | 88 before, 39 after |
 
 We set no target for the whole run, because most of it is the free AI service. What we measured: one page took from 2 to 14

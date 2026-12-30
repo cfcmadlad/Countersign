@@ -127,7 +127,7 @@ comparing others. Technical reasons are in [DECISIONS.md](../DECISIONS.md).
 | 88 | When the same amount is printed twice, the one next to its label is marked | Mark every place | One box says where the problem is |
 | 89 | The line above the decision buttons shows only when something is behind them | Always show it | On a large window it would divide a sheet that has room for everything |
 | 90 | The screen checks use the real app with stand-ins for storage and AI | Test pictures of the screens | The checks follow the same path as a visitor, without using the AI limit |
-| 91 | A wait that the AI service asks for is followed up to 30 seconds. A longer one ends the run and shows the minutes | Always wait, or never | The server has three minutes for the whole run |
+| 91 | When an AI limit is reached, the wait that the service asks for is followed, up to 30 seconds. When it is only busy, we try again after 1, 2, 4 and 8 seconds | Follow every wait | "Busy" always asks for 30 seconds, but the next call was answered within seconds. Waiting made one reading 69 s |
 | 92 | The page count is shown while reading, not "page 1 of 2" | Show a page number | All pages go to the AI in one call, so there is no current page |
 | 93 | The attack screen has a control for the cap next to the one for the tolerance | Only the tolerance, as planned | With today's cap a looser tolerance costs nothing more, so the tolerance alone would show no difference |
 | 94 | Bank details are replaced before the attack screen gets an order | Send the real ones | The rules only need to see that an account differs. The browser does not need the number |

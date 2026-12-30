@@ -14,8 +14,8 @@
 | UI, parts A to D | Done |
 | 7 Plain wording on every screen | Done, `38fbf8e` |
 | 8 Speed, and an honest wait | Done, `c0ef04e` |
-| 9 "Rob this company" | Done |
-| Freeze | To do |
+| 9 "Rob this company" | Done, `15be120` |
+| Freeze | Done, code commit `415771d` |
 | 31 December, sealed tests | To do |
 
 ## Starting numbers, before any fix
@@ -93,6 +93,11 @@ Reading took 3.3 to 11.0 s in those runs. "Before" is from after step 6 and the 
 before they reach the browser. On PO-1043, 5,000 attempts take 1.6 to 2 s on the laptop. With today's policy the most that got
 past was ₹5,911.63, close to the ₹5,902 of the small version in the plan. With 0% tolerance it was ₹12, with 5% and a cap of
 ₹20,000 it was ₹23,608.31. The cap needs its own control: with 5% and today's cap the result stays at ₹5,907.76. AI calls: 0.
+
+**Freeze.** Results are in [EVALUATION.md](EVALUATION.md). The first live round showed that following the service's "try again
+in 30 s" made three readings 35 to 69 s long. That part of step 8 was changed: a limit is still followed, "busy" is tried
+again after 1, 2, 4 and 8 s. The slowest reading was then 10.5 s. PDF inspection was made faster on the laptop, with no
+gain measured live. Unused files are gone: FRIEND.md, components.json and the package lucide-react. AI calls: about 50.
 
 ## The plan
 

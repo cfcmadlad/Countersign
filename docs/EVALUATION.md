@@ -1,8 +1,43 @@
 # Evaluation
 
-**Not finished.** 10 of the 22 planned documents have been run. The 12 that matter most, six photographed prints and
-six invoices made by someone else, are still to come. Until then there is **no result about wrong approvals on unseen
-invoices**, and this page does not claim one.
+**Not finished.** The practice samples, four FATURA pages and four real invoices for tuning have been run. The invoices we
+didn't write are still sealed. Until they are run there is **no result about wrong approvals on unseen invoices**, and this
+page does not claim one.
+
+## Freeze of 30 December 2026
+
+Code commit: `415771d`, rules version 6. Summary: `evaluation/results/freeze.json`.
+
+We froze again because the first freeze, `0e6d6fe`, had real mistakes. A review found wrong approvals, among them a changed
+bank code and padded line amounts. Those are fixed, along with genuine invoices that were held, checks on the AI's
+values, all wording, and speed.
+
+| Check | Result |
+|---|---|
+| Unit tests, database tests | 372 and 43 passed |
+| Screen checks, `npm run check:ui` | All passed |
+| Mutation test on the rules | 1,619 of 1,762 changes noticed, 91.9%. Without `reason.ts`, which only makes the short texts: 95.1% |
+| Eight practice samples, once | 8 of 8 decisions as expected, 193 of 204 fields exact |
+| Every sample twice on the live link, each time as a new visitor | 16 of 16 as expected |
+
+- The first mutation run noticed 90.8%. We added 18 tests and ran it again. No rule was changed. We have not
+  examined each of the 143 changes that still go unnoticed, so we don't claim that all are harmless.
+- The 11 fields that differ: nine item names of the long invoice include the small print under them, a letter O in the copied
+  invoice number was read as a zero, and an empty tax was read as 0.00. None changed a decision.
+
+| Sample, live | Decision, both times | Reading | Our own time |
+|---|---|---|---|
+| Matches its order | Approved | 7.2 and 7.1 s | 2.1 and 1.2 s |
+| Third bill on one order | On hold | 5.4 and 5.7 s | 1.6 and 1.0 s |
+| Scanned copy | Rejected | 5.1 and 5.7 s | 1.3 and 0.8 s |
+| Monthly bill | Approved | 2.3 and 8.7 s | 0.6 and 0.8 s |
+| New bank account | On hold | 2.3 and 2.3 s | 0.7 and 1.4 s |
+| No order number | On hold | 2.5 and 2.7 s | 0.6 and 0.7 s |
+| Long invoice | Approved | 5.4 and 10.5 s | 1.3 and 0.8 s |
+| Dollar invoice | Approved | 6.0 and 2.9 s | 0.5 and 0.5 s |
+
+An earlier set of 16 on the same day, on `0695663`, had the same decisions, but three readings took 35, 38 and 69 s. The AI
+service answered "busy, try again in 30 s" and we waited that long. We now try again after 1, 2, 4 and 8 s.
 
 ## How it works
 
@@ -17,9 +52,9 @@ invoices**, and this page does not claim one.
 | Practice | 6 | Us, the samples in the app | Yes, the only group | Done |
 | FATURA, reading only | 4 | A public dataset, four different templates | No | Done |
 | Photos | 6 | Us, printed, damaged and photographed | No | Waiting for the photos |
-| Friend | 6 | Someone who does not know the rules, answers sealed | No | Waiting for the PDFs |
+| Invoices we didn't write | Sealed | A separate AI session, real shops in Portugal, and a public set | No | 31 December |
 
-## Results
+## Results of the first freeze
 
 Date: 29 December 2026. Model: `gemini-3.5-flash-lite`. Commit: `0e6d6fe`. Full output: `evaluation/results`.
 
@@ -68,7 +103,7 @@ An earlier version of the check wrongly held 1 of the 11.
 
 ## Failures and corrections
 
-- **Wrong decisions: none so far. Wrong fields: none so far.**
+- **Wrong decisions on these samples: none so far.** Wrong fields: see the freeze above.
 - The first practice run on this day reported 18 wrong fields. All 18 were right: the AI wrote `60,000.00`, and our
   *scoring* did not ignore the commas. The scoring was fixed, and practice was run again. The app itself was not changed.
 - In a trial before the freeze, the AI read a capital I in an invoice number as a 1 (`1I8` as `118`). The duplicate
@@ -76,9 +111,8 @@ An earlier version of the check wrongly held 1 of the 11.
 
 ## How sure can we be?
 
-Only an invoice that should *not* be approved can be wrongly approved. If 8 of the 12 unseen invoices are like that,
-zero wrong approvals would show only that the true rate is probably **below about 31%** (95% confidence). Twelve
-documents can find a serious problem. They cannot prove safety. That takes a few hundred real invoices from the buyer.
+Only an invoice that should *not* be approved can be wrongly approved. A handful of unseen invoices can find a serious
+problem. They cannot prove safety. That takes a few hundred real invoices from the buyer.
 
 ## If an accounts person has 15 minutes
 
