@@ -794,20 +794,20 @@ Copy this into docs/BUILD_PLAN.md without the last group, and tick each line wit
 | Zamp asks for | State |
 |---|---|
 | Real input, real output, runs live on a link | Met |
-| Live view showing each stage as it runs | Met. Steps 5 and 8 make it steady and clear |
-| Dashboard with history, status and outputs | Met in part. Step 6 adds the reason and amounts |
-| Intuitive, well-designed interface | Steps 5 to 7 |
+| Live view showing each stage as it runs | Met. `check:ui`: the stages stay still, and the page shows seconds and attempts |
+| Dashboard with history, status and outputs | Met. Each row has the reason and the amount |
+| Intuitive, well-designed interface | Built as approved, and checked by `check:ui`. No user has tested it |
 | Clean PDFs and scans | Met |
-| Different layouts | Step 4 |
-| Itemised or bundled lines | Step 2, point 8 |
-| Tax separate or inside the price | Step 2, point 8 |
+| Different layouts | Met: four layouts in the samples, four FATURA templates |
+| Itemised or bundled lines | Met: one sum for the whole order is held and says so |
+| Tax separate or inside the price | Met: prices with GST are held and say so |
 | Order number given, or only implied | Met: the poor scan |
 | Missing number, date or total | Met: held, and a person can type it in |
-| Approved vendors, order amounts, tolerance, duplicates | Met. Step 1 closes the gaps |
+| Approved vendors, order amounts, tolerance, duplicates | Met. `wrong-approvals.test.ts` covers the gaps found |
 | One order split over several invoices, amounts close but not exact | Met: PO-1042 |
-| Clear, reasoned decision with everything in between visible | Met. Step 7 makes it plain |
+| Clear, reasoned decision with everything in between visible | Met |
 | 2 to 4 edge cases that aren't trivial | Met: four |
-| Assumptions written down | Met: README. Say there that invoices arrive by email in real life, and that we start from the PDF |
+| Assumptions written down | Met: README |
 | Know why each tool is there | Met: DECISIONS.md |
-| Runs without breaking in the interview | Freeze check, and the same samples again on the day |
+| Runs without breaking in the interview | 16 of 16 live runs at the freeze. Run `npm run check:samples` again on the day |
 | No Zamp or Pace tools | Met |

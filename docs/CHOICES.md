@@ -34,8 +34,8 @@ comparing others. Technical reasons are in [DECISIONS.md](../DECISIONS.md).
 |---|---|---|---|
 | 13 | Rounding allowance of 1.00 in either currency | Exact match; one allowance per currency | Indian invoices are often rounded to the rupee. It is generous in dollars |
 | 14 | Match score: items 40, amount 25, currency 20, date 15 | Equal weights | Items say most about which order it is. The score only sorts the choices |
-| 15 | 20 runs per visitor and 400 AI calls a day | Use the full 500 free calls | Leaves some for the demo. The limits are stored now and enforced in phase 2 |
-| 16 | Run-time target of 10 seconds | Not weighed | Reading took 3 to 5 seconds in the first test |
+| 15 | 20 runs per visitor and 400 AI calls a day | Use the full 500 free calls | Leaves some for the demo. The limits are stored with the settings. "Reset" starts a new count per visitor, so the shared limit is the real one |
+| 16 | **Dropped on 30 December.** Run-time target of 10 seconds. Now only our own steps have a limit | Not weighed | Most of the time is the free AI service, which we don't control |
 | 31 | A billed item matches an order line when more than half of its words are in it | Half or more; exact text; ask the AI | "Monthly security guard service" shares exactly half its words with "Monthly housekeeping service" |
 | 32 | A final "s" is ignored when comparing words | Compare words exactly | "Housings" and "housing" are the same item |
 | 33 | If a vague description fits two order lines equally, the cheaper one is used | The first one; ask a person | "Box" must not be paid at the price of the large box without a question |

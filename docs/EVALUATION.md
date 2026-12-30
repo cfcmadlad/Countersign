@@ -49,7 +49,8 @@ service answered "busy, try again in 30 s" and we waited that long. We now try a
 
 | Group | Documents | Who made them | May we tune on them? | Status |
 |---|---|---|---|---|
-| Practice | 6 | Us, the samples in the app | Yes, the only group | Done |
+| Practice | 8, first 6 | Us, the samples in the app | Yes | Done |
+| Real, for tuning | 4 | Real shops in Portugal, CC BY 4.0. Reading only | Yes | Done, 73 of 88 fields right after one change to the AI instructions |
 | FATURA, reading only | 4 | A public dataset, four different templates | No | Done |
 | Photos | 6 | Us, printed, damaged and photographed | No | Waiting for the photos |
 | Invoices we didn't write | Sealed | A separate AI session, real shops in Portugal, and a public set | No | 31 December |

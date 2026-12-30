@@ -53,7 +53,12 @@ Every line is now compared with the order's items, prices and quantities, and ta
 
 Units are now added up per order line across approved invoices. Before, 440 housings and then 360 more could both be
 approved against 440 ordered, if the order total had room. Held invoices use nothing up. The order balance is
-asked about before the units, because money is the bigger question. The rules are frozen at this version.
+asked about before the units, because money is the bigger question.
+
+## What versions 4 to 6 changed
+
+Version 4 holds eight kinds of invoice that were wrongly approved. Version 5 lets genuine invoices pass that were held.
+Version 6 has shorter sentences and the same conditions. It is the frozen one. [RULES.md](docs/RULES.md) lists each change.
 
 ## From upload to decision
 
@@ -61,9 +66,13 @@ asked about before the units, because money is the bigger question. The rules ar
   the database. The page listens to those writes, and also asks every 5 seconds in case the live connection is blocked.
 - **`after()` is best effort.** If the server stops half-way, "Try again" continues from what was saved. An invoice that
   was read is not read again.
-- **The AI is checked against the file.** For 8 key fields, the characters it says it copied must be in the PDF's own text.
-  If not, the field is marked unclear and a person looks. A scan has no text, so we say "not available", never "passed".
-- **Stages 4 to 7 show their checks early. Stage 8 runs all of them again** with the order locked. Only stage 8 decides.
+- **The AI is checked against the file.** For 8 key fields, the characters it says it copied must be in the PDF's own text,
+  and the value must follow from those characters. If not, the field is marked unclear and a person looks. A scan has no text, so we say "not available", never "passed".
+- **Stages 4 to 7 show their checks early. Stage 8 loads everything and runs all rules again** with the order locked. Only
+  stage 8 decides.
+- **All inputs of the rules come in one statement**, so they are also from one moment.
+- **When the AI is busy we try again after 1, 2, 4 and 8 seconds**, and the page says which attempt it is. When a limit is
+  reached, we wait as long as the service asks, up to 30 seconds.
 - **One query at a time per database connection.** The Supabase pooler lost replies when a connection sent several at once.
   All connections then hung, and the page stayed on "Working". In a test with 84 small jobs, 5 finished before and 84 after.
 
@@ -128,10 +137,17 @@ TypeScript is 6.0, not 7, because the current lint tools do not support 7.
 The browser's built-in viewer cannot mark a word. Ours draws the page with PDF.js, which we already use, and marks the text the
 AI says it copied. In a scan there is no text to search, so the page is shown without a mark and the app says so.
 
+## An attacker of our own
+
+"Rob this company" imports the real rules and tries dishonest invoices against them, in the visitor's browser. It costs no AI
+call and writes nothing. It keeps the attempts that got the most money through and changes those again. The random seed is
+fixed, so the same choice gives the same result. It tests the rules only: not reading, not hidden text, not deliveries.
+
 ## Browser tests run by hand
 
 `npm run test:live` clicks through every sample in a real browser with the real AI. It is not part of the automatic checks,
-because the free AI is limited and often busy. The automatic checks cover the same decisions without the AI.
+because the free AI is limited and often busy. The automatic checks cover the same decisions without the AI. `npm run check:ui`
+checks the screens the same way on GitHub. `npm run check:samples` sends every sample twice to the live link.
 
 ## Measurements
 
@@ -151,10 +167,14 @@ because the free AI is limited and often busy. The automatic checks cover the sa
 | 29 Dec 2026 | Lighthouse on a simulated phone, performance / accessibility | Live URL | Home 94 / 100, orders 98 / 100, invoice page **88 before, 97 after** loading the PDF viewer only when needed |
 | 30 Dec 2026 | Our own steps, without the AI, after step 8 | Live URL, 5 runs | Middle 1.21 s, slowest 1.97 s. Reading in the same runs: 3.3, 3.5, 6.4, 9.6 and 11.0 s |
 | 30 Dec 2026 | Inspecting the PDF: a count per colour value in place of lists that are sorted, and the picture read without a copy | Developer's PC, 8 samples | Middle per sample 154 to 431 ms before, 87 to 252 ms after, same output to the byte. **On the live server no gain was measured**: middle 429 and 469 ms |
+| 30 Dec 2026 | Every sample twice, after the freeze | Live URL, 16 runs | All as expected. Our own steps: middle 0.85 s, slowest 2.1 s. Reading: 2.3 to 10.5 s |
+| 30 Dec 2026 | The same, while we still waited the 30 s that a busy AI asks for | Live URL, 16 runs | All as expected, but three readings took 35, 38 and 69 s |
+| 30 Dec 2026 | Lighthouse on a simulated phone, performance | Live URL | Home 96, orders 98, invoice page 95 |
+| 30 Dec 2026 | 5,000 attacks on PO-1043 | Developer's PC, in the browser | 1.6 to 2 s, limit 3 s |
 | 30 Dec 2026 | Database statements for one approved run | Test | 88 before, 39 after |
 
 We set no target for the whole run, because most of it is the free AI service. What we measured: one page took from 2 to 14
-seconds to read, and a long invoice 9 to 12. Our own steps have a limit: middle 1.5 seconds, slowest 2.5. The shorter answer
+seconds to read, and a long invoice 5 to 12. A busy service adds its waits. Our own steps have a limit: middle 1.5 seconds, slowest 2.5. The shorter answer
 helps, but we cannot remove the queue of a free service.
 
 The first 4 readings gave no hidden text to the AI. The last 3 were compared field by field and were identical and correct.

@@ -1,6 +1,6 @@
 # The rules
 
-**Version 5, 30 December 2026.** Versions 1 to 3 and what changed are at the end. A rule changes only if it gives a wrong decision. Other ideas
+**Version 6, 30 December 2026.** Earlier versions and what changed are at the end. A rule changes only if it gives a wrong decision. Other ideas
 go into [LATER.md](LATER.md).
 
 The code is [src/lib/rules/rules.ts](../src/lib/rules/rules.ts), in this order.
@@ -106,6 +106,7 @@ read on 29 December 2026. This is a list of what we check, not tax advice.
 | 1 to 3 | 29 December 2026 | First rules, then nine wrong decisions corrected, then a running count of units per order line |
 | 4 | 30 December 2026 | Eight kinds of invoice that were approved are now held: ₹1 added to each of many cheap lines, a new bank code without an account number, a regular bill with ₹0.50 more or no period or a period outside the order, one shared word taken for the same item, 2% extra on fewer units past the ₹5,000 cap, and invisible text below 3 points. The tests are in [wrong-approvals.test.ts](../src/lib/rules/wrong-approvals.test.ts) |
 | 5 | 30 December 2026 | Genuine invoices that were held now pass: two GST rates, the supplier's own codes in item names, no unit price, "Tax: 0.00" without a subtotal, and pale copy marks. With a valid GSTIN, 05/12/2026 is read as 5 December. Lump sums and prices with GST are still held, and now say so. The tests are in [genuine-invoices.test.ts](../src/lib/rules/genuine-invoices.test.ts) |
+| 6 | 30 December 2026 | Shorter sentences only. No condition and no number changed. The new texts are in [WORDING.md](WORDING.md). This version is frozen |
 
 Item names: a billed line is an ordered item when all three are true. At least 75% of the ordered words are there, or more
 than half of the billed words are in the order. At least two words are shared, or one if the ordered name has only one word.

@@ -59,6 +59,8 @@ or hidden text. It is the most it found, not a proven maximum. Goods billed but 
 | [CHOICES.md](docs/CHOICES.md) | Smaller choices that were not in the brief |
 | [PLAN.md](docs/PLAN.md) | Full process map and data model |
 | [BUILD_PLAN.md](docs/BUILD_PLAN.md) | The last round of work, step by step, with speed limits |
+| [WORDING.md](docs/WORDING.md) | Texts that changed on 30 December |
+| [LATER.md](docs/LATER.md) | Ideas that wait |
 
 ## Run it
 
@@ -95,8 +97,10 @@ refuses to run against anything but localhost:
 ## Assumptions
 
 - Every company, invoice, tax number and bank account here is made up. The buyer is one company in Karnataka, India.
-- GST is 18% on every Indian order, and a foreign vendor charges none.
+- In real life invoices arrive by email. We start from the PDF.
+- GST is 18% on Indian orders unless an order line says otherwise, such as 5% on solar goods. A foreign vendor charges none.
 - An order may be exceeded by 2%, but never by more than ₹5,000. Quantities have no allowance.
+- A visitor can send 20 invoices a day. "Reset" starts a new workspace and with it a new count, so the real limit is the shared one: 400 AI calls a day.
 - **Use made-up invoices only.** The AI is on a free plan, where Google may use what is sent. A real buyer needs a paid plan.
 - The role switch and the private workspace are for the demo. They are not a login and not security.
 
@@ -108,7 +112,9 @@ refuses to run against anything but localhost:
 | We do not check that the invoice is addressed to us, or that the invoice date is inside the order period. A printed service period is checked | Read the buyer's name and GSTIN, and add two rules |
 | A vendor name that differs from the owner of the GSTIN is not flagged | Compare the names when a vendor is found by tax ID |
 | PDFs with owner restrictions are refused, even though they open normally | A PDF library that can open them without the owner password |
-| The AI service is free, and often busy. A run can take 3 to 20 seconds | A paid plan |
+| The AI service is free, and often busy. In the last 16 live runs, reading took 2.3 to 10.5 seconds and our own steps 0.5 to 2.1 | A paid plan |
+| "Powered by TCPDF", which a common PDF program adds as invisible text, holds the invoice for a manager | Allow that phrase, like the copy marks on GST invoices |
+| One invoice per file. No credit notes, and no invoice for two orders | Split the file, and match each line to its own order |
 | In a scan, a clear but wrong reading cannot be checked against the file's own text | A second reading with another model, and only where the two differ a person looks |
 
 ## What I would build next

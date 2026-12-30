@@ -1,5 +1,7 @@
 # Countersign
 
+**The rules and code are frozen since 30 December 2026. Change code only if the live site is broken or the user asks.**
+
 A web app that takes an invoice PDF and decides: approve, hold or reject. The AI only copies what is printed.
 Fixed rules decide. A person answers a hold, and then every rule runs again.
 
@@ -32,8 +34,8 @@ Fixed rules decide. A person answers a hold, and then every rule runs again.
 
 | What | Limit |
 |---|---|
-| Database statements for one approved run | 45 (from step 8) |
-| Our own time per run, without the AI | Middle 1.5 s, slowest 2.5 s (from step 8) |
+| Database statements for one approved run | 45 |
+| Our own time per run, without the AI | Middle 1.5 s, slowest 2.5 s |
 | Successful AI calls | 1 per invoice, 0 after an answer, 0 for an exact copy |
 | Home, orders and run page, warm | Whole reply 0.4 s, first byte 0.2 s (middle of 10) |
 | JavaScript on the home page, compressed | 160 KB |

@@ -1,6 +1,7 @@
 # Countersign: plan
 
-Status: approved on 29 December 2026. This is the original design. The last round of work is in [BUILD_PLAN.md](BUILD_PLAN.md).
+Status: approved on 29 December 2026. This is the original design, kept as it was apart from the status of its
+steps. What changed since is in [BUILD_PLAN.md](BUILD_PLAN.md) and [DECISIONS.md](../DECISIONS.md).
 
 ## 1. Process map
 
@@ -113,11 +114,10 @@ Changed on 29 December 2026. The aim is depth: "Countersign never approves money
 | 1b Fix the rules | The nine review cases pass, rules are compared with outside sources, property and mutation tests run | 29 Dec |
 | 2 Normal case | Tables exist in Supabase. A PDF goes from upload to decision on the live link | Done 29 Dec |
 | 3 Dashboard, edge cases, review | History and filters, four edge cases, answer and resume | Done 29 Dec |
-| 4 Evaluation and demo | 22 documents, reported in EVALUATION.md. Video | 10 of 22 done. Photos, invoices we didn't write, and video: 31 Dec |
+| 4 Evaluation and demo | Reported in EVALUATION.md. Video | Practice, FATURA and four real invoices done. Rules frozen on 30 Dec. Invoices we didn't write, and video: 31 Dec |
 
 The result in step 4 is stated with its uncertainty. Only an invoice that should not be approved can be wrongly
-approved. If 8 of the 12 unseen invoices are like that, zero wrong approvals shows only that the true rate is
-probably below about 31%.
+approved, so a small unseen set can find a serious problem but cannot prove safety.
 
 1 January is spare. Cut: quality screen, exports, passcode reset, stored email drafts, vendor page, mobile polish
 beyond readable. If time still runs short, cut the FATURA group, then more mutation testing.
