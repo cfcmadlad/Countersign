@@ -1,0 +1,97 @@
+{
+ "set": "invoicelm",
+ "readingsCommit": "bfe56a5",
+ "right": 221,
+ "of": 226,
+ "perField": {
+  "invoiceNumber": [
+   10,
+   10
+  ],
+  "invoiceDate": [
+   10,
+   10
+  ],
+  "vendorTaxId": [
+   8,
+   10
+  ],
+  "taxableValue": [
+   10,
+   10
+  ],
+  "cgst": [
+   10,
+   10
+  ],
+  "sgst": [
+   10,
+   10
+  ],
+  "igst": [
+   10,
+   10
+  ],
+  "total": [
+   10,
+   10
+  ],
+  "number of lines": [
+   10,
+   10
+  ],
+  "line description": [
+   31,
+   34
+  ],
+  "line quantity": [
+   34,
+   34
+  ],
+  "line unitPrice": [
+   34,
+   34
+  ],
+  "line amount": [
+   34,
+   34
+  ]
+ },
+ "wrong": [
+  {
+   "document": "sample-1950.jpg",
+   "field": "vendorTaxId",
+   "printed": "09OCNCO2832F1ZT",
+   "read": "09OCNCO2832F12T",
+   "markedUnclear": false
+  },
+  {
+   "document": "sample-1950.jpg",
+   "field": "line 1 description",
+   "printed": "Cement OPC 53 Grade 50kg",
+   "read": "Cement OPC 53 Grade 50kg\n1 BAG x 449.65\nHSN 2523 GST 28%",
+   "markedUnclear": false
+  },
+  {
+   "document": "sample-1950.jpg",
+   "field": "line 2 description",
+   "printed": "Copper Wire 1.5 sq mm 90m",
+   "read": "Copper Wire 1.5 sq mm 90m\n10 COIL x 1,449.07\nHSN 8544 GST 18%",
+   "markedUnclear": false
+  },
+  {
+   "document": "sample-1950.jpg",
+   "field": "line 3 description",
+   "printed": "Freight Charges (GTA)",
+   "read": "Freight Charges (GTA)\n1 TRIP x 16,292.60\nHSN 996511 GST 5%",
+   "markedUnclear": false
+  },
+  {
+   "document": "sample-401.jpg",
+   "field": "vendorTaxId",
+   "printed": "27YEDCI6984B1ZK",
+   "read": "27YEDC16984B1ZK",
+   "markedUnclear": true
+  }
+ ]
+}

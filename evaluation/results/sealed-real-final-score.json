@@ -1,0 +1,233 @@
+{
+ "set": "real-final",
+ "readingsCommit": "bfe56a5",
+ "right": 119,
+ "of": 144,
+ "perField": {
+  "invoiceNumber": [
+   6,
+   8
+  ],
+  "invoiceDate": [
+   8,
+   8
+  ],
+  "vendorTaxId": [
+   6,
+   8
+  ],
+  "currency": [
+   7,
+   8
+  ],
+  "taxableValue": [
+   8,
+   8
+  ],
+  "otherTax": [
+   8,
+   8
+  ],
+  "total": [
+   8,
+   8
+  ],
+  "number of lines": [
+   8,
+   8
+  ],
+  "line description": [
+   3,
+   20
+  ],
+  "line quantity": [
+   20,
+   20
+  ],
+  "line unitPrice": [
+   18,
+   20
+  ],
+  "line amount": [
+   19,
+   20
+  ]
+ },
+ "wrong": [
+  {
+   "document": "botaminuto.pdf",
+   "field": "invoiceNumber",
+   "printed": "FTR 6/18255",
+   "read": "FTRO 6/18255",
+   "markedUnclear": true
+  },
+  {
+   "document": "botaminuto.pdf",
+   "field": "line 1 description",
+   "printed": "CHAVE PALHETAO CSL / CI-4G ou CI-14G",
+   "read": "CHAVE PALHETAO CSL / CI-4G ou CI-14G\n559",
+   "markedUnclear": false
+  },
+  {
+   "document": "botaminuto.pdf",
+   "field": "line 2 description",
+   "printed": "CHAVE TELESCOPICA",
+   "read": "CHAVE TELESCOPICA CS4T / CI-12TG (UMA)\n818",
+   "markedUnclear": false
+  },
+  {
+   "document": "botaminuto.pdf",
+   "field": "line 3 description",
+   "printed": "CHAVE PLANA UL050 / U-5D",
+   "read": "CHAVE PLANA UL050 / U-5D\n172",
+   "markedUnclear": false
+  },
+  {
+   "document": "botaminuto.pdf",
+   "field": "line 4 description",
+   "printed": "ARGOLA METAL (100 UND) LC70M",
+   "read": "ARGOLA METAL (100 UND), LC70M\n286",
+   "markedUnclear": false
+  },
+  {
+   "document": "botaminuto.pdf",
+   "field": "line 5 description",
+   "printed": "CHAVE 4 ENT TEICOCIL 9098",
+   "read": "CHAVE 4 ENT TEICOCIL 9098\n717",
+   "markedUnclear": false
+  },
+  {
+   "document": "carvalho-batista.pdf",
+   "field": "line 3 description",
+   "printed": "Eixo Alemao Bts 75",
+   "read": "Eixo Alemão Bts 75",
+   "markedUnclear": false
+  },
+  {
+   "document": "area-infinitas.pdf",
+   "field": "invoiceNumber",
+   "printed": "VD123706854",
+   "read": "VD123706054",
+   "markedUnclear": false
+  },
+  {
+   "document": "area-infinitas.pdf",
+   "field": "vendorTaxId",
+   "printed": "502580097",
+   "read": "502560097",
+   "markedUnclear": false
+  },
+  {
+   "document": "area-infinitas.pdf",
+   "field": "line 1 description",
+   "printed": "INGMAR cand.pe branco",
+   "read": "INGNAR cand. pe. branco 64329",
+   "markedUnclear": false
+  },
+  {
+   "document": "area-infinitas.pdf",
+   "field": "line 1 unitPrice",
+   "printed": null,
+   "read": "206.10",
+   "markedUnclear": false
+  },
+  {
+   "document": "radio-popular.pdf",
+   "field": "line 1 description",
+   "printed": "AQUEC ELECTRONIA DF-150M6-7 1500W",
+   "read": "AQUEC ELECTRONIA DF-150M6-7 1500W 146",
+   "markedUnclear": false
+  },
+  {
+   "document": "radio-popular.pdf",
+   "field": "line 2 description",
+   "printed": "AQUEC ELECTRONIA DF-150M6-7 1500W",
+   "read": "AQUEC ELECTRONIA DF-150M6-7 1500W 146",
+   "markedUnclear": false
+  },
+  {
+   "document": "fnac.pdf",
+   "field": "currency",
+   "printed": "EUR",
+   "read": null,
+   "markedUnclear": false
+  },
+  {
+   "document": "fnac.pdf",
+   "field": "line 1 description",
+   "printed": "MS SURFACE GO TYPE C",
+   "read": "0889842289343 - 1104\n  I1 MS SURFACE GO TYPE C",
+   "markedUnclear": false
+  },
+  {
+   "document": "fnac.pdf",
+   "field": "line 1 unitPrice",
+   "printed": null,
+   "read": "129.99",
+   "markedUnclear": false
+  },
+  {
+   "document": "fnac.pdf",
+   "field": "line 1 amount",
+   "printed": "129.99",
+   "read": "105.68",
+   "markedUnclear": false
+  },
+  {
+   "document": "worten.pdf",
+   "field": "vendorTaxId",
+   "printed": "503630330",
+   "read": "PT503630330",
+   "markedUnclear": false
+  },
+  {
+   "document": "worten.pdf",
+   "field": "line 1 description",
+   "printed": "GRELHADOR DE PLACAS FLAMA",
+   "read": "5601545049056 GRELHADOR DE PLACAS FLAMA",
+   "markedUnclear": false
+  },
+  {
+   "document": "worten.pdf",
+   "field": "line 2 description",
+   "printed": "LIQUID.R.HOBBS DESIRE 1899",
+   "read": "4008496816804 LIQUID.R.HOBBS DESIRE 1899",
+   "markedUnclear": false
+  },
+  {
+   "document": "worten.pdf",
+   "field": "line 3 description",
+   "printed": "FERRO VAPOR FLAMA 2400W 53",
+   "read": "5601545005342 FERRO VAPOR FLAMA 2400W 53",
+   "markedUnclear": false
+  },
+  {
+   "document": "worten.pdf",
+   "field": "line 4 description",
+   "printed": "TV LED LG 49 49UJ620V UH",
+   "read": "8806084877666 TV LED LG 49 49UJ620V UH",
+   "markedUnclear": false
+  },
+  {
+   "document": "security-center.pdf",
+   "field": "line 1 description",
+   "printed": "CHAVE PONTOS MC14R",
+   "read": "CHAVE PONTOS MC14R\n1699",
+   "markedUnclear": false
+  },
+  {
+   "document": "security-center.pdf",
+   "field": "line 2 description",
+   "printed": "CHAVE PLANA CS206 / CI-DL",
+   "read": "CHAVE PLANA CS206 / CI-DL\n62",
+   "markedUnclear": false
+  },
+  {
+   "document": "security-center.pdf",
+   "field": "line 3 description",
+   "printed": "CHAVE PLANA UL050 / U-5D",
+   "read": "CHAVE PLANA UL050 / U-5D\n172",
+   "markedUnclear": false
+  }
+ ]
+}

@@ -17,7 +17,7 @@ These ideas do not fix a wrong decision, so they wait.
 
 - No credit notes, several invoices in one file, or one invoice for two orders. No user accounts.
 - "Copper wire" written as "CU WIRE" stays on hold. Only a person can know that it is the same.
-- The mutation test leaves 143 of 1,762 changes unnoticed. We have not examined each.
+- The mutation test leaves 176 of 1,980 changes unnoticed. We have not examined each.
 
 - Hidden text that crosses a table line or a picture is missed, because the line itself makes that spot look printed.
 - Units per approved invoice are stored, but nobody records deliveries, so goods that never arrived cannot be noticed.

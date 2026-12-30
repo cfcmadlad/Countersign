@@ -1,8 +1,39 @@
 # Evaluation
 
-**Not finished.** The practice samples, four FATURA pages and four real invoices for tuning have been run. The invoices we
-didn't write are still sealed. Until they are run there is **no result about wrong approvals on unseen invoices**, and this
-page does not claim one.
+**Not finished.** The two sealed reading sets were run once on 30 December, see below. The sealed set for decisions has not been
+run. Until then there is **no result about wrong approvals on unseen invoices**, and this page does not claim one.
+
+## Sealed reading sets, 30 December 2026
+
+App code: the third freeze, `3134710`. The readings were committed as `77cf28a` before any answer was opened. Nothing was fixed
+afterwards. These sets test reading only: their vendors and orders are not in our lists, so no decision was made.
+
+| Field | 8 real receipts and invoices from Portugal | 10 made-up Indian GST invoices |
+|---|---|---|
+| Invoice number | 6 of 8 | 10 of 10 |
+| Invoice date | 8 of 8 | 10 of 10 |
+| Supplier tax ID | 6 of 8 | 8 of 10 |
+| Currency | 7 of 8 | Not in the answers |
+| Value before tax | 8 of 8 | 10 of 10 |
+| Taxes | 8 of 8 | 30 of 30 |
+| Total | 8 of 8 | 10 of 10 |
+| Number of lines | 8 of 8 | 10 of 10 |
+| Line description | 3 of 20 | 31 of 34 |
+| Line quantity, unit price, amount | 57 of 60 | 102 of 102 |
+| **All** | **119 of 144** | **221 of 226** |
+
+- **Every total, tax, date and value before tax was right.** Tax IDs and invoice numbers were not.
+- **The worst mistake: two wrong digits that were not marked as unclear.** On one faded receipt the AI read tax ID 502560097 for
+  502580097, and invoice number VD123706054 for VD123706854.
+- Two Indian tax IDs were misread: a Z as 2, and an I as 1. Both misreadings fail the app's check of the GSTIN format.
+- The other differences in key fields: FTRO for FTR in an invoice number, marked unclear. "PT" in front of a tax ID. A currency left empty.
+- Of the 20 wrong descriptions, 17 contain the whole expected text and add an item code or a second line. The other three are
+  one misread name (INGNAR for INGMAR), one added comma, and one accent that the answer leaves out. The score stays as it is.
+- One picture, sample-1217, was sent twice, because the AI did not answer the first time.
+- We tested reading on 8 real documents from Portugal, none of them Indian. We have no decisions on real customer invoices.
+
+Every difference is in `evaluation/results/sealed-real-final-score.json` and `sealed-invoicelm-score.json`. The scripts are
+`scripts/read-sealed.ts` and `scripts/score-sealed.ts`.
 
 ## Third freeze, 30 December 2026, afternoon
 
@@ -74,7 +105,9 @@ service answered "busy, try again in 30 s" and we waited that long. We now try a
 | Real, for tuning | 4 | Real shops in Portugal, CC BY 4.0. Reading only | Yes | Done, 73 of 88 fields right after one change to the AI instructions |
 | FATURA, reading only | 4 | A public dataset, four different templates | No | Done |
 | Photos | 6 | Us, printed, damaged and photographed | No | Waiting for the photos |
-| Invoices we didn't write | Sealed | A separate AI session, real shops in Portugal, and a public set | No | 31 December |
+| Real receipts and invoices, reading only | 8 | Real shops in Portugal, CC BY 4.0 | No | Done, 119 of 144 fields right |
+| InvoiceLM, reading only | 10 | A public made-up Indian GST set, CC BY 4.0 | No | Done, 221 of 226 fields right |
+| Decisions on invoices we didn't write | 8 | A separate AI session | No | Not run |
 
 ## Results of the first freeze
 
@@ -145,3 +178,9 @@ See [evaluation/AP-PERSON.md](../evaluation/AP-PERSON.md) for three tasks and a 
 FATURA: "FATURA: A Multi-Layout Invoice Image Dataset for Document Analysis and Understanding",
 [Zenodo 10371464](https://zenodo.org/records/10371464), licence CC BY 4.0. We put four of its images into PDF files and
 changed nothing else.
+
+Real receipts: Francisco Cruz and Mauro Castelli, "Dataset of invoices and receipts including annotation of relevant fields",
+[Zenodo 6371710](https://zenodo.org/records/6371710), licence CC BY 4.0. Cropped, made smaller, personal details covered.
+
+InvoiceLM: "indian-gst-invoices" by Divya52, [Hugging Face](https://huggingface.co/datasets/Divya52/indian-gst-invoices), licence
+CC BY 4.0. Each picture was put on one PDF page.

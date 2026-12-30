@@ -118,7 +118,7 @@ refuses to run against anything but localhost:
 | "Powered by TCPDF", which a common PDF program adds as invisible text, holds the invoice for a manager | Allow that phrase, like the copy marks on GST invoices |
 | The title of the document is not read, so a proforma invoice, quotation or credit note with a positive total is treated as an invoice | Read the title too. We built it and took it out again on 30 December, because the AI then wrote other fields differently |
 | One invoice per file. No credit notes, and no invoice for two orders | Split the file, and match each line to its own order |
-| In a scan, a clear but wrong reading cannot be checked against the file's own text | A second reading with another model, and only where the two differ a person looks |
+| In a scan, a clear but wrong reading cannot be checked against the file's own text. In 18 unseen scans every total was right, but on one faded receipt the AI misread a tax ID and an invoice number without marking them | A second reading with another model, and only where the two differ a person looks |
 
 ## What I would build next
 
@@ -135,5 +135,9 @@ Four pages in `evaluation/fatura` come from [FATURA](https://zenodo.org/records/
 The four real invoices in `evaluation/real-tuning` come from Francisco Cruz and Mauro Castelli,
 [Dataset of invoices and receipts including annotation of relevant fields](https://zenodo.org/records/6371710), 2022,
 licence CC BY 4.0. They were cropped and made smaller, and personal details are covered.
+
+The sealed reading test used eight more documents from that dataset, and ten made-up invoices from
+[indian-gst-invoices](https://huggingface.co/datasets/Divya52/indian-gst-invoices) by Divya52, licence CC BY 4.0. They are not in
+this repository. Results: [EVALUATION.md](docs/EVALUATION.md).
 
 GST codes and rates on the samples: [docs/HSN.md](docs/HSN.md).

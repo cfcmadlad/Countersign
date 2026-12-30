@@ -16,7 +16,9 @@
 | 8 Speed, and an honest wait | Done, `c0ef04e` |
 | 9 "Rule stress test" | Done, `15be120` |
 | Freeze | Done, code commit `415771d` |
-| 31 December, sealed tests | To do |
+| Sealed reading sets | Done on 30 December, readings `77cf28a` |
+| Sealed decision set (antigravity) | To do. The files and the hash are missing |
+| Photos | To do. No photos yet |
 
 ## Starting numbers, before any fix
 
@@ -880,6 +882,10 @@ plan says to undo when any other field changes. So a proforma invoice with a pos
 AI calls: 11. One fix from this step stays: `npm run evaluate` never uses a saved reading, so it can't count as an answer of the AI.
 
 **A6.** All results are in [EVALUATION.md](EVALUATION.md). One approval, one hold and one answer were also done by hand as a new visitor.
+
+**Sealed reading sets, run a day early.** Eight real documents: 119 of 144 fields right. Ten InvoiceLM pictures: 221 of 226. Every
+total, tax and date was right. One receipt had two wrong digits that were not marked as unclear. Nothing was changed because of it.
+The decision set was not in `D:\Countersign-sealed`, so there is still no result about wrong approvals on unseen invoices.
 
 ### The prompt of Round 2
 
