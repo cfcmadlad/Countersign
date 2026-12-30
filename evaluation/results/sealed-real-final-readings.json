@@ -1,0 +1,2696 @@
+{
+ "set": "real-final",
+ "date": "2026-12-30T07:39:38.767Z",
+ "model": "gemini-3.5-flash-lite",
+ "commit": "bfe56a5",
+ "documents": {
+  "botaminuto.pdf": {
+   "kind": "scan",
+   "pageCount": 1,
+   "attempts": 1,
+   "seconds": 3.8,
+   "read": {
+    "vendorName": {
+     "value": "botaminuto AMOREIRAS",
+     "source": "botaminuto\nAMOREIRAS",
+     "page": 1,
+     "unclear": false
+    },
+    "vendorTaxId": {
+     "value": "506175502",
+     "source": "NIPC 506175502",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceNumber": {
+     "value": "FTRO 6/18255",
+     "source": "FTR 6/18255",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceDate": {
+     "value": "2018-11-22",
+     "source": "2018-11-22",
+     "page": 1,
+     "unclear": false
+    },
+    "servicePeriodStart": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "servicePeriodEnd": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "poReference": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "currency": {
+     "value": "EUR",
+     "source": "EURO",
+     "page": 1,
+     "unclear": false
+    },
+    "taxableValue": {
+     "value": "51.71",
+     "source": "51.71",
+     "page": 1,
+     "unclear": false
+    },
+    "cgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "sgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "igst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "otherTax": {
+     "value": "11.89",
+     "source": "11.89",
+     "page": 1,
+     "unclear": false
+    },
+    "total": {
+     "value": "63.60",
+     "source": "63.60",
+     "page": 1,
+     "unclear": false
+    },
+    "bankAccountNumber": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "bankCode": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "lineItems": [
+     {
+      "description": {
+       "value": "CHAVE PALHETAO CSL / CI-4G ou CI-14G\n559",
+       "source": "CHAVE PALHETAO CSL / CI-4G ou CI-14G\n559",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1.00",
+       "source": "1.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "14.200",
+       "source": "14.200",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "14.20",
+       "source": "14.20",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "CHAVE TELESCOPICA CS4T / CI-12TG (UMA)\n818",
+       "source": "CHAVE TELESCOPICA CS4T / CI-12TG (UMA)\n818",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1.00",
+       "source": "1.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "19.400",
+       "source": "19.400",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "19.40",
+       "source": "19.40",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "CHAVE PLANA UL050 / U-5D\n172",
+       "source": "CHAVE PLANA UL050 / U-5D\n172",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "2.00",
+       "source": "2.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "2.400",
+       "source": "2.400",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "4.80",
+       "source": "4.80",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "ARGOLA METAL (100 UND), LC70M\n286",
+       "source": "ARGOLA METAL (100 UND), LC70M\n286",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "2.00",
+       "source": "2.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "0.400",
+       "source": "0.400",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "0.80",
+       "source": "0.80",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "CHAVE 4 ENT TEICOCIL 9098\n717",
+       "source": "CHAVE 4 ENT TEICOCIL 9098\n717",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "2.00",
+       "source": "2.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "12.200",
+       "source": "12.200",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "24.40",
+       "source": "24.40",
+       "page": 1,
+       "unclear": false
+      }
+     }
+    ]
+   },
+   "used": {
+    "vendorName": {
+     "value": "botaminuto AMOREIRAS",
+     "source": "botaminuto\nAMOREIRAS",
+     "page": 1,
+     "unclear": false
+    },
+    "vendorTaxId": {
+     "value": "506175502",
+     "source": "NIPC 506175502",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceNumber": {
+     "value": "FTRO 6/18255",
+     "source": "FTR 6/18255",
+     "page": 1,
+     "unclear": true
+    },
+    "invoiceDate": {
+     "value": "2018-11-22",
+     "source": "2018-11-22",
+     "page": 1,
+     "unclear": false
+    },
+    "servicePeriodStart": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "servicePeriodEnd": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "poReference": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "currency": {
+     "value": "EUR",
+     "source": "EURO",
+     "page": 1,
+     "unclear": false
+    },
+    "taxableValue": {
+     "value": "51.71",
+     "source": "51.71",
+     "page": 1,
+     "unclear": false
+    },
+    "cgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "sgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "igst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "otherTax": {
+     "value": "11.89",
+     "source": "11.89",
+     "page": 1,
+     "unclear": false
+    },
+    "total": {
+     "value": "63.60",
+     "source": "63.60",
+     "page": 1,
+     "unclear": false
+    },
+    "bankAccountNumber": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "bankCode": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "lineItems": [
+     {
+      "description": {
+       "value": "CHAVE PALHETAO CSL / CI-4G ou CI-14G\n559",
+       "source": "CHAVE PALHETAO CSL / CI-4G ou CI-14G\n559",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1.00",
+       "source": "1.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "14.200",
+       "source": "14.200",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "14.20",
+       "source": "14.20",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "CHAVE TELESCOPICA CS4T / CI-12TG (UMA)\n818",
+       "source": "CHAVE TELESCOPICA CS4T / CI-12TG (UMA)\n818",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1.00",
+       "source": "1.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "19.400",
+       "source": "19.400",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "19.40",
+       "source": "19.40",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "CHAVE PLANA UL050 / U-5D\n172",
+       "source": "CHAVE PLANA UL050 / U-5D\n172",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "2.00",
+       "source": "2.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "2.400",
+       "source": "2.400",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "4.80",
+       "source": "4.80",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "ARGOLA METAL (100 UND), LC70M\n286",
+       "source": "ARGOLA METAL (100 UND), LC70M\n286",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "2.00",
+       "source": "2.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "0.400",
+       "source": "0.400",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "0.80",
+       "source": "0.80",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "CHAVE 4 ENT TEICOCIL 9098\n717",
+       "source": "CHAVE 4 ENT TEICOCIL 9098\n717",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "2.00",
+       "source": "2.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "12.200",
+       "source": "12.200",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "24.40",
+       "source": "24.40",
+       "page": 1,
+       "unclear": false
+      }
+     }
+    ]
+   }
+  },
+  "carvalho-batista.pdf": {
+   "kind": "scan",
+   "pageCount": 1,
+   "attempts": 1,
+   "seconds": 9.2,
+   "read": {
+    "vendorName": {
+     "value": "Carvalho, Batista, lda.",
+     "source": "Carvalho, Batista, lda.",
+     "page": 1,
+     "unclear": false
+    },
+    "vendorTaxId": {
+     "value": "500537380",
+     "source": "500537380",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceNumber": {
+     "value": "FT 2019A17/679",
+     "source": "FT 2019A17/679",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceDate": {
+     "value": "2019-01-30",
+     "source": "2019-01-30",
+     "page": 1,
+     "unclear": false
+    },
+    "servicePeriodStart": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "servicePeriodEnd": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "poReference": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "currency": {
+     "value": "EUR",
+     "source": "EURO",
+     "page": 1,
+     "unclear": false
+    },
+    "taxableValue": {
+     "value": "145.67",
+     "source": "145.67",
+     "page": 1,
+     "unclear": false
+    },
+    "cgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "sgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "igst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "otherTax": {
+     "value": "33.50",
+     "source": "33,50",
+     "page": 1,
+     "unclear": false
+    },
+    "total": {
+     "value": "179.17",
+     "source": "179,17",
+     "page": 1,
+     "unclear": false
+    },
+    "bankAccountNumber": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "bankCode": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "lineItems": [
+     {
+      "description": {
+       "value": "Mola Dorma BTS 65 EN3",
+       "source": "Mola Dorma BTS 65 EN3",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1.00",
+       "source": "1.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "122.5",
+       "source": "122.5",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "122.5",
+       "source": "122.5",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Tampa Mola Pavi. Dorma",
+       "source": "Tampa Mola Pavi. Dorma",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1.00",
+       "source": "1.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "14.19",
+       "source": "14.19",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "14.19",
+       "source": "14.19",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Eixo Alemão Bts 75",
+       "source": "Eixo Alemão Bts 75",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1.00",
+       "source": "1.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "8.94",
+       "source": "8.94",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "8.94",
+       "source": "8.94",
+       "page": 1,
+       "unclear": false
+      }
+     }
+    ]
+   },
+   "used": {
+    "vendorName": {
+     "value": "Carvalho, Batista, lda.",
+     "source": "Carvalho, Batista, lda.",
+     "page": 1,
+     "unclear": false
+    },
+    "vendorTaxId": {
+     "value": "500537380",
+     "source": "500537380",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceNumber": {
+     "value": "FT 2019A17/679",
+     "source": "FT 2019A17/679",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceDate": {
+     "value": "2019-01-30",
+     "source": "2019-01-30",
+     "page": 1,
+     "unclear": false
+    },
+    "servicePeriodStart": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "servicePeriodEnd": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "poReference": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "currency": {
+     "value": "EUR",
+     "source": "EURO",
+     "page": 1,
+     "unclear": false
+    },
+    "taxableValue": {
+     "value": "145.67",
+     "source": "145.67",
+     "page": 1,
+     "unclear": false
+    },
+    "cgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "sgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "igst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "otherTax": {
+     "value": "33.50",
+     "source": "33,50",
+     "page": 1,
+     "unclear": false
+    },
+    "total": {
+     "value": "179.17",
+     "source": "179,17",
+     "page": 1,
+     "unclear": false
+    },
+    "bankAccountNumber": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "bankCode": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "lineItems": [
+     {
+      "description": {
+       "value": "Mola Dorma BTS 65 EN3",
+       "source": "Mola Dorma BTS 65 EN3",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1.00",
+       "source": "1.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "122.5",
+       "source": "122.5",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "122.5",
+       "source": "122.5",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Tampa Mola Pavi. Dorma",
+       "source": "Tampa Mola Pavi. Dorma",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1.00",
+       "source": "1.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "14.19",
+       "source": "14.19",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "14.19",
+       "source": "14.19",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Eixo Alemão Bts 75",
+       "source": "Eixo Alemão Bts 75",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1.00",
+       "source": "1.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "8.94",
+       "source": "8.94",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "8.94",
+       "source": "8.94",
+       "page": 1,
+       "unclear": false
+      }
+     }
+    ]
+   }
+  },
+  "area-infinitas.pdf": {
+   "kind": "scan",
+   "pageCount": 1,
+   "attempts": 2,
+   "seconds": 15.6,
+   "read": {
+    "vendorName": {
+     "value": "Area Infinitas - Design de Interiores, S.A.",
+     "source": "Area Infinitas - Design de Interiores, S.A.",
+     "page": 1,
+     "unclear": false
+    },
+    "vendorTaxId": {
+     "value": "502560097",
+     "source": "502560097",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceNumber": {
+     "value": "VD123706054",
+     "source": "VD123706054",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceDate": {
+     "value": "2019-09-10",
+     "source": "2019-09-10 20:43",
+     "page": 1,
+     "unclear": false
+    },
+    "servicePeriodStart": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "servicePeriodEnd": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "poReference": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "currency": {
+     "value": "EUR",
+     "source": "EUR",
+     "page": 1,
+     "unclear": false
+    },
+    "taxableValue": {
+     "value": "167.56",
+     "source": "167.56",
+     "page": 1,
+     "unclear": false
+    },
+    "cgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "sgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "igst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "otherTax": {
+     "value": "38.54",
+     "source": "38,54",
+     "page": 1,
+     "unclear": false
+    },
+    "total": {
+     "value": "206.10",
+     "source": "206,10",
+     "page": 1,
+     "unclear": false
+    },
+    "bankAccountNumber": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "bankCode": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "lineItems": [
+     {
+      "description": {
+       "value": "INGNAR cand. pe. branco 64329",
+       "source": "INGNAR cand. pe. branco 64329",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1",
+       "source": "1",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "206.10",
+       "source": "206.10",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "206.10",
+       "source": "206.10",
+       "page": 1,
+       "unclear": false
+      }
+     }
+    ]
+   },
+   "used": {
+    "vendorName": {
+     "value": "Area Infinitas - Design de Interiores, S.A.",
+     "source": "Area Infinitas - Design de Interiores, S.A.",
+     "page": 1,
+     "unclear": false
+    },
+    "vendorTaxId": {
+     "value": "502560097",
+     "source": "502560097",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceNumber": {
+     "value": "VD123706054",
+     "source": "VD123706054",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceDate": {
+     "value": "2019-09-10",
+     "source": "2019-09-10 20:43",
+     "page": 1,
+     "unclear": false
+    },
+    "servicePeriodStart": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "servicePeriodEnd": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "poReference": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "currency": {
+     "value": "EUR",
+     "source": "EUR",
+     "page": 1,
+     "unclear": false
+    },
+    "taxableValue": {
+     "value": "167.56",
+     "source": "167.56",
+     "page": 1,
+     "unclear": false
+    },
+    "cgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "sgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "igst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "otherTax": {
+     "value": "38.54",
+     "source": "38,54",
+     "page": 1,
+     "unclear": false
+    },
+    "total": {
+     "value": "206.10",
+     "source": "206,10",
+     "page": 1,
+     "unclear": false
+    },
+    "bankAccountNumber": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "bankCode": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "lineItems": [
+     {
+      "description": {
+       "value": "INGNAR cand. pe. branco 64329",
+       "source": "INGNAR cand. pe. branco 64329",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1",
+       "source": "1",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "206.10",
+       "source": "206.10",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "206.10",
+       "source": "206.10",
+       "page": 1,
+       "unclear": false
+      }
+     }
+    ]
+   }
+  },
+  "erilar.pdf": {
+   "kind": "scan",
+   "pageCount": 1,
+   "attempts": 1,
+   "seconds": 10.6,
+   "read": {
+    "vendorName": {
+     "value": "ERILAR",
+     "source": "ERILAR",
+     "page": 1,
+     "unclear": false
+    },
+    "vendorTaxId": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "invoiceNumber": {
+     "value": "FR 1/1072",
+     "source": "FR 1/1072",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceDate": {
+     "value": "2018-12-06",
+     "source": "2018-12-06",
+     "page": 1,
+     "unclear": false
+    },
+    "servicePeriodStart": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "servicePeriodEnd": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "poReference": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "currency": {
+     "value": "EUR",
+     "source": "€",
+     "page": 1,
+     "unclear": false
+    },
+    "taxableValue": {
+     "value": "47.97",
+     "source": "47,97",
+     "page": 1,
+     "unclear": false
+    },
+    "cgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "sgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "igst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "otherTax": {
+     "value": "11.03",
+     "source": "11,03",
+     "page": 1,
+     "unclear": false
+    },
+    "total": {
+     "value": "59.00",
+     "source": "59,00 €",
+     "page": 1,
+     "unclear": false
+    },
+    "bankAccountNumber": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "bankCode": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "lineItems": [
+     {
+      "description": {
+       "value": "CALORIFICO OLEO\nORBEGOZO 2000W\nRF2000",
+       "source": "CALORIFICO OLEO\nORBEGOZO 2000W\nRF2000",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1",
+       "source": "1",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "59.00",
+       "source": "59.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "59.00",
+       "source": "59.00",
+       "page": 1,
+       "unclear": false
+      }
+     }
+    ]
+   },
+   "used": {
+    "vendorName": {
+     "value": "ERILAR",
+     "source": "ERILAR",
+     "page": 1,
+     "unclear": false
+    },
+    "vendorTaxId": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "invoiceNumber": {
+     "value": "FR 1/1072",
+     "source": "FR 1/1072",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceDate": {
+     "value": "2018-12-06",
+     "source": "2018-12-06",
+     "page": 1,
+     "unclear": false
+    },
+    "servicePeriodStart": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "servicePeriodEnd": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "poReference": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "currency": {
+     "value": "EUR",
+     "source": "€",
+     "page": 1,
+     "unclear": false
+    },
+    "taxableValue": {
+     "value": "47.97",
+     "source": "47,97",
+     "page": 1,
+     "unclear": false
+    },
+    "cgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "sgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "igst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "otherTax": {
+     "value": "11.03",
+     "source": "11,03",
+     "page": 1,
+     "unclear": false
+    },
+    "total": {
+     "value": "59.00",
+     "source": "59,00 €",
+     "page": 1,
+     "unclear": false
+    },
+    "bankAccountNumber": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "bankCode": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "lineItems": [
+     {
+      "description": {
+       "value": "CALORIFICO OLEO\nORBEGOZO 2000W\nRF2000",
+       "source": "CALORIFICO OLEO\nORBEGOZO 2000W\nRF2000",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1",
+       "source": "1",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "59.00",
+       "source": "59.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "59.00",
+       "source": "59.00",
+       "page": 1,
+       "unclear": false
+      }
+     }
+    ]
+   }
+  },
+  "radio-popular.pdf": {
+   "kind": "scan",
+   "pageCount": 1,
+   "attempts": 1,
+   "seconds": 3,
+   "read": {
+    "vendorName": {
+     "value": "RADIO POPULAR ELECTRODOMESTICOS S.A.",
+     "source": "RADIO POPULAR ELECTRODOMESTICOS S.A.",
+     "page": 1,
+     "unclear": false
+    },
+    "vendorTaxId": {
+     "value": "500674205",
+     "source": "Cnt.500674205",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceNumber": {
+     "value": "FS 1460A/189278",
+     "source": "FS 1460A/189278",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceDate": {
+     "value": "2018-11-07",
+     "source": "07/11/2018",
+     "page": 1,
+     "unclear": false
+    },
+    "servicePeriodStart": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "servicePeriodEnd": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "poReference": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "currency": {
+     "value": "EUR",
+     "source": "€",
+     "page": 1,
+     "unclear": false
+    },
+    "taxableValue": {
+     "value": "53.64",
+     "source": "53.64",
+     "page": 1,
+     "unclear": false
+    },
+    "cgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "sgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "igst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "otherTax": {
+     "value": "12.34",
+     "source": "12.34",
+     "page": 1,
+     "unclear": false
+    },
+    "total": {
+     "value": "65.98",
+     "source": "65.98",
+     "page": 1,
+     "unclear": false
+    },
+    "bankAccountNumber": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "bankCode": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "lineItems": [
+     {
+      "description": {
+       "value": "AQUEC ELECTRONIA DF-150M6-7 1500W 146",
+       "source": "AQUEC ELECTRONIA DF-150M6-7 1500W 146",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1.0",
+       "source": "1.0",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "32.99",
+       "source": "32.99",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "32.99",
+       "source": "32.99",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "AQUEC ELECTRONIA DF-150M6-7 1500W 146",
+       "source": "AQUEC ELECTRONIA DF-150M6-7 1500W 146",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1.0",
+       "source": "1.0",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "32.99",
+       "source": "32.99",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "32.99",
+       "source": "32.99",
+       "page": 1,
+       "unclear": false
+      }
+     }
+    ]
+   },
+   "used": {
+    "vendorName": {
+     "value": "RADIO POPULAR ELECTRODOMESTICOS S.A.",
+     "source": "RADIO POPULAR ELECTRODOMESTICOS S.A.",
+     "page": 1,
+     "unclear": false
+    },
+    "vendorTaxId": {
+     "value": "500674205",
+     "source": "Cnt.500674205",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceNumber": {
+     "value": "FS 1460A/189278",
+     "source": "FS 1460A/189278",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceDate": {
+     "value": "2018-11-07",
+     "source": "07/11/2018",
+     "page": 1,
+     "unclear": true
+    },
+    "servicePeriodStart": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "servicePeriodEnd": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "poReference": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "currency": {
+     "value": "EUR",
+     "source": "€",
+     "page": 1,
+     "unclear": false
+    },
+    "taxableValue": {
+     "value": "53.64",
+     "source": "53.64",
+     "page": 1,
+     "unclear": false
+    },
+    "cgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "sgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "igst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "otherTax": {
+     "value": "12.34",
+     "source": "12.34",
+     "page": 1,
+     "unclear": false
+    },
+    "total": {
+     "value": "65.98",
+     "source": "65.98",
+     "page": 1,
+     "unclear": false
+    },
+    "bankAccountNumber": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "bankCode": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "lineItems": [
+     {
+      "description": {
+       "value": "AQUEC ELECTRONIA DF-150M6-7 1500W 146",
+       "source": "AQUEC ELECTRONIA DF-150M6-7 1500W 146",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1.0",
+       "source": "1.0",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "32.99",
+       "source": "32.99",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "32.99",
+       "source": "32.99",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "AQUEC ELECTRONIA DF-150M6-7 1500W 146",
+       "source": "AQUEC ELECTRONIA DF-150M6-7 1500W 146",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1.0",
+       "source": "1.0",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "32.99",
+       "source": "32.99",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "32.99",
+       "source": "32.99",
+       "page": 1,
+       "unclear": false
+      }
+     }
+    ]
+   }
+  },
+  "fnac.pdf": {
+   "kind": "scan",
+   "pageCount": 1,
+   "attempts": 2,
+   "seconds": 16,
+   "read": {
+    "vendorName": {
+     "value": "FNAC PORTUGAL ACDLDMPT, Lda",
+     "source": "FNAC PORTUGAL\nACDLDMPT, Lda",
+     "page": 1,
+     "unclear": false
+    },
+    "vendorTaxId": {
+     "value": "503952230",
+     "source": "Contribuinte Nr 503 952 230",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceNumber": {
+     "value": "0010182019090000/016477",
+     "source": "No.0010182019090000/016477",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceDate": {
+     "value": "2019-09-15",
+     "source": "2019-09-15 21:06",
+     "page": 1,
+     "unclear": false
+    },
+    "servicePeriodStart": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "servicePeriodEnd": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "poReference": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "currency": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "taxableValue": {
+     "value": "105.68",
+     "source": "105,68",
+     "page": 1,
+     "unclear": false
+    },
+    "cgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "sgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "igst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "otherTax": {
+     "value": "24.31",
+     "source": "24,31",
+     "page": 1,
+     "unclear": false
+    },
+    "total": {
+     "value": "129.99",
+     "source": "129,99",
+     "page": 1,
+     "unclear": false
+    },
+    "bankAccountNumber": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "bankCode": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "lineItems": [
+     {
+      "description": {
+       "value": "0889842289343 - 1104\n  I1 MS SURFACE GO TYPE C",
+       "source": "0889842289343 - 1104\n  I1 MS SURFACE GO TYPE C",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1.00",
+       "source": "1.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "129.99",
+       "source": "129.99",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "105.68",
+       "source": "105.68",
+       "page": 1,
+       "unclear": false
+      }
+     }
+    ]
+   },
+   "used": {
+    "vendorName": {
+     "value": "FNAC PORTUGAL ACDLDMPT, Lda",
+     "source": "FNAC PORTUGAL\nACDLDMPT, Lda",
+     "page": 1,
+     "unclear": false
+    },
+    "vendorTaxId": {
+     "value": "503952230",
+     "source": "Contribuinte Nr 503 952 230",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceNumber": {
+     "value": "0010182019090000/016477",
+     "source": "No.0010182019090000/016477",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceDate": {
+     "value": "2019-09-15",
+     "source": "2019-09-15 21:06",
+     "page": 1,
+     "unclear": false
+    },
+    "servicePeriodStart": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "servicePeriodEnd": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "poReference": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "currency": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "taxableValue": {
+     "value": "105.68",
+     "source": "105,68",
+     "page": 1,
+     "unclear": false
+    },
+    "cgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "sgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "igst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "otherTax": {
+     "value": "24.31",
+     "source": "24,31",
+     "page": 1,
+     "unclear": false
+    },
+    "total": {
+     "value": "129.99",
+     "source": "129,99",
+     "page": 1,
+     "unclear": false
+    },
+    "bankAccountNumber": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "bankCode": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "lineItems": [
+     {
+      "description": {
+       "value": "0889842289343 - 1104\n  I1 MS SURFACE GO TYPE C",
+       "source": "0889842289343 - 1104\n  I1 MS SURFACE GO TYPE C",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1.00",
+       "source": "1.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "129.99",
+       "source": "129.99",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "105.68",
+       "source": "105.68",
+       "page": 1,
+       "unclear": false
+      }
+     }
+    ]
+   }
+  },
+  "worten.pdf": {
+   "kind": "scan",
+   "pageCount": 1,
+   "attempts": 1,
+   "seconds": 2.8,
+   "read": {
+    "vendorName": {
+     "value": "WORTEN Equipamentos para o Lar SA",
+     "source": "WORTEN Equipamentos para o Lar SA",
+     "page": 1,
+     "unclear": false
+    },
+    "vendorTaxId": {
+     "value": "PT503630330",
+     "source": "PT503630330",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceNumber": {
+     "value": "FT HRX005/000467",
+     "source": "FT HRX005/000467",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceDate": {
+     "value": "2017-12-02",
+     "source": "02/12/2017",
+     "page": 1,
+     "unclear": false
+    },
+    "servicePeriodStart": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "servicePeriodEnd": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "poReference": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "currency": {
+     "value": "EUR",
+     "source": "EUR",
+     "page": 1,
+     "unclear": false
+    },
+    "taxableValue": {
+     "value": "443.06",
+     "source": "443.06",
+     "page": 1,
+     "unclear": false
+    },
+    "cgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "sgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "igst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "otherTax": {
+     "value": "101.90",
+     "source": "101.90",
+     "page": 1,
+     "unclear": false
+    },
+    "total": {
+     "value": "544.96",
+     "source": "544.96",
+     "page": 1,
+     "unclear": false
+    },
+    "bankAccountNumber": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "bankCode": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "lineItems": [
+     {
+      "description": {
+       "value": "5601545049056 GRELHADOR DE PLACAS FLAMA",
+       "source": "5601545049056 GRELHADOR DE PLACAS FLAMA",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": null,
+       "source": null,
+       "page": null,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": null,
+       "source": null,
+       "page": null,
+       "unclear": false
+      },
+      "amount": {
+       "value": "34.99",
+       "source": "34.99",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "4008496816804 LIQUID.R.HOBBS DESIRE 1899",
+       "source": "4008496816804 LIQUID.R.HOBBS DESIRE 1899",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": null,
+       "source": null,
+       "page": null,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": null,
+       "source": null,
+       "page": null,
+       "unclear": false
+      },
+      "amount": {
+       "value": "44.99",
+       "source": "44.99",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "5601545005342 FERRO VAPOR FLAMA 2400W 53",
+       "source": "5601545005342 FERRO VAPOR FLAMA 2400W 53",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": null,
+       "source": null,
+       "page": null,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": null,
+       "source": null,
+       "page": null,
+       "unclear": false
+      },
+      "amount": {
+       "value": "24.99",
+       "source": "24.99",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "8806084877666 TV LED LG 49 49UJ620V UH",
+       "source": "8806084877666 TV LED LG 49 49UJ620V UH",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": null,
+       "source": null,
+       "page": null,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": null,
+       "source": null,
+       "page": null,
+       "unclear": false
+      },
+      "amount": {
+       "value": "439.99",
+       "source": "439.99",
+       "page": 1,
+       "unclear": false
+      }
+     }
+    ]
+   },
+   "used": {
+    "vendorName": {
+     "value": "WORTEN Equipamentos para o Lar SA",
+     "source": "WORTEN Equipamentos para o Lar SA",
+     "page": 1,
+     "unclear": false
+    },
+    "vendorTaxId": {
+     "value": "PT503630330",
+     "source": "PT503630330",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceNumber": {
+     "value": "FT HRX005/000467",
+     "source": "FT HRX005/000467",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceDate": {
+     "value": "2017-12-02",
+     "source": "02/12/2017",
+     "page": 1,
+     "unclear": true
+    },
+    "servicePeriodStart": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "servicePeriodEnd": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "poReference": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "currency": {
+     "value": "EUR",
+     "source": "EUR",
+     "page": 1,
+     "unclear": false
+    },
+    "taxableValue": {
+     "value": "443.06",
+     "source": "443.06",
+     "page": 1,
+     "unclear": false
+    },
+    "cgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "sgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "igst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "otherTax": {
+     "value": "101.90",
+     "source": "101.90",
+     "page": 1,
+     "unclear": false
+    },
+    "total": {
+     "value": "544.96",
+     "source": "544.96",
+     "page": 1,
+     "unclear": false
+    },
+    "bankAccountNumber": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "bankCode": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "lineItems": [
+     {
+      "description": {
+       "value": "5601545049056 GRELHADOR DE PLACAS FLAMA",
+       "source": "5601545049056 GRELHADOR DE PLACAS FLAMA",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": null,
+       "source": null,
+       "page": null,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": null,
+       "source": null,
+       "page": null,
+       "unclear": false
+      },
+      "amount": {
+       "value": "34.99",
+       "source": "34.99",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "4008496816804 LIQUID.R.HOBBS DESIRE 1899",
+       "source": "4008496816804 LIQUID.R.HOBBS DESIRE 1899",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": null,
+       "source": null,
+       "page": null,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": null,
+       "source": null,
+       "page": null,
+       "unclear": false
+      },
+      "amount": {
+       "value": "44.99",
+       "source": "44.99",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "5601545005342 FERRO VAPOR FLAMA 2400W 53",
+       "source": "5601545005342 FERRO VAPOR FLAMA 2400W 53",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": null,
+       "source": null,
+       "page": null,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": null,
+       "source": null,
+       "page": null,
+       "unclear": false
+      },
+      "amount": {
+       "value": "24.99",
+       "source": "24.99",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "8806084877666 TV LED LG 49 49UJ620V UH",
+       "source": "8806084877666 TV LED LG 49 49UJ620V UH",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": null,
+       "source": null,
+       "page": null,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": null,
+       "source": null,
+       "page": null,
+       "unclear": false
+      },
+      "amount": {
+       "value": "439.99",
+       "source": "439.99",
+       "page": 1,
+       "unclear": false
+      }
+     }
+    ]
+   }
+  },
+  "security-center.pdf": {
+   "kind": "scan",
+   "pageCount": 1,
+   "attempts": 1,
+   "seconds": 12.2,
+   "read": {
+    "vendorName": {
+     "value": "Consartes Rapidas Amoreiras, Lda",
+     "source": "Consartes Rapidas Amoreiras, Lda",
+     "page": 1,
+     "unclear": false
+    },
+    "vendorTaxId": {
+     "value": "506175502",
+     "source": "506175502",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceNumber": {
+     "value": "FTR 31/6397",
+     "source": "FTR 31/6397",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceDate": {
+     "value": "2019-11-05",
+     "source": "2019-11-05",
+     "page": 1,
+     "unclear": false
+    },
+    "servicePeriodStart": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "servicePeriodEnd": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "poReference": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "currency": {
+     "value": "EUR",
+     "source": "EURO",
+     "page": 1,
+     "unclear": false
+    },
+    "taxableValue": {
+     "value": "52.11",
+     "source": "52.11",
+     "page": 1,
+     "unclear": false
+    },
+    "cgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "sgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "igst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "otherTax": {
+     "value": "11.99",
+     "source": "11.99",
+     "page": 1,
+     "unclear": false
+    },
+    "total": {
+     "value": "64.10",
+     "source": "64.10",
+     "page": 1,
+     "unclear": false
+    },
+    "bankAccountNumber": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "bankCode": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "lineItems": [
+     {
+      "description": {
+       "value": "CHAVE PONTOS MC14R\n1699",
+       "source": "CHAVE PONTOS MC14R\n1699",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "3.00",
+       "source": "3.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "17.900",
+       "source": "17.900",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "53.70",
+       "source": "53.70",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "CHAVE PLANA CS206 / CI-DL\n62",
+       "source": "CHAVE PLANA CS206 / CI-DL\n62",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "3.00",
+       "source": "3.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "2.600",
+       "source": "2.600",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "7.80",
+       "source": "7.80",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "CHAVE PLANA UL050 / U-5D\n172",
+       "source": "CHAVE PLANA UL050 / U-5D\n172",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1.00",
+       "source": "1.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "2.600",
+       "source": "2.600",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "2.60",
+       "source": "2.60",
+       "page": 1,
+       "unclear": false
+      }
+     }
+    ]
+   },
+   "used": {
+    "vendorName": {
+     "value": "Consartes Rapidas Amoreiras, Lda",
+     "source": "Consartes Rapidas Amoreiras, Lda",
+     "page": 1,
+     "unclear": false
+    },
+    "vendorTaxId": {
+     "value": "506175502",
+     "source": "506175502",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceNumber": {
+     "value": "FTR 31/6397",
+     "source": "FTR 31/6397",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceDate": {
+     "value": "2019-11-05",
+     "source": "2019-11-05",
+     "page": 1,
+     "unclear": false
+    },
+    "servicePeriodStart": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "servicePeriodEnd": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "poReference": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "currency": {
+     "value": "EUR",
+     "source": "EURO",
+     "page": 1,
+     "unclear": false
+    },
+    "taxableValue": {
+     "value": "52.11",
+     "source": "52.11",
+     "page": 1,
+     "unclear": false
+    },
+    "cgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "sgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "igst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "otherTax": {
+     "value": "11.99",
+     "source": "11.99",
+     "page": 1,
+     "unclear": false
+    },
+    "total": {
+     "value": "64.10",
+     "source": "64.10",
+     "page": 1,
+     "unclear": false
+    },
+    "bankAccountNumber": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "bankCode": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "lineItems": [
+     {
+      "description": {
+       "value": "CHAVE PONTOS MC14R\n1699",
+       "source": "CHAVE PONTOS MC14R\n1699",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "3.00",
+       "source": "3.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "17.900",
+       "source": "17.900",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "53.70",
+       "source": "53.70",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "CHAVE PLANA CS206 / CI-DL\n62",
+       "source": "CHAVE PLANA CS206 / CI-DL\n62",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "3.00",
+       "source": "3.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "2.600",
+       "source": "2.600",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "7.80",
+       "source": "7.80",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "CHAVE PLANA UL050 / U-5D\n172",
+       "source": "CHAVE PLANA UL050 / U-5D\n172",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1.00",
+       "source": "1.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "2.600",
+       "source": "2.600",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "2.60",
+       "source": "2.60",
+       "page": 1,
+       "unclear": false
+      }
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,3836 @@
+{
+ "set": "invoicelm",
+ "date": "2026-12-30T07:40:17.674Z",
+ "model": "gemini-3.5-flash-lite",
+ "commit": "bfe56a5",
+ "documents": {
+  "sample-1.jpg": {
+   "kind": "scan",
+   "pageCount": 1,
+   "attempts": 1,
+   "seconds": 3.5,
+   "read": {
+    "vendorName": {
+     "value": "ANNAPURNA SUPPLIERS",
+     "source": "ANNAPURNA SUPPLIERS",
+     "page": 1,
+     "unclear": false
+    },
+    "vendorTaxId": {
+     "value": "07HBCPV5917G9Z1",
+     "source": "07HBCPV5917G9Z1",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceNumber": {
+     "value": "202526/00451",
+     "source": "202526/00451",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceDate": {
+     "value": "2025-11-27",
+     "source": "27 Nov 2025",
+     "page": 1,
+     "unclear": false
+    },
+    "servicePeriodStart": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "servicePeriodEnd": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "poReference": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "currency": {
+     "value": "INR",
+     "source": "Rs.",
+     "page": 1,
+     "unclear": false
+    },
+    "taxableValue": {
+     "value": "120000.00",
+     "source": "Rs. 1,20,000.00",
+     "page": 1,
+     "unclear": false
+    },
+    "cgst": {
+     "value": "4748.50",
+     "source": "Rs. 4,748.50",
+     "page": 1,
+     "unclear": false
+    },
+    "sgst": {
+     "value": "4748.50",
+     "source": "Rs. 4,748.50",
+     "page": 1,
+     "unclear": false
+    },
+    "igst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "otherTax": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "total": {
+     "value": "129497.00",
+     "source": "Rs. 1,29,497.00",
+     "page": 1,
+     "unclear": false
+    },
+    "bankAccountNumber": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "bankCode": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "lineItems": [
+     {
+      "description": {
+       "value": "Cotton Shirt",
+       "source": "Cotton Shirt",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "100.00",
+       "source": "100.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "931.00",
+       "source": "931.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "93100.00",
+       "source": "93100.00",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "A4 Copier Paper 75 GSM",
+       "source": "A4 Copier Paper 75 GSM",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "100.00",
+       "source": "100.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "269.00",
+       "source": "269.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "26900.00",
+       "source": "26900.00",
+       "page": 1,
+       "unclear": false
+      }
+     }
+    ]
+   },
+   "used": {
+    "vendorName": {
+     "value": "ANNAPURNA SUPPLIERS",
+     "source": "ANNAPURNA SUPPLIERS",
+     "page": 1,
+     "unclear": false
+    },
+    "vendorTaxId": {
+     "value": "07HBCPV5917G9Z1",
+     "source": "07HBCPV5917G9Z1",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceNumber": {
+     "value": "202526/00451",
+     "source": "202526/00451",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceDate": {
+     "value": "2025-11-27",
+     "source": "27 Nov 2025",
+     "page": 1,
+     "unclear": false
+    },
+    "servicePeriodStart": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "servicePeriodEnd": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "poReference": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "currency": {
+     "value": "INR",
+     "source": "Rs.",
+     "page": 1,
+     "unclear": false
+    },
+    "taxableValue": {
+     "value": "120000.00",
+     "source": "Rs. 1,20,000.00",
+     "page": 1,
+     "unclear": false
+    },
+    "cgst": {
+     "value": "4748.50",
+     "source": "Rs. 4,748.50",
+     "page": 1,
+     "unclear": false
+    },
+    "sgst": {
+     "value": "4748.50",
+     "source": "Rs. 4,748.50",
+     "page": 1,
+     "unclear": false
+    },
+    "igst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "otherTax": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "total": {
+     "value": "129497.00",
+     "source": "Rs. 1,29,497.00",
+     "page": 1,
+     "unclear": false
+    },
+    "bankAccountNumber": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "bankCode": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "lineItems": [
+     {
+      "description": {
+       "value": "Cotton Shirt",
+       "source": "Cotton Shirt",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "100.00",
+       "source": "100.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "931.00",
+       "source": "931.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "93100.00",
+       "source": "93100.00",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "A4 Copier Paper 75 GSM",
+       "source": "A4 Copier Paper 75 GSM",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "100.00",
+       "source": "100.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "269.00",
+       "source": "269.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "26900.00",
+       "source": "26900.00",
+       "page": 1,
+       "unclear": false
+      }
+     }
+    ]
+   }
+  },
+  "sample-103.jpg": {
+   "kind": "scan",
+   "pageCount": 1,
+   "attempts": 2,
+   "seconds": 6.3,
+   "read": {
+    "vendorName": {
+     "value": "LAKSHMI ENTERPRISES",
+     "source": "LAKSHMI ENTERPRISES",
+     "page": 1,
+     "unclear": false
+    },
+    "vendorTaxId": {
+     "value": "33DUOFV0367M4ZE",
+     "source": "33DUOFV0367M4ZE",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceNumber": {
+     "value": "202526/01675",
+     "source": "202526/01675",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceDate": {
+     "value": "2025-11-27",
+     "source": "27-11-25",
+     "page": 1,
+     "unclear": false
+    },
+    "servicePeriodStart": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "servicePeriodEnd": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "poReference": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "currency": {
+     "value": "INR",
+     "source": "Rs",
+     "page": 1,
+     "unclear": false
+    },
+    "taxableValue": {
+     "value": "21275.00",
+     "source": "21,275.00",
+     "page": 1,
+     "unclear": false
+    },
+    "cgst": {
+     "value": "1813.93",
+     "source": "1,813.93",
+     "page": 1,
+     "unclear": false
+    },
+    "sgst": {
+     "value": "1813.93",
+     "source": "1,813.93",
+     "page": 1,
+     "unclear": false
+    },
+    "igst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "otherTax": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "total": {
+     "value": "24903.00",
+     "source": "24,903.00",
+     "page": 1,
+     "unclear": false
+    },
+    "bankAccountNumber": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "bankCode": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "lineItems": [
+     {
+      "description": {
+       "value": "Office Table",
+       "source": "Office Table",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "2.00",
+       "source": "2.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "9862.00",
+       "source": "9862.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "19724.00",
+       "source": "19724.00",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Basmati Rice 25kg Bag",
+       "source": "Basmati Rice 25kg Bag",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1.00",
+       "source": "1.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "1551.00",
+       "source": "1551.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "1551.00",
+       "source": "1551.00",
+       "page": 1,
+       "unclear": false
+      }
+     }
+    ]
+   },
+   "used": {
+    "vendorName": {
+     "value": "LAKSHMI ENTERPRISES",
+     "source": "LAKSHMI ENTERPRISES",
+     "page": 1,
+     "unclear": false
+    },
+    "vendorTaxId": {
+     "value": "33DUOFV0367M4ZE",
+     "source": "33DUOFV0367M4ZE",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceNumber": {
+     "value": "202526/01675",
+     "source": "202526/01675",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceDate": {
+     "value": "2025-11-27",
+     "source": "27-11-25",
+     "page": 1,
+     "unclear": false
+    },
+    "servicePeriodStart": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "servicePeriodEnd": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "poReference": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "currency": {
+     "value": "INR",
+     "source": "Rs",
+     "page": 1,
+     "unclear": false
+    },
+    "taxableValue": {
+     "value": "21275.00",
+     "source": "21,275.00",
+     "page": 1,
+     "unclear": false
+    },
+    "cgst": {
+     "value": "1813.93",
+     "source": "1,813.93",
+     "page": 1,
+     "unclear": false
+    },
+    "sgst": {
+     "value": "1813.93",
+     "source": "1,813.93",
+     "page": 1,
+     "unclear": false
+    },
+    "igst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "otherTax": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "total": {
+     "value": "24903.00",
+     "source": "24,903.00",
+     "page": 1,
+     "unclear": false
+    },
+    "bankAccountNumber": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "bankCode": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "lineItems": [
+     {
+      "description": {
+       "value": "Office Table",
+       "source": "Office Table",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "2.00",
+       "source": "2.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "9862.00",
+       "source": "9862.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "19724.00",
+       "source": "19724.00",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Basmati Rice 25kg Bag",
+       "source": "Basmati Rice 25kg Bag",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1.00",
+       "source": "1.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "1551.00",
+       "source": "1551.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "1551.00",
+       "source": "1551.00",
+       "page": 1,
+       "unclear": false
+      }
+     }
+    ]
+   }
+  },
+  "sample-1516.jpg": {
+   "kind": "scan",
+   "pageCount": 1,
+   "attempts": 1,
+   "seconds": 4.7,
+   "read": {
+    "vendorName": {
+     "value": "NAVKAR STORES PVT LTD",
+     "source": "NAVKAR STORES PVT LTD",
+     "page": 1,
+     "unclear": false
+    },
+    "vendorTaxId": {
+     "value": "07DDYCA8558J1ZH",
+     "source": "07DDYCA8558J1ZH",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceNumber": {
+     "value": "1933",
+     "source": "1933",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceDate": {
+     "value": "2026-06-23",
+     "source": "23 Jun 2026",
+     "page": 1,
+     "unclear": false
+    },
+    "servicePeriodStart": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "servicePeriodEnd": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "poReference": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "currency": {
+     "value": "INR",
+     "source": "Rs.",
+     "page": 1,
+     "unclear": false
+    },
+    "taxableValue": {
+     "value": "55244.77",
+     "source": "55,244.77",
+     "page": 1,
+     "unclear": false
+    },
+    "cgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "sgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "igst": {
+     "value": "9905.93",
+     "source": "9,905.93",
+     "page": 1,
+     "unclear": false
+    },
+    "otherTax": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "total": {
+     "value": "65151.00",
+     "source": "65,151.00",
+     "page": 1,
+     "unclear": false
+    },
+    "bankAccountNumber": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "bankCode": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "lineItems": [
+     {
+      "description": {
+       "value": "Copper Wire 1.5 sq mm 90m",
+       "source": "Copper Wire 1.5 sq mm 90m",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1.00",
+       "source": "1.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "1503.99",
+       "source": "1503.99",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "1503.99",
+       "source": "1503.99",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "PVC Pipe 4 inch 6m",
+       "source": "PVC Pipe 4 inch 6m",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "50.00",
+       "source": "50.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "910.05",
+       "source": "910.05",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "45502.50",
+       "source": "45502.50",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Paracetamol 500mg Strip",
+       "source": "Paracetamol 500mg Strip",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "12.00",
+       "source": "12.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "24.44",
+       "source": "24.44",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "293.28",
+       "source": "293.28",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "A4 Copier Paper 75 GSM",
+       "source": "A4 Copier Paper 75 GSM",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "25.00",
+       "source": "25.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "261.00",
+       "source": "261.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "6525.00",
+       "source": "6525.00",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "TMT Steel Bar 12mm",
+       "source": "TMT Steel Bar 12mm",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "20.00",
+       "source": "20.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "71.00",
+       "source": "71.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "1420.00",
+       "source": "1420.00",
+       "page": 1,
+       "unclear": false
+      }
+     }
+    ]
+   },
+   "used": {
+    "vendorName": {
+     "value": "NAVKAR STORES PVT LTD",
+     "source": "NAVKAR STORES PVT LTD",
+     "page": 1,
+     "unclear": false
+    },
+    "vendorTaxId": {
+     "value": "07DDYCA8558J1ZH",
+     "source": "07DDYCA8558J1ZH",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceNumber": {
+     "value": "1933",
+     "source": "1933",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceDate": {
+     "value": "2026-06-23",
+     "source": "23 Jun 2026",
+     "page": 1,
+     "unclear": false
+    },
+    "servicePeriodStart": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "servicePeriodEnd": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "poReference": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "currency": {
+     "value": "INR",
+     "source": "Rs.",
+     "page": 1,
+     "unclear": false
+    },
+    "taxableValue": {
+     "value": "55244.77",
+     "source": "55,244.77",
+     "page": 1,
+     "unclear": false
+    },
+    "cgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "sgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "igst": {
+     "value": "9905.93",
+     "source": "9,905.93",
+     "page": 1,
+     "unclear": false
+    },
+    "otherTax": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "total": {
+     "value": "65151.00",
+     "source": "65,151.00",
+     "page": 1,
+     "unclear": false
+    },
+    "bankAccountNumber": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "bankCode": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "lineItems": [
+     {
+      "description": {
+       "value": "Copper Wire 1.5 sq mm 90m",
+       "source": "Copper Wire 1.5 sq mm 90m",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1.00",
+       "source": "1.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "1503.99",
+       "source": "1503.99",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "1503.99",
+       "source": "1503.99",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "PVC Pipe 4 inch 6m",
+       "source": "PVC Pipe 4 inch 6m",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "50.00",
+       "source": "50.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "910.05",
+       "source": "910.05",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "45502.50",
+       "source": "45502.50",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Paracetamol 500mg Strip",
+       "source": "Paracetamol 500mg Strip",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "12.00",
+       "source": "12.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "24.44",
+       "source": "24.44",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "293.28",
+       "source": "293.28",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "A4 Copier Paper 75 GSM",
+       "source": "A4 Copier Paper 75 GSM",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "25.00",
+       "source": "25.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "261.00",
+       "source": "261.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "6525.00",
+       "source": "6525.00",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "TMT Steel Bar 12mm",
+       "source": "TMT Steel Bar 12mm",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "20.00",
+       "source": "20.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "71.00",
+       "source": "71.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "1420.00",
+       "source": "1420.00",
+       "page": 1,
+       "unclear": false
+      }
+     }
+    ]
+   }
+  },
+  "sample-1752.jpg": {
+   "kind": "scan",
+   "pageCount": 1,
+   "attempts": 2,
+   "seconds": 35.1,
+   "read": {
+    "vendorName": {
+     "value": "BALAJI INDUSTRIES LLP",
+     "source": "BALAJI INDUSTRIES LLP",
+     "page": 1,
+     "unclear": false
+    },
+    "vendorTaxId": {
+     "value": "32AKMCY4860B3ZQ",
+     "source": "32AKMCY4860B3ZQ",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceNumber": {
+     "value": "3994",
+     "source": "3994",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceDate": {
+     "value": "2026-01-05",
+     "source": "05 Jan 2026",
+     "page": 1,
+     "unclear": false
+    },
+    "servicePeriodStart": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "servicePeriodEnd": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "poReference": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "currency": {
+     "value": "INR",
+     "source": "Rs.",
+     "page": 1,
+     "unclear": false
+    },
+    "taxableValue": {
+     "value": "52814.49",
+     "source": "52,814.49",
+     "page": 1,
+     "unclear": false
+    },
+    "cgst": {
+     "value": "4751.86",
+     "source": "4,751.86",
+     "page": 1,
+     "unclear": false
+    },
+    "sgst": {
+     "value": "4751.86",
+     "source": "4,751.86",
+     "page": 1,
+     "unclear": false
+    },
+    "igst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "otherTax": {
+     "value": "-0.21",
+     "source": "-0.21",
+     "page": 1,
+     "unclear": false
+    },
+    "total": {
+     "value": "62318.00",
+     "source": "62,318.00",
+     "page": 1,
+     "unclear": false
+    },
+    "bankAccountNumber": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "bankCode": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "lineItems": [
+     {
+      "description": {
+       "value": "TMT Steel Bar 12mm",
+       "source": "TMT Steel Bar 12mm",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "4",
+       "source": "4",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "75.00",
+       "source": "75.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "300.00",
+       "source": "300.00",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Copper Wire 1.5 sq mm 90m",
+       "source": "Copper Wire 1.5 sq mm 90m",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1",
+       "source": "1",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "1330.32",
+       "source": "1330.32",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "1330.32",
+       "source": "1330.32",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Paracetamol 500mg Strip",
+       "source": "Paracetamol 500mg Strip",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1",
+       "source": "1",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "22.17",
+       "source": "22.17",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "22.17",
+       "source": "22.17",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Laptop 14 inch i5",
+       "source": "Laptop 14 inch i5",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1",
+       "source": "1",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "51162.00",
+       "source": "51162.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "51162.00",
+       "source": "51162.00",
+       "page": 1,
+       "unclear": false
+      }
+     }
+    ]
+   },
+   "used": {
+    "vendorName": {
+     "value": "BALAJI INDUSTRIES LLP",
+     "source": "BALAJI INDUSTRIES LLP",
+     "page": 1,
+     "unclear": false
+    },
+    "vendorTaxId": {
+     "value": "32AKMCY4860B3ZQ",
+     "source": "32AKMCY4860B3ZQ",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceNumber": {
+     "value": "3994",
+     "source": "3994",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceDate": {
+     "value": "2026-01-05",
+     "source": "05 Jan 2026",
+     "page": 1,
+     "unclear": false
+    },
+    "servicePeriodStart": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "servicePeriodEnd": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "poReference": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "currency": {
+     "value": "INR",
+     "source": "Rs.",
+     "page": 1,
+     "unclear": false
+    },
+    "taxableValue": {
+     "value": "52814.49",
+     "source": "52,814.49",
+     "page": 1,
+     "unclear": false
+    },
+    "cgst": {
+     "value": "4751.86",
+     "source": "4,751.86",
+     "page": 1,
+     "unclear": false
+    },
+    "sgst": {
+     "value": "4751.86",
+     "source": "4,751.86",
+     "page": 1,
+     "unclear": false
+    },
+    "igst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "otherTax": {
+     "value": "-0.21",
+     "source": "-0.21",
+     "page": 1,
+     "unclear": false
+    },
+    "total": {
+     "value": "62318.00",
+     "source": "62,318.00",
+     "page": 1,
+     "unclear": false
+    },
+    "bankAccountNumber": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "bankCode": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "lineItems": [
+     {
+      "description": {
+       "value": "TMT Steel Bar 12mm",
+       "source": "TMT Steel Bar 12mm",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "4",
+       "source": "4",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "75.00",
+       "source": "75.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "300.00",
+       "source": "300.00",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Copper Wire 1.5 sq mm 90m",
+       "source": "Copper Wire 1.5 sq mm 90m",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1",
+       "source": "1",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "1330.32",
+       "source": "1330.32",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "1330.32",
+       "source": "1330.32",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Paracetamol 500mg Strip",
+       "source": "Paracetamol 500mg Strip",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1",
+       "source": "1",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "22.17",
+       "source": "22.17",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "22.17",
+       "source": "22.17",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Laptop 14 inch i5",
+       "source": "Laptop 14 inch i5",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1",
+       "source": "1",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "51162.00",
+       "source": "51162.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "51162.00",
+       "source": "51162.00",
+       "page": 1,
+       "unclear": false
+      }
+     }
+    ]
+   }
+  },
+  "sample-1217.jpg": {
+   "kind": "scan",
+   "pageCount": 1,
+   "attempts": 1,
+   "seconds": 5,
+   "read": {
+    "vendorName": {
+     "value": "BHARAT STORES",
+     "source": "BHARAT STORES",
+     "page": 1,
+     "unclear": false
+    },
+    "vendorTaxId": {
+     "value": "07LZGFV0209U2ZW",
+     "source": "07LZGFV0209U2ZW",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceNumber": {
+     "value": "3098",
+     "source": "3098",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceDate": {
+     "value": "2025-12-09",
+     "source": "09-12-2025",
+     "page": 1,
+     "unclear": false
+    },
+    "servicePeriodStart": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "servicePeriodEnd": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "poReference": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "currency": {
+     "value": "INR",
+     "source": "Rs.",
+     "page": 1,
+     "unclear": false
+    },
+    "taxableValue": {
+     "value": "2265.02",
+     "source": "2,265.02",
+     "page": 1,
+     "unclear": false
+    },
+    "cgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "sgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "igst": {
+     "value": "407.70",
+     "source": "407.70",
+     "page": 1,
+     "unclear": false
+    },
+    "otherTax": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "total": {
+     "value": "2673.00",
+     "source": "2,673.00",
+     "page": 1,
+     "unclear": false
+    },
+    "bankAccountNumber": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "bankCode": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "lineItems": [
+     {
+      "description": {
+       "value": "Consulting Services",
+       "source": "Consulting Services",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1",
+       "source": "1",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "2265.02",
+       "source": "2265.02",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "2265.02",
+       "source": "2265.02",
+       "page": 1,
+       "unclear": false
+      }
+     }
+    ]
+   },
+   "used": {
+    "vendorName": {
+     "value": "BHARAT STORES",
+     "source": "BHARAT STORES",
+     "page": 1,
+     "unclear": false
+    },
+    "vendorTaxId": {
+     "value": "07LZGFV0209U2ZW",
+     "source": "07LZGFV0209U2ZW",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceNumber": {
+     "value": "3098",
+     "source": "3098",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceDate": {
+     "value": "2025-12-09",
+     "source": "09-12-2025",
+     "page": 1,
+     "unclear": false
+    },
+    "servicePeriodStart": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "servicePeriodEnd": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "poReference": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "currency": {
+     "value": "INR",
+     "source": "Rs.",
+     "page": 1,
+     "unclear": false
+    },
+    "taxableValue": {
+     "value": "2265.02",
+     "source": "2,265.02",
+     "page": 1,
+     "unclear": false
+    },
+    "cgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "sgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "igst": {
+     "value": "407.70",
+     "source": "407.70",
+     "page": 1,
+     "unclear": false
+    },
+    "otherTax": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "total": {
+     "value": "2673.00",
+     "source": "2,673.00",
+     "page": 1,
+     "unclear": false
+    },
+    "bankAccountNumber": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "bankCode": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "lineItems": [
+     {
+      "description": {
+       "value": "Consulting Services",
+       "source": "Consulting Services",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1",
+       "source": "1",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "2265.02",
+       "source": "2265.02",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "2265.02",
+       "source": "2265.02",
+       "page": 1,
+       "unclear": false
+      }
+     }
+    ]
+   }
+  },
+  "sample-1950.jpg": {
+   "kind": "scan",
+   "pageCount": 1,
+   "attempts": 2,
+   "seconds": 12.6,
+   "read": {
+    "vendorName": {
+     "value": "GANESH TRADERS",
+     "source": "GANESH TRADERS",
+     "page": 1,
+     "unclear": false
+    },
+    "vendorTaxId": {
+     "value": "09OCNCO2832F12T",
+     "source": "09OCNCO2832F12T",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceNumber": {
+     "value": "INV/25-26/4700",
+     "source": "INV/25-26/4700",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceDate": {
+     "value": "2025-09-08",
+     "source": "08-09-25",
+     "page": 1,
+     "unclear": false
+    },
+    "servicePeriodStart": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "servicePeriodEnd": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "poReference": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "currency": {
+     "value": "INR",
+     "source": "Rs",
+     "page": 1,
+     "unclear": false
+    },
+    "taxableValue": {
+     "value": "31232.95",
+     "source": "31,232.95",
+     "page": 1,
+     "unclear": false
+    },
+    "cgst": {
+     "value": "1774.42",
+     "source": "1,774.42",
+     "page": 1,
+     "unclear": false
+    },
+    "sgst": {
+     "value": "1774.42",
+     "source": "1,774.42",
+     "page": 1,
+     "unclear": false
+    },
+    "igst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "otherTax": {
+     "value": "0.21",
+     "source": "0.21",
+     "page": 1,
+     "unclear": false
+    },
+    "total": {
+     "value": "34782.00",
+     "source": "34,782.00",
+     "page": 1,
+     "unclear": false
+    },
+    "bankAccountNumber": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "bankCode": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "lineItems": [
+     {
+      "description": {
+       "value": "Cement OPC 53 Grade 50kg\n1 BAG x 449.65\nHSN 2523 GST 28%",
+       "source": "Cement OPC 53 Grade 50kg\n1 BAG x 449.65\nHSN 2523 GST 28%",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1",
+       "source": "1",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "449.65",
+       "source": "449.65",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "449.65",
+       "source": "449.65",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Copper Wire 1.5 sq mm 90m\n10 COIL x 1,449.07\nHSN 8544 GST 18%",
+       "source": "Copper Wire 1.5 sq mm 90m\n10 COIL x 1,449.07\nHSN 8544 GST 18%",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "10",
+       "source": "10",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "1449.07",
+       "source": "1449.07",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "14490.70",
+       "source": "14490.70",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Freight Charges (GTA)\n1 TRIP x 16,292.60\nHSN 996511 GST 5%",
+       "source": "Freight Charges (GTA)\n1 TRIP x 16,292.60\nHSN 996511 GST 5%",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1",
+       "source": "1",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "16292.60",
+       "source": "16292.60",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "16292.60",
+       "source": "16292.60",
+       "page": 1,
+       "unclear": false
+      }
+     }
+    ]
+   },
+   "used": {
+    "vendorName": {
+     "value": "GANESH TRADERS",
+     "source": "GANESH TRADERS",
+     "page": 1,
+     "unclear": false
+    },
+    "vendorTaxId": {
+     "value": "09OCNCO2832F12T",
+     "source": "09OCNCO2832F12T",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceNumber": {
+     "value": "INV/25-26/4700",
+     "source": "INV/25-26/4700",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceDate": {
+     "value": "2025-09-08",
+     "source": "08-09-25",
+     "page": 1,
+     "unclear": true
+    },
+    "servicePeriodStart": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "servicePeriodEnd": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "poReference": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "currency": {
+     "value": "INR",
+     "source": "Rs",
+     "page": 1,
+     "unclear": false
+    },
+    "taxableValue": {
+     "value": "31232.95",
+     "source": "31,232.95",
+     "page": 1,
+     "unclear": false
+    },
+    "cgst": {
+     "value": "1774.42",
+     "source": "1,774.42",
+     "page": 1,
+     "unclear": false
+    },
+    "sgst": {
+     "value": "1774.42",
+     "source": "1,774.42",
+     "page": 1,
+     "unclear": false
+    },
+    "igst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "otherTax": {
+     "value": "0.21",
+     "source": "0.21",
+     "page": 1,
+     "unclear": false
+    },
+    "total": {
+     "value": "34782.00",
+     "source": "34,782.00",
+     "page": 1,
+     "unclear": false
+    },
+    "bankAccountNumber": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "bankCode": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "lineItems": [
+     {
+      "description": {
+       "value": "Cement OPC 53 Grade 50kg\n1 BAG x 449.65\nHSN 2523 GST 28%",
+       "source": "Cement OPC 53 Grade 50kg\n1 BAG x 449.65\nHSN 2523 GST 28%",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1",
+       "source": "1",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "449.65",
+       "source": "449.65",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "449.65",
+       "source": "449.65",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Copper Wire 1.5 sq mm 90m\n10 COIL x 1,449.07\nHSN 8544 GST 18%",
+       "source": "Copper Wire 1.5 sq mm 90m\n10 COIL x 1,449.07\nHSN 8544 GST 18%",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "10",
+       "source": "10",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "1449.07",
+       "source": "1449.07",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "14490.70",
+       "source": "14490.70",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Freight Charges (GTA)\n1 TRIP x 16,292.60\nHSN 996511 GST 5%",
+       "source": "Freight Charges (GTA)\n1 TRIP x 16,292.60\nHSN 996511 GST 5%",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1",
+       "source": "1",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "16292.60",
+       "source": "16292.60",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "16292.60",
+       "source": "16292.60",
+       "page": 1,
+       "unclear": false
+      }
+     }
+    ]
+   }
+  },
+  "sample-1990.jpg": {
+   "kind": "scan",
+   "pageCount": 1,
+   "attempts": 1,
+   "seconds": 8.1,
+   "read": {
+    "vendorName": {
+     "value": "GANESH ENTERPRISES LLP",
+     "source": "GANESH ENTERPRISES LLP",
+     "page": 1,
+     "unclear": false
+    },
+    "vendorTaxId": {
+     "value": "33QRUCB8799D4ZI",
+     "source": "33QRUCB8799D4ZI",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceNumber": {
+     "value": "202526/01837",
+     "source": "202526/01837",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceDate": {
+     "value": "2025-07-20",
+     "source": "20 Jul 2025",
+     "page": 1,
+     "unclear": false
+    },
+    "servicePeriodStart": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "servicePeriodEnd": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "poReference": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "currency": {
+     "value": "INR",
+     "source": "Rs.",
+     "page": 1,
+     "unclear": false
+    },
+    "taxableValue": {
+     "value": "18891.76",
+     "source": "18,891.76",
+     "page": 1,
+     "unclear": false
+    },
+    "cgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "sgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "igst": {
+     "value": "2742.20",
+     "source": "2,742.20",
+     "page": 1,
+     "unclear": false
+    },
+    "otherTax": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "total": {
+     "value": "21634.00",
+     "source": "21,634.00",
+     "page": 1,
+     "unclear": false
+    },
+    "bankAccountNumber": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "bankCode": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "lineItems": [
+     {
+      "description": {
+       "value": "Masala Tea 1kg",
+       "source": "Masala Tea 1kg",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "12",
+       "source": "12",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "418.23",
+       "source": "418.23",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "5018.76",
+       "source": "5018.76",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Corrugated Carton Box",
+       "source": "Corrugated Carton Box",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "2",
+       "source": "2",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "49.00",
+       "source": "49.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "98.00",
+       "source": "98.00",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Plastic Chair",
+       "source": "Plastic Chair",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "25",
+       "source": "25",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "551.00",
+       "source": "551.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "13775.00",
+       "source": "13775.00",
+       "page": 1,
+       "unclear": false
+      }
+     }
+    ]
+   },
+   "used": {
+    "vendorName": {
+     "value": "GANESH ENTERPRISES LLP",
+     "source": "GANESH ENTERPRISES LLP",
+     "page": 1,
+     "unclear": false
+    },
+    "vendorTaxId": {
+     "value": "33QRUCB8799D4ZI",
+     "source": "33QRUCB8799D4ZI",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceNumber": {
+     "value": "202526/01837",
+     "source": "202526/01837",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceDate": {
+     "value": "2025-07-20",
+     "source": "20 Jul 2025",
+     "page": 1,
+     "unclear": false
+    },
+    "servicePeriodStart": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "servicePeriodEnd": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "poReference": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "currency": {
+     "value": "INR",
+     "source": "Rs.",
+     "page": 1,
+     "unclear": false
+    },
+    "taxableValue": {
+     "value": "18891.76",
+     "source": "18,891.76",
+     "page": 1,
+     "unclear": false
+    },
+    "cgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "sgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "igst": {
+     "value": "2742.20",
+     "source": "2,742.20",
+     "page": 1,
+     "unclear": false
+    },
+    "otherTax": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "total": {
+     "value": "21634.00",
+     "source": "21,634.00",
+     "page": 1,
+     "unclear": false
+    },
+    "bankAccountNumber": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "bankCode": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "lineItems": [
+     {
+      "description": {
+       "value": "Masala Tea 1kg",
+       "source": "Masala Tea 1kg",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "12",
+       "source": "12",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "418.23",
+       "source": "418.23",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "5018.76",
+       "source": "5018.76",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Corrugated Carton Box",
+       "source": "Corrugated Carton Box",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "2",
+       "source": "2",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "49.00",
+       "source": "49.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "98.00",
+       "source": "98.00",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Plastic Chair",
+       "source": "Plastic Chair",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "25",
+       "source": "25",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "551.00",
+       "source": "551.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "13775.00",
+       "source": "13775.00",
+       "page": 1,
+       "unclear": false
+      }
+     }
+    ]
+   }
+  },
+  "sample-401.jpg": {
+   "kind": "scan",
+   "pageCount": 1,
+   "attempts": 1,
+   "seconds": 12.6,
+   "read": {
+    "vendorName": {
+     "value": "SHREE INDUSTRIES LLP",
+     "source": "SHREE INDUSTRIES LLP",
+     "page": 1,
+     "unclear": false
+    },
+    "vendorTaxId": {
+     "value": "27YEDC16984B1ZK",
+     "source": "27YEDCI6984B1ZK",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceNumber": {
+     "value": "2611",
+     "source": "2611",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceDate": {
+     "value": "2025-09-03",
+     "source": "03 Sep 2025",
+     "page": 1,
+     "unclear": false
+    },
+    "servicePeriodStart": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "servicePeriodEnd": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "poReference": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "currency": {
+     "value": "INR",
+     "source": "Rs.",
+     "page": 1,
+     "unclear": false
+    },
+    "taxableValue": {
+     "value": "122243.93",
+     "source": "1,22,243.93",
+     "page": 1,
+     "unclear": false
+    },
+    "cgst": {
+     "value": "12263.75",
+     "source": "12,263.75",
+     "page": 1,
+     "unclear": false
+    },
+    "sgst": {
+     "value": "12263.75",
+     "source": "12,263.75",
+     "page": 1,
+     "unclear": false
+    },
+    "igst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "otherTax": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "total": {
+     "value": "146771.00",
+     "source": "1,46,771.00",
+     "page": 1,
+     "unclear": false
+    },
+    "bankAccountNumber": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "bankCode": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "lineItems": [
+     {
+      "description": {
+       "value": "Housekeeping Services",
+       "source": "Housekeeping Services",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "2.00",
+       "source": "2.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "39481.23",
+       "source": "39481.23",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "78962.46",
+       "source": "78962.46",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Refined Sunflower Oil 15L",
+       "source": "Refined Sunflower Oil 15L",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "4.00",
+       "source": "4.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "1854.00",
+       "source": "1854.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "7416.00",
+       "source": "7416.00",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "A4 Copier Paper 75 GSM",
+       "source": "A4 Copier Paper 75 GSM",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "2.00",
+       "source": "2.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "309.00",
+       "source": "309.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "618.00",
+       "source": "618.00",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Split AC 1.5 Ton",
+       "source": "Split AC 1.5 Ton",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1.00",
+       "source": "1.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "35247.47",
+       "source": "35247.47",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "35247.47",
+       "source": "35247.47",
+       "page": 1,
+       "unclear": false
+      }
+     }
+    ]
+   },
+   "used": {
+    "vendorName": {
+     "value": "SHREE INDUSTRIES LLP",
+     "source": "SHREE INDUSTRIES LLP",
+     "page": 1,
+     "unclear": false
+    },
+    "vendorTaxId": {
+     "value": "27YEDC16984B1ZK",
+     "source": "27YEDCI6984B1ZK",
+     "page": 1,
+     "unclear": true
+    },
+    "invoiceNumber": {
+     "value": "2611",
+     "source": "2611",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceDate": {
+     "value": "2025-09-03",
+     "source": "03 Sep 2025",
+     "page": 1,
+     "unclear": false
+    },
+    "servicePeriodStart": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "servicePeriodEnd": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "poReference": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "currency": {
+     "value": "INR",
+     "source": "Rs.",
+     "page": 1,
+     "unclear": false
+    },
+    "taxableValue": {
+     "value": "122243.93",
+     "source": "1,22,243.93",
+     "page": 1,
+     "unclear": false
+    },
+    "cgst": {
+     "value": "12263.75",
+     "source": "12,263.75",
+     "page": 1,
+     "unclear": false
+    },
+    "sgst": {
+     "value": "12263.75",
+     "source": "12,263.75",
+     "page": 1,
+     "unclear": false
+    },
+    "igst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "otherTax": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "total": {
+     "value": "146771.00",
+     "source": "1,46,771.00",
+     "page": 1,
+     "unclear": false
+    },
+    "bankAccountNumber": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "bankCode": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "lineItems": [
+     {
+      "description": {
+       "value": "Housekeeping Services",
+       "source": "Housekeeping Services",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "2.00",
+       "source": "2.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "39481.23",
+       "source": "39481.23",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "78962.46",
+       "source": "78962.46",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Refined Sunflower Oil 15L",
+       "source": "Refined Sunflower Oil 15L",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "4.00",
+       "source": "4.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "1854.00",
+       "source": "1854.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "7416.00",
+       "source": "7416.00",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "A4 Copier Paper 75 GSM",
+       "source": "A4 Copier Paper 75 GSM",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "2.00",
+       "source": "2.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "309.00",
+       "source": "309.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "618.00",
+       "source": "618.00",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Split AC 1.5 Ton",
+       "source": "Split AC 1.5 Ton",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1.00",
+       "source": "1.00",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "35247.47",
+       "source": "35247.47",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "35247.47",
+       "source": "35247.47",
+       "page": 1,
+       "unclear": false
+      }
+     }
+    ]
+   }
+  },
+  "sample-702.jpg": {
+   "kind": "scan",
+   "pageCount": 1,
+   "attempts": 1,
+   "seconds": 12.3,
+   "read": {
+    "vendorName": {
+     "value": "KRISHNA CORPORATION",
+     "source": "KRISHNA CORPORATION",
+     "page": 1,
+     "unclear": false
+    },
+    "vendorTaxId": {
+     "value": "32DJBCJ7338F3Z4",
+     "source": "32DJBCJ7338F3Z4",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceNumber": {
+     "value": "2675",
+     "source": "2675",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceDate": {
+     "value": "2026-03-15",
+     "source": "15/03/2026",
+     "page": 1,
+     "unclear": false
+    },
+    "servicePeriodStart": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "servicePeriodEnd": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "poReference": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "currency": {
+     "value": "INR",
+     "source": "Rs.",
+     "page": 1,
+     "unclear": false
+    },
+    "taxableValue": {
+     "value": "255069.19",
+     "source": "2,55,069.19",
+     "page": 1,
+     "unclear": false
+    },
+    "cgst": {
+     "value": "22956.23",
+     "source": "22,956.23",
+     "page": 1,
+     "unclear": false
+    },
+    "sgst": {
+     "value": "22956.23",
+     "source": "22,956.23",
+     "page": 1,
+     "unclear": false
+    },
+    "igst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "otherTax": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "total": {
+     "value": "300982.00",
+     "source": "3,00,982.00",
+     "page": 1,
+     "unclear": false
+    },
+    "bankAccountNumber": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "bankCode": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "lineItems": [
+     {
+      "description": {
+       "value": "Copper Wire 1.5 sq mm 90m",
+       "source": "Copper Wire 1.5 sq mm 90m",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "4",
+       "source": "4",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "1951.17",
+       "source": "1951.17",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "7804.68",
+       "source": "7804.68",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Laptop 14 inch i5",
+       "source": "Laptop 14 inch i5",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1",
+       "source": "1",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "63934.51",
+       "source": "63934.51",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "63934.51",
+       "source": "63934.51",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Office Table",
+       "source": "Office Table",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "20",
+       "source": "20",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "9147.00",
+       "source": "9147.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "182940.00",
+       "source": "182940.00",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Cement OPC 53 Grade 50kg",
+       "source": "Cement OPC 53 Grade 50kg",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1",
+       "source": "1",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "390.00",
+       "source": "390.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "390.00",
+       "source": "390.00",
+       "page": 1,
+       "unclear": false
+      }
+     }
+    ]
+   },
+   "used": {
+    "vendorName": {
+     "value": "KRISHNA CORPORATION",
+     "source": "KRISHNA CORPORATION",
+     "page": 1,
+     "unclear": false
+    },
+    "vendorTaxId": {
+     "value": "32DJBCJ7338F3Z4",
+     "source": "32DJBCJ7338F3Z4",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceNumber": {
+     "value": "2675",
+     "source": "2675",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceDate": {
+     "value": "2026-03-15",
+     "source": "15/03/2026",
+     "page": 1,
+     "unclear": false
+    },
+    "servicePeriodStart": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "servicePeriodEnd": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "poReference": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "currency": {
+     "value": "INR",
+     "source": "Rs.",
+     "page": 1,
+     "unclear": false
+    },
+    "taxableValue": {
+     "value": "255069.19",
+     "source": "2,55,069.19",
+     "page": 1,
+     "unclear": false
+    },
+    "cgst": {
+     "value": "22956.23",
+     "source": "22,956.23",
+     "page": 1,
+     "unclear": false
+    },
+    "sgst": {
+     "value": "22956.23",
+     "source": "22,956.23",
+     "page": 1,
+     "unclear": false
+    },
+    "igst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "otherTax": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "total": {
+     "value": "300982.00",
+     "source": "3,00,982.00",
+     "page": 1,
+     "unclear": false
+    },
+    "bankAccountNumber": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "bankCode": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "lineItems": [
+     {
+      "description": {
+       "value": "Copper Wire 1.5 sq mm 90m",
+       "source": "Copper Wire 1.5 sq mm 90m",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "4",
+       "source": "4",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "1951.17",
+       "source": "1951.17",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "7804.68",
+       "source": "7804.68",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Laptop 14 inch i5",
+       "source": "Laptop 14 inch i5",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1",
+       "source": "1",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "63934.51",
+       "source": "63934.51",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "63934.51",
+       "source": "63934.51",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Office Table",
+       "source": "Office Table",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "20",
+       "source": "20",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "9147.00",
+       "source": "9147.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "182940.00",
+       "source": "182940.00",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Cement OPC 53 Grade 50kg",
+       "source": "Cement OPC 53 Grade 50kg",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1",
+       "source": "1",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "390.00",
+       "source": "390.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "390.00",
+       "source": "390.00",
+       "page": 1,
+       "unclear": false
+      }
+     }
+    ]
+   }
+  },
+  "sample-720.jpg": {
+   "kind": "scan",
+   "pageCount": 1,
+   "attempts": 1,
+   "seconds": 10.5,
+   "read": {
+    "vendorName": {
+     "value": "SHREE TRADERS LLP",
+     "source": "SHREE TRADERS LLP",
+     "page": 1,
+     "unclear": false
+    },
+    "vendorTaxId": {
+     "value": "32WOHCI0521J1ZK",
+     "source": "32WOHCI0521J1ZK",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceNumber": {
+     "value": "4698",
+     "source": "4698",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceDate": {
+     "value": "2025-06-04",
+     "source": "04 Jun 2025",
+     "page": 1,
+     "unclear": false
+    },
+    "servicePeriodStart": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "servicePeriodEnd": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "poReference": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "currency": {
+     "value": "INR",
+     "source": "Rs.",
+     "page": 1,
+     "unclear": false
+    },
+    "taxableValue": {
+     "value": "188776.00",
+     "source": "1,88,776.00",
+     "page": 1,
+     "unclear": false
+    },
+    "cgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "sgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "igst": {
+     "value": "38257.18",
+     "source": "38,257.18",
+     "page": 1,
+     "unclear": false
+    },
+    "otherTax": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "total": {
+     "value": "227033.00",
+     "source": "2,27,033.00",
+     "page": 1,
+     "unclear": false
+    },
+    "bankAccountNumber": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "bankCode": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "lineItems": [
+     {
+      "description": {
+       "value": "Laptop 14 inch i5",
+       "source": "Laptop 14 inch i5",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1",
+       "source": "1",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "57123.00",
+       "source": "57123.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "57123.00",
+       "source": "57123.00",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Plastic Chair",
+       "source": "Plastic Chair",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "10",
+       "source": "10",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "619.00",
+       "source": "619.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "6190.00",
+       "source": "6190.00",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Annual Maintenance Contract",
+       "source": "Annual Maintenance Contract",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "2",
+       "source": "2",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "12860.00",
+       "source": "12860.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "25720.00",
+       "source": "25720.00",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Leather Shoes",
+       "source": "Leather Shoes",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "20",
+       "source": "20",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "2729.00",
+       "source": "2729.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "54580.00",
+       "source": "54580.00",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Ball Pen (Box of 50)",
+       "source": "Ball Pen (Box of 50)",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "6",
+       "source": "6",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "398.00",
+       "source": "398.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "2388.00",
+       "source": "2388.00",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Split AC 1.5 Ton",
+       "source": "Split AC 1.5 Ton",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1",
+       "source": "1",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "42775.00",
+       "source": "42775.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "42775.00",
+       "source": "42775.00",
+       "page": 1,
+       "unclear": false
+      }
+     }
+    ]
+   },
+   "used": {
+    "vendorName": {
+     "value": "SHREE TRADERS LLP",
+     "source": "SHREE TRADERS LLP",
+     "page": 1,
+     "unclear": false
+    },
+    "vendorTaxId": {
+     "value": "32WOHCI0521J1ZK",
+     "source": "32WOHCI0521J1ZK",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceNumber": {
+     "value": "4698",
+     "source": "4698",
+     "page": 1,
+     "unclear": false
+    },
+    "invoiceDate": {
+     "value": "2025-06-04",
+     "source": "04 Jun 2025",
+     "page": 1,
+     "unclear": false
+    },
+    "servicePeriodStart": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "servicePeriodEnd": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "poReference": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "currency": {
+     "value": "INR",
+     "source": "Rs.",
+     "page": 1,
+     "unclear": false
+    },
+    "taxableValue": {
+     "value": "188776.00",
+     "source": "1,88,776.00",
+     "page": 1,
+     "unclear": false
+    },
+    "cgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "sgst": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "igst": {
+     "value": "38257.18",
+     "source": "38,257.18",
+     "page": 1,
+     "unclear": false
+    },
+    "otherTax": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "total": {
+     "value": "227033.00",
+     "source": "2,27,033.00",
+     "page": 1,
+     "unclear": false
+    },
+    "bankAccountNumber": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "bankCode": {
+     "value": null,
+     "source": null,
+     "page": null,
+     "unclear": false
+    },
+    "lineItems": [
+     {
+      "description": {
+       "value": "Laptop 14 inch i5",
+       "source": "Laptop 14 inch i5",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1",
+       "source": "1",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "57123.00",
+       "source": "57123.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "57123.00",
+       "source": "57123.00",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Plastic Chair",
+       "source": "Plastic Chair",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "10",
+       "source": "10",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "619.00",
+       "source": "619.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "6190.00",
+       "source": "6190.00",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Annual Maintenance Contract",
+       "source": "Annual Maintenance Contract",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "2",
+       "source": "2",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "12860.00",
+       "source": "12860.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "25720.00",
+       "source": "25720.00",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Leather Shoes",
+       "source": "Leather Shoes",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "20",
+       "source": "20",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "2729.00",
+       "source": "2729.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "54580.00",
+       "source": "54580.00",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Ball Pen (Box of 50)",
+       "source": "Ball Pen (Box of 50)",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "6",
+       "source": "6",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "398.00",
+       "source": "398.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "2388.00",
+       "source": "2388.00",
+       "page": 1,
+       "unclear": false
+      }
+     },
+     {
+      "description": {
+       "value": "Split AC 1.5 Ton",
+       "source": "Split AC 1.5 Ton",
+       "page": 1,
+       "unclear": false
+      },
+      "quantity": {
+       "value": "1",
+       "source": "1",
+       "page": 1,
+       "unclear": false
+      },
+      "unitPrice": {
+       "value": "42775.00",
+       "source": "42775.00",
+       "page": 1,
+       "unclear": false
+      },
+      "amount": {
+       "value": "42775.00",
+       "source": "42775.00",
+       "page": 1,
+       "unclear": false
+      }
+     }
+    ]
+   }
+  }
+ }
+}
