@@ -53,10 +53,17 @@ describe("geminiReader", () => {
     await expect(read(pages)).rejects.toMatchObject({ reason: "rate-limited" });
   });
 
-  it("waits as long as the service says, and tells which attempt is next", async () => {
+  it("tries again soon when the service is busy, although it asks for 30 seconds", async () => {
+    answerWith(new Response("busy", { status: 503, headers: { "retry-after": "30" } }), reply(JSON.stringify(invoice)));
+    const start = performance.now();
+    await expect(read(pages)).resolves.toMatchObject({ attempts: 2 });
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+
+  it("waits as long as the service says when a limit is reached, and tells which attempt is next", async () => {
     const limited = (seconds: number) => Response.json({ error: { details: [{ retryDelay: `${seconds}s` }] } }, { status: 429 });
     const told: string[] = [];
-    answerWith(limited(0.2), new Response("<html>busy</html>", { status: 503, headers: { "retry-after": "0.1" } }), reply(JSON.stringify(invoice)));
+    answerWith(limited(0.2), new Response("<html>busy</html>", { status: 429, headers: { "retry-after": "0.1" } }), reply(JSON.stringify(invoice)));
     const start = performance.now();
     await read(pages, async (attempt, most) => told.push(`${attempt} of ${most}`));
     expect(performance.now() - start).toBeGreaterThan(290); // the test's own waits are 0

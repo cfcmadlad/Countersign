@@ -54,7 +54,7 @@ export async function inspectPdf(file: Uint8Array, maxPages: number): Promise<In
         canvasContext: context as unknown as CanvasRenderingContext2D,
         viewport,
       }).promise;
-      const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+      const pixels = canvas.data(); // the stored bytes, red, green, blue and alpha. The page is opaque, so the colours are exact
 
       const textPage = await textPdf.getPage(number);
       for (const item of (await textPage.getTextContent()).items) {
@@ -83,6 +83,8 @@ export async function inspectPdf(file: Uint8Array, maxPages: number): Promise<In
 
       images.push({ page: number, mimeType: "image/jpeg", data: await canvas.encode("jpeg", 90) });
       page.cleanup();
+      textPage.cleanup();
+      canvas.width = canvas.height = 1; // gives the picture back now, about 8 MB for an A4 page, not at some later time
     }
 
     return { pageCount: pdf.numPages, kind: visible.length || hidden.length ? "text" : "scan", hidden, visibleText: visible.join(" "), images };
@@ -113,7 +115,7 @@ async function enlargePages(file: Uint8Array): Promise<Uint8Array> {
 function whyHidden(
   box: Box,
   size: number,
-  pixels: Uint8ClampedArray,
+  pixels: Uint8Array,
   width: number,
   height: number,
 ): HiddenReason | null {
@@ -124,27 +126,48 @@ function whyHidden(
   return size < TINY_POINTS ? "tiny" : null;
 }
 
-// The share of pixels in the box that differ clearly from its background colour.
-function inkShare(box: Box, pixels: Uint8ClampedArray, width: number, height: number): number {
+// How often each of the 256 values occurs, for red, green and blue. One table, used again for every piece of text.
+const counts = new Uint32Array(3 * 256);
+
+/** The middle value of one colour: the same as sorting all pixels and taking the one in the middle. */
+function middleOf(channel: number, total: number): number {
+  let seen = 0;
+  for (let value = 0; value < 256; value++) {
+    seen += counts[channel * 256 + value]!;
+    if (seen > total >> 1) return value;
+  }
+  return 255;
+}
+
+// The share of pixels in the box that differ clearly from its background colour. It reads the picture where it is, without copying it.
+function inkShare(box: Box, pixels: Uint8Array, width: number, height: number): number {
   const left = Math.max(0, Math.floor(box.left));
   const right = Math.min(width, Math.ceil(box.right));
   const top = Math.max(0, Math.floor(box.top));
   const bottom = Math.min(height, Math.ceil(box.bottom));
+  if (right <= left || bottom <= top) return 0;
+  const total = (right - left) * (bottom - top);
 
-  const channels: [number[], number[], number[]] = [[], [], []];
+  counts.fill(0);
   for (let y = top; y < bottom; y++) {
-    for (let x = left; x < right; x++) {
-      const at = (y * width + x) * 4;
-      channels.forEach((values, channel) => values.push(pixels[at + channel]!));
+    const end = (y * width + right) * 4;
+    for (let at = (y * width + left) * 4; at < end; at += 4) {
+      counts[pixels[at]!]!++;
+      counts[256 + pixels[at + 1]!]!++;
+      counts[512 + pixels[at + 2]!]!++;
     }
   }
 
   // Text covers less than half of its box, so the middle value is the background.
-  const background = channels.map((values) => values.toSorted((m, n) => m - n)[values.length >> 1]!);
-  const total = channels[0].length;
+  const red = middleOf(0, total);
+  const green = middleOf(1, total);
+  const blue = middleOf(2, total);
   let ink = 0;
-  for (let i = 0; i < total; i++) {
-    if (channels.some((values, c) => Math.abs(values[i]! - background[c]!) > COLOUR_DIFFERENCE)) ink++;
+  for (let y = top; y < bottom; y++) {
+    const end = (y * width + right) * 4;
+    for (let at = (y * width + left) * 4; at < end; at += 4) {
+      if (Math.abs(pixels[at]! - red) > COLOUR_DIFFERENCE || Math.abs(pixels[at + 1]! - green) > COLOUR_DIFFERENCE || Math.abs(pixels[at + 2]! - blue) > COLOUR_DIFFERENCE) ink++;
+    }
   }
-  return total === 0 ? 0 : ink / total;
+  return ink / total;
 }

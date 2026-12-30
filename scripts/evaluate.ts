@@ -1,5 +1,5 @@
 // Runs one group of test invoices through the real pipeline and the real AI, on the local test database.
-//   npm run evaluate practice | real-tuning | photos | friend | fatura
+//   npm run evaluate practice | real-tuning | photos | fatura
 // Practice and real-tuning are for improving the reading. Every other group is run after the rules and AI instructions are frozen and committed. Each run is kept.
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -45,8 +45,6 @@ const ours = (folder: string, set: { file: string; invoice: PrintedInvoice | Sam
 const groups: Record<string, () => Item[]> = {
   practice: () => ours("public/samples", practiceSet),
   photos: () => ours("evaluation/photos", printSet, (file) => file.replace("print", "photo")),
-  // The friend's answers stay sealed until after this run, so there is nothing to compare with yet.
-  friend: () => [1, 2, 3, 4, 5, 6].map((n) => ({ file: `friend-${n}`, path: `evaluation/friend/friend-${n}.pdf` })),
   fatura: () => faturaSet.map(({ file, fields }) => ({ file, path: `evaluation/fatura/${file}.pdf`, fields })),
 };
 /** The answers typed from the pictures of the real invoices. Their only tax is Portuguese VAT, which is our "other tax". */

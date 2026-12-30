@@ -87,12 +87,14 @@ async function readOnce(pages: PageImage[], apiKey: string, model: string): Prom
   // The status comes first: an error page may not be JSON.
   if (!response.ok) {
     const text = await response.text().catch(() => "");
-    const waitMs = waitTold(response.headers.get("retry-after"), text);
+    // A limit (429) is followed to the second. "Busy" (503) always says 30 s, but on 30 December the next call was answered
+    // within seconds, so there our own short pauses are used.
+    const waitMs = response.status === 429 ? waitTold(response.headers.get("retry-after"), text) : null;
     if (response.status === 429 || response.status >= 500) {
       const when = waitMs !== null && waitMs > LONGEST_WAIT_MS ? `in ${Math.ceil(waitMs / 60_000)} min` : null;
       const error = response.status === 429
         ? new ReaderError("rate-limited", `AI limit reached. Try again ${when ?? "later"}.`)
-        : new ReaderError("unavailable", `AI reader not available. Try again${when ? ` ${when}` : ""}.`);
+        : new ReaderError("unavailable", "AI reader not available. Try again.");
       error.waitMs = waitMs;
       throw error;
     }
