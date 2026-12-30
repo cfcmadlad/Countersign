@@ -821,7 +821,7 @@ Copy this into docs/BUILD_PLAN.md without the last group, and tick each line wit
 |---|---|
 | A0 Clean start | Done |
 | A1 Close the wrong approvals | Done |
-| A2 Say what the app does | To do |
+| A2 Say what the app does | Done |
 | A3 Rule stress test | To do |
 | A4 Speed and the busy AI | To do |
 | A5 Proforma invoices and credit notes | To do |
@@ -851,6 +851,10 @@ Reading by the AI took 2.3 to 17.4 s in those five runs.
 changed what they expect. A fifth one, in the database tests, got another invoice date: it sent 441 boxes and then 440 on the same day,
 which is now a near-copy. All samples keep their decision and rule with saved readings. The query for earlier invoices is still one
 statement. AI calls: 0.
+
+**A2.** All texts are changed, and [WORDING.md](WORDING.md) lists them. "Sample" takes the place of the date, because sample history was never
+received. In middle-sized windows, where that column is hidden, it stands before the result. `npm run check:ui` passes. At 1440×900 more
+than six rows show without scrolling. AI calls: 0.
 
 ### The prompt of Round 2
 

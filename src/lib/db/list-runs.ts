@@ -14,7 +14,7 @@ export type RunRow = {
   result: string;
 };
 export type Summary = {
-  all: number; approved: number; held: number; rejected: number; waitingForMe: number; medianMs: number | null;
+  all: number; approved: number; held: number; rejected: number; waitingForMe: number; waitingForOther: number; medianMs: number | null;
   amounts: { currency: string; approvedMinor: number; heldMinor: number; rejectedMinor: number; mineMinor: number }[];
 };
 
@@ -23,11 +23,12 @@ type Viewer = { workspaceId: string | null; role: Role };
 /** The numbers at the top of the dashboard, all counted in the database. */
 export async function getSummary(sql: Db, { workspaceId, role }: Viewer): Promise<Summary> {
   const [[counts], amounts, [time]] = await Promise.all([
-    sql<Pick<Summary, "all" | "approved" | "held" | "rejected" | "waitingForMe">[]>`
+    sql<Pick<Summary, "all" | "approved" | "held" | "rejected" | "waitingForMe" | "waitingForOther">[]>`
       select count(*)::int as all, count(*) filter (where status = 'done' and decision = 'APPROVE')::int as approved,
              count(*) filter (where status = 'waiting')::int as held,
              count(*) filter (where status = 'done' and decision = 'REJECT')::int as rejected,
-             count(*) filter (where status = 'waiting' and assigned_role = ${role} and workspace_id is not null)::int as waiting_for_me
+             count(*) filter (where status = 'waiting' and assigned_role = ${role} and workspace_id is not null)::int as waiting_for_me,
+             count(*) filter (where status = 'waiting' and assigned_role <> ${role} and workspace_id is not null)::int as waiting_for_other
       from runs where workspace_id is null or workspace_id = ${workspaceId}::uuid`,
     sql<Summary["amounts"]>`
       select i.currency, coalesce(sum(i.total_minor) filter (where r.decision = 'APPROVE'), 0)::bigint as approved_minor,

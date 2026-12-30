@@ -132,7 +132,7 @@ describe("GST charged", () => {
   });
   test("foreign vendor, other tax and several problems at once", () => {
     const abroad = { vendor: foreign, po: { ...po, vendorId: 2, gstRateBps: 0 } };
-    expect(gst(noTax, abroad)).toMatchInlineSnapshot(`"note, clerk: Foreign vendor, no GST charged. Refer to tax. {"vendorState":null,"ourState":"29","cgst":0,"sgst":0,"igst":0,"otherTax":0,"ratePercent":0,"expected":0}"`);
+    expect(gst(noTax, abroad)).toMatchInlineSnapshot(`"note, clerk: Foreign vendor, so no GST on the invoice. Import tax is accounted for separately. {"vendorState":null,"ourState":"29","cgst":0,"sgst":0,"igst":0,"otherTax":0,"ratePercent":0,"expected":0}"`);
     expect(gst({}, abroad)).toMatchInlineSnapshot(`"hold, manager: Foreign vendor charged Indian GST of ₹18,000. GST is ₹18,000. 0% of ₹1,00,000 is ₹0. {"vendorState":null,"ourState":"29","cgst":900000,"sgst":900000,"igst":0,"otherTax":0,"ratePercent":0,"expected":0,"problems":"Foreign vendor charged Indian GST of ₹18,000. GST is ₹18,000. 0% of ₹1,00,000 is ₹0."}"`);
     expect(gst({}, { vendor: foreign, po: null })).toMatch(/^hold, clerk/);
     expect(gst({ otherTax: 1 })).toMatchInlineSnapshot(`"hold, manager: Other tax of ₹0.01 is not on the order. {"vendorState":"29","ourState":"29","cgst":900000,"sgst":900000,"igst":0,"otherTax":1,"ratePercent":18,"expected":1800000,"problems":"Other tax of ₹0.01 is not on the order."}"`);

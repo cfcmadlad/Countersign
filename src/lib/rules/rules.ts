@@ -210,7 +210,7 @@ function gstCharged(input: RuleInput): Finding {
   if (otherTax !== 0) problems.push({ owner: "manager", text: `Other tax of ${money(otherTax)} is not on the order.` });
 
   if (problems.length > 0) return holdFor(problems, numbers);
-  if (vendor.country !== "IN") return note("Foreign vendor, no GST charged. Refer to tax.", numbers);
+  if (vendor.country !== "IN") return note("Foreign vendor, so no GST on the invoice. Import tax is accounted for separately.", numbers);
   if (gst === 0) return pass("No GST charged, as on the order.", numbers);
   const type = igst === 0 ? "CGST and SGST in equal parts, vendor in our state" : "IGST, vendor in another state";
   return pass(`${type}.${expected === null ? "" : shares.length > 1 ? ` Matches the ordered rates, ${rates}%.` : ` ${rates}% of the value before tax.`}`, numbers);

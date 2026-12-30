@@ -104,3 +104,13 @@ Numbers and names are shown as "…". Older results in the history keep their ol
 | The AI reader gave an answer in the wrong format. | Answer from the AI reader in the wrong format. Try again. |
 | This PDF is locked or damaged, so it cannot be checked. Ask for an unlocked copy. | This PDF is locked or damaged. Ask the vendor for an unlocked copy. |
 | Not checked, because the vendor is unknown. | Not checked: no vendor matched. |
+
+## Round 2, later on 30 December
+
+| Before | Now |
+|---|---|
+| Nothing needs my review | Nothing waiting for the AP clerk, and a link: 1 waiting for the Finance manager |
+| Accept hidden text | Confirm invoice is genuine |
+| Foreign vendor, no GST charged. Refer to tax. | Foreign vendor, so no GST on the invoice. Import tax is accounted for separately. |
+| (nothing at the top of the Invoices screen) | Checks an invoice against its order and earlier invoices, then approves, holds or rejects it. |
+| The date of a sample in the list | Sample |

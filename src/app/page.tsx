@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { setRole } from "@/app/actions";
 import { StateIcon, type State } from "@/components/icons";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { UploadForm } from "@/components/upload-form";
+import { ROLE_NAMES } from "@/lib/db/answer";
 import { FILTERS, getSummary, listRuns, type Filter, type RunRow } from "@/lib/db/list-runs";
 import { shortName } from "@/lib/names";
 import { formatMoney } from "@/lib/rules/money";
@@ -34,18 +36,23 @@ export default async function Invoices({ searchParams }: PageProps<"/">) {
   };
   const amounts = (key: Exclude<keyof (typeof summary.amounts)[number], "currency">) => summary.amounts.filter((a) => a[key] > 0).map((a) => formatMoney(a[key], a.currency)).join(" + ");
   const count = summary.waitingForMe;
+  const otherRole = viewer.role === "clerk" ? "manager" : "clerk";
   const figures: Record<Filter, [number, string]> = {
     all: [summary.all, "Every invoice"], HOLD: [summary.held, amounts("heldMinor")], APPROVE: [summary.approved, amounts("approvedMinor")], REJECT: [summary.rejected, amounts("rejectedMinor")],
   };
 
   return (
     <main className="page pb-10">
+      <p className="mt-4 leading-snug">Checks an invoice against its order and earlier invoices, then approves, holds or rejects it.</p>
       <UploadForm strong={count === 0} />
 
       <section aria-labelledby="waiting">
         <div className="mt-5.5 mb-2.5 flex flex-wrap items-baseline gap-x-3.5">
-          <h2 id="waiting" className="text-3xl leading-tight font-semibold tracking-tight">{count === 0 ? "Nothing needs my review" : `${count} ${count === 1 ? "invoice needs" : "invoices need"} my review`}</h2>
+          <h2 id="waiting" className="text-3xl leading-tight font-semibold tracking-tight">{count === 0 ? `Nothing waiting for the ${ROLE_NAMES[viewer.role]}` : `${count} ${count === 1 ? "invoice needs" : "invoices need"} my review`}</h2>
           {count > 0 && <p className="text-soft">{amounts("mineMinor")} on hold</p>}
+          {summary.waitingForOther > 0 && (
+            <form action={setRole}><button name="role" value={otherRole} className="link min-h-6">{summary.waitingForOther} waiting for the {ROLE_NAMES[otherRole]}</button></form>
+          )}
         </div>
         {count > 0 && (
           <div data-waiting className="overflow-hidden rounded-lg border border-hold-line bg-hold-wash">
@@ -126,13 +133,14 @@ function InvoiceRow({ run, mine }: { run: RunRow; mine: boolean }) {
     <tr role="row" className={`relative border-t first:border-t-0 max-md:grid max-md:grid-cols-[1fr_auto] max-md:gap-x-3 max-md:gap-y-1 max-md:px-4 max-md:py-3.5 ${mine ? "border-hold-line/60" : "border-line hover:bg-ground/50"}`}>
       <td role="cell" className={cell}><span className="flex items-center gap-2.5"><StateIcon of={state} className="size-5.5" /><span className={mine ? "font-semibold text-hold-text" : "text-soft"}>{word}</span></span></td>
       <td role="cell" className={`${cell} max-md:order-3 max-md:col-span-2`}>
+        {run.isSample && <span className="hidden text-soft md:max-lg:inline">Sample. </span>}
         {plain ? <span className="text-soft">{run.result}</span> : open(run.result, mine ? "font-semibold text-blue md:text-reason" : "font-medium underline decoration-control decoration-1 underline-offset-3")}
       </td>
       <td role="cell" className={`${cell} max-md:order-4 max-md:col-span-2`}>{run.vendor ? shortName(run.vendor) : "–"}</td>
       <td role="cell" className={`${cell} max-md:order-5 ${quiet}`}>{plain ? open(run.number ?? run.fileName, "underline decoration-control/60 decoration-1 underline-offset-3") : (run.number ?? run.fileName)}</td>
       <td role="cell" className={`${cell} max-md:order-6 max-md:text-right md:max-lg:hidden ${quiet}`}>{run.orderNumber ?? "–"}</td>
       <td role="cell" className={`${cell} text-right max-md:order-2 ${mine ? "font-semibold" : ""}`}>{run.totalMinor !== null && run.currency ? formatMoney(run.totalMinor, run.currency) : "–"}</td>
-      <td role="cell" className={`${cell} text-right max-md:order-7 max-md:col-span-2 max-md:text-left md:max-lg:hidden ${quiet}`}>{run.createdAt.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short" })}</td>
+      <td role="cell" className={`${cell} text-right max-md:order-7 max-md:col-span-2 max-md:text-left md:max-lg:hidden ${quiet}`}>{run.isSample ? "Sample" : run.createdAt.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short" })}</td>
     </tr>
   );
 }

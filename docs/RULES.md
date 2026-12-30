@@ -33,7 +33,7 @@ holds the invoice. If several rules hold, the most serious question is asked fir
 | GST charged | Wrong type for the state, unequal halves, none from an Indian vendor, or GST from a foreign one | Hold | Clerk | Yes | Rule 46 (l), (m), (n) |
 | | GST is not the ordered rate × the value before tax. An order line can have its own rate. Allowance 1.00 | Hold | Manager | Yes | Oracle: Tax Variance, Tax Amount Range |
 | | Any other tax | Hold | Manager | Yes | Our policy |
-| | Foreign vendor with no GST | Note: tax team to review | | | Brief |
+| | Foreign vendor with no GST | Note: import tax is accounted for separately | | | Brief |
 | Order is open | The order is closed | Hold | Manager | Yes | Oracle: Final Matching (similar idea) |
 | Order balance | Approved so far plus this invoice is above the order plus 2%, at most ₹5,000 | Hold | Manager | Yes | Oracle: AMT ORD, MAX AMT ORD |
 | | Everything billed on the order is more above its ordered prices than that same 2%, at most ₹5,000 | Hold | Manager | Yes | Our policy |

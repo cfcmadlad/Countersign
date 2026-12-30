@@ -14,7 +14,7 @@ import { AnswerArea, AnswerForm } from "./answer-form";
 import { Evidence, Heading, Issue } from "./evidence";
 import { OrderSum } from "./order-sum";
 
-const ACCEPT: Record<string, string> = { "bank-details": "Confirm account", "hidden-text": "Accept hidden text", duplicate: "Not a duplicate" };
+const ACCEPT: Record<string, string> = { "bank-details": "Confirm account", "hidden-text": "Confirm invoice is genuine", duplicate: "Not a duplicate" };
 
 /** What was decided or has to be decided, what it is based on, and the two answers. */
 export function DecisionTab({ run, role, canRetry }: { run: RunView; role: Role; canRetry: boolean }) {
@@ -78,7 +78,7 @@ export function DecisionTab({ run, role, canRetry }: { run: RunView; role: Role;
   const kinds = allowedAnswers(review.ruleId, review.result, numbers);
   const overLimit = ruleId === "po-balance" && Number(numbers.newTotal) > Number(numbers.limit);
   const extra = Number(numbers.limit) - Number(numbers.poValue);
-  const bankHint = shown.includes("bank-details");
+  const askedByPhone = shown.includes("bank-details") || shown.includes("hidden-text");
   return (
     <AnswerForm
       key={review.id}
@@ -87,7 +87,7 @@ export function DecisionTab({ run, role, canRetry }: { run: RunView; role: Role;
       kinds={kinds}
       acceptLabel={ruleId === "po-balance" ? (overLimit ? "Approve over limit" : "Approve higher prices") : (ACCEPT[ruleId] ?? "Accept")}
       rule={overLimit ? (extra > 0 ? `more than ${formatMoney(extra, String(numbers.currency))} over needs a manager` : "any amount over needs a manager") : null}
-      hint={bankHint ? "Who you spoke to, and when" : undefined}
+      hint={askedByPhone ? "Who you spoke to, and when" : undefined}
       orders={run.orderChoices.map(({ id, number, score, for: pro, against, lines, currency }) => ({
         id, number, score, for: pro, against, items: lines.map((l) => `${l.quantity} × ${l.description} at ${formatMoney(l.unitPriceMinor, currency)}`).join(", "),
       }))}

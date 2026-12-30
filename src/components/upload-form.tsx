@@ -38,7 +38,7 @@ export function UploadForm({ strong }: { strong: boolean }) {
   const sample = (file: string) => upload(file, async () => new File([await (await fetch(`/samples/${file}`)).blob()], file, { type: "application/pdf" }));
 
   return (
-    <section aria-label="Add an invoice" className="sheet mt-5 grid gap-x-7 gap-y-5 px-4 pt-5 pb-6 sm:px-6 md:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]">
+    <section aria-label="Add an invoice" className="sheet mt-3 grid gap-x-7 gap-y-5 px-4 pt-5 pb-6 sm:px-6 md:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]">
       <div>
         <h1 className="mb-3 text-lg leading-tight font-semibold">Add an invoice</h1>
         <div

@@ -67,6 +67,6 @@ export const practiceSet: { file: string; invoice: SampleInvoice; worn?: "light"
   {
     file: "dollar",
     invoice: { vendor: "redwood", number: "RMC-20491", date: "2026-12-22", po: "PO-1054", currency: "USD", tax: "none", layout: "american", lines: [["Rotary encoder RE-40", 20, 240]], items: [["", "EA"]] },
-    expected: { decision: "APPROVE", askedOf: null, why: "20 of the 40 encoders on PO-1054. The foreign vendor note says that tax must be withheld." },
+    expected: { decision: "APPROVE", askedOf: null, why: "20 of the 40 encoders on PO-1054. The foreign vendor note says that import tax is accounted for separately." },
   },
 ];

@@ -104,7 +104,7 @@ describe("GST", () => {
   test("no GST holds for an Indian vendor and is a note for a foreign one", () => {
     const none = { cgst: null, sgst: null, igst: null };
     expect(rule(withInvoice(none), "gst-charged").result).toBe("hold");
-    expect(rule(withInvoice(none, { vendor: foreign }), "gst-charged")).toMatchObject({ result: "note", sentence: expect.stringContaining("Refer to tax") });
+    expect(rule(withInvoice(none, { vendor: foreign }), "gst-charged")).toMatchObject({ result: "note", sentence: expect.stringContaining("Import tax is accounted for separately") });
     expect(rule({ ...base, vendor: foreign }, "gst-charged").result).toBe("hold");
   });
   test("a wrong or missing GSTIN holds", () => {

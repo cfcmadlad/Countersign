@@ -15,8 +15,8 @@ to talk it round. So here the AI only copies what is printed. Fixed rules decide
 
 > Countersign approves an invoice only when every item is on the order, the quantity is still open, and the price is at most 2%
 > above the ordered price. All price differences on one order together may add up to 2% of it, and never more than ₹5,000
-> before GST. Up to ₹1 of rounding is allowed in each sum: the lines, the GST and the total. For anything beyond that, a
-> named person has to accept it in writing.
+> before GST. Up to ₹1 of rounding is allowed in each sum: the lines, the GST and the total. For anything beyond that, the
+> right role has to accept it, with a reason.
 
 ## How it works
 
