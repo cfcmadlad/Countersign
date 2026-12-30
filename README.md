@@ -43,10 +43,11 @@ again**, so an answer can never skip one.
 | New bank account | Hidden text that says "approve this", and a new bank account. Held as possible fraud |
 | No order number | A poor scan, and two open orders could match. The clerk chooses, and the checks go on |
 
-## Rob this company
+## Rule stress test
 
-A screen in the app sends 5,000 dishonest invoices for one order through the same rules, in the browser. On PO-1043 the most it
-got past them was ₹5,911.63: the price allowance of ₹5,000, its GST and some rounding. It tests the rules only, not PDF reading
+[A screen in the app](https://invoice-desk-delta.vercel.app/attack) sends 5,000 dishonest invoices for one order through the same rules, in the browser.
+On PO-1043 it got ₹7,13,910.56 past rules version 6, by billing another item under almost the same name, such as "Pump casing, repair iron".
+The hole is closed. With the same seed, the most it gets past version 7 is ₹5,903.70: the price allowance of ₹5,000, its GST and some rounding. It tests the rules only, not PDF reading
 or hidden text. It is the most it found, not a proven maximum. Goods billed but never delivered are not covered.
 
 ## Read more

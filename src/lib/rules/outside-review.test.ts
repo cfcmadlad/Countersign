@@ -144,6 +144,10 @@ describe("item names", () => {
     ["CR sheet 3 mm", "Hot rolled steel sheet 3 mm, tonne"],
     ["Pump casing, ductile iron, refurbished", "Pump casing, ductile iron"],
     ["Pump casing, ductile iron - samples", "Pump casing, ductile iron"],
+    // A code that both names have, such as SD, does not stand for "servo drive". Found by the rule stress test.
+    ["Servo motor SD-200", "Servo drive SD-200"],
+    ["Rental encoder RE-40", "Rotary encoder RE-40"],
+    ["Refurbished encoder rotary", "Rotary encoder RE-40"],
     ["Hire of motor control panel", "Motor control panel"],
     ["Installation of LED batten light 20 W", "LED batten light 20 W"],
     ["Ball bearing 6205 ZZ", "Deep groove ball bearing 6205"], // known cost: a person has to look

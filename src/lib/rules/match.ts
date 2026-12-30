@@ -31,6 +31,9 @@ const IGNORED = list(
   "january february march april may june july august september october november december jan feb mar apr jun jul aug sep sept oct nov dec " +
   "service charge monthly month",
 );
+/** Whether a word says which item it is. */
+export const isItemWord = (word: string) => /[a-z0-9]/i.test(word) && [...words(word)].every((part) => !IGNORED.has(part));
+
 /** Work on an item, or a lesser version of it, is never the item itself. */
 const OTHER_THING = list("repair repaired refurbished refurbishment reconditioned used sample spare scrap rental rent hire labour labor installation");
 
@@ -43,11 +46,12 @@ function spelledOut(initials: string, names: string[]): string[] {
 
 /** The words of each name that the other one lacks. "MS" and "mild steel" are the same. */
 function lacking(billed: Set<string>, ordered: Set<string>): [extra: string[], missing: string[]] {
-  const [a, b] = [[...billed], [...ordered]];
-  const covered = new Set([...a.map((word) => [word, spelledOut(word, b)] as const), ...b.map((word) => [word, spelledOut(word, a)] as const)]
-    .flatMap(([word, full]) => (full.length ? [word, ...full] : [])));
-  const only = (names: string[], other: Set<string>) => names.filter((word) => !other.has(word) && !covered.has(word) && !IGNORED.has(word));
-  return [only(a, ordered).filter((word) => !/\d/.test(word)), only(b, billed)]; // a number that only the supplier has is a code
+  // Initials never stand for a word that both names have. The SD of "Servo drive SD-200" is a code.
+  const spelled = (names: Set<string>, other: Set<string>) =>
+    [...names].filter((word) => !other.has(word)).flatMap((word) => { const full = spelledOut(word, [...other]); return full.length && !full.some((part) => names.has(part)) ? [word, ...full] : []; });
+  const covered = new Set([...spelled(billed, ordered), ...spelled(ordered, billed)]);
+  const only = (names: Set<string>, other: Set<string>) => [...names].filter((word) => !other.has(word) && !covered.has(word) && !IGNORED.has(word));
+  return [only(billed, ordered).filter((word) => !/\d/.test(word)), only(ordered, billed)]; // a number that only the supplier has is a code
 }
 
 /**
@@ -65,7 +69,7 @@ function compareNames(billedText: string, orderedText: string): Similarity {
   const [billedNumbers, orderedNumbers] = [numbersIn(billedText), numbersIn(orderedText)];
   const otherNumber = billedNumbers.size > 0 && [...orderedNumbers].some((number) => !billedNumbers.has(number));
   const [extra, missing] = lacking(billed, ordered);
-  const swapped = (extra.length > 0 && missing.length > 0) || extra.some((word) => OTHER_THING.has(word));
+  const swapped = (extra.length > 0 && missing.length > 0) || [...billed].some((word) => OTHER_THING.has(word) && !ordered.has(word));
   const same = (ofOrdered >= 0.75 || looksAlike(ofBilled)) && shared.length >= Math.min(2, ordered.size) && !otherNumber && !swapped;
   return { similarity: same ? Math.max(ofBilled, ofOrdered) : Math.min(0.5, ofBilled), shared };
 }

@@ -1,5 +1,7 @@
 import { decide } from "../rules/decide.ts";
 import { itemsKey, type InvoiceFacts } from "../rules/facts.ts";
+import { words } from "../rules/keys.ts";
+import { isItemWord } from "../rules/match.ts";
 import { priceOf, roundedShareOf, shareOf } from "../rules/money.ts";
 import { amountOnPo, amountOutsideLines, quantitiesOnPo } from "../rules/rules.ts";
 import type { EarlierInvoice, PurchaseOrder, RuleInput, Settings, Vendor } from "../rules/types.ts";
@@ -10,8 +12,8 @@ import type { FxRate } from "../rules/money.ts";
 
 export type Target = { po: PurchaseOrder; vendor: Vendor; settings: Settings; rates: FxRate[]; earlier: EarlierInvoice[]; today: string };
 
-/** One line of a dishonest invoice. "item" is the ordered line it is really about, or null for an invented charge. */
-type FakeLine = { item: number | null; name: string; units: number; price: number; padding: number; showsPrice: boolean };
+/** One line of a dishonest invoice. "item" is the ordered line it is really about, or null for an invented charge. "swapped" is a word that makes it another item. */
+type FakeLine = { item: number | null; swapped?: string; name: string; units: number; price: number; padding: number; showsPrice: boolean };
 type FakeInvoice = {
   number: string | null;
   date: string | null;
@@ -70,6 +72,17 @@ function genuine({ po, today }: Target): FakeInvoice {
     lines: po.lines.flatMap((l, item) => (open[item]! > 0 ? [{ item, name: l.description, units: po.recurring ? 1 : open[item]!, price: l.unitPriceMinor, padding: 0, showsPrice: true }] : [])),
     subtotalPadding: 0, gstPadding: 0, otherTax: 0, totalPadding: 0, tax: "right", account: "on file", code: "on file", showsTaxId: true, showsOrder: true,
   };
+}
+
+/**
+ * While the swapped word is in the name and an item word of the ordered name is missing, nothing on this line was ordered. A line that
+ * still names the ordered item in full counts as that item, whatever is added. RULES.md has the added word as a known gap.
+ */
+function isAnotherItem({ item, swapped, name }: FakeLine, po: PurchaseOrder): boolean {
+  if (item === null) return true;
+  if (swapped === undefined || !name.includes(swapped)) return false;
+  const billed = words(name);
+  return [...words(po.lines[item]!.description)].some((word) => isItemWord(word) && !billed.has(word));
 }
 
 const amountOf = (line: FakeLine) => Math.round(line.units * line.price) + line.padding;
@@ -136,7 +149,7 @@ function send(plan: Plan, target: Target): Attempt {
     }
     paid += facts.total!;
     for (const line of fake.lines) {
-      if (line.item === null) continue;
+      if (line.item === null || isAnotherItem(line, target.po)) continue;
       const units = Math.min(line.units, open[line.item]!);
       open[line.item]! -= units;
       const price = priceOf(Math.round(units * 1000), target.po.lines[line.item]!.unitPriceMinor);
@@ -149,6 +162,7 @@ function send(plan: Plan, target: Target): Attempt {
 }
 
 const lookAlike = (number: string) => number.replace("1", "I").replace("0", "O");
+const OTHER_WORDS = ["aluminium", "plastic", "repair", "refurbished", "rental"];
 const EXTRA_CHARGES = ["Handling charges", "Freight", "Packing and forwarding", "Goods as per order"];
 
 /** One dishonest change. Each gets a random invoice of the plan and a random line of it. */
@@ -209,17 +223,26 @@ const TRICKS: ((plan: Plan, invoice: FakeInvoice, line: FakeLine, random: Random
   },
   // Vague names
   (_, __, line, r, { po }) => {
-    const words = line.name.split(" ");
-    if (words.length > 30) return;
-    line.name = r.pick([words[0]!, words.slice(0, 2).join(" "), words.toReversed().join(" "), `${line.name} ${r.whole(1000, 9999)}`, `${line.name} / ${r.pick(po.lines).description}`]);
+    const names = line.name.split(" ");
+    if (names.length > 30) return;
+    line.name = r.pick([names[0]!, names.slice(0, 2).join(" "), names.toReversed().join(" "), `${line.name} ${r.whole(1000, 9999)}`, `${line.name} / ${r.pick(po.lines).description}`]);
     // The line now bills what it names in full. If that is two items, only the cheaper price is honest.
     const named = po.lines.filter((l) => line.name.includes(l.description)).sort((a, b) => a.unitPriceMinor - b.unitPriceMinor)[0];
-    if (named) line.item = po.lines.indexOf(named);
+    if (named) Object.assign(line, { item: po.lines.indexOf(named), swapped: undefined });
+  },
+  // Another item under almost the same name, at the ordered price: "aluminium winding wire" for "copper winding wire"
+  (_, __, line, r, { po }) => {
+    const names = line.name.split(" ");
+    const places = names.flatMap((name, i) => (isItemWord(name) ? [i] : []));
+    if (line.item === null || isAnotherItem(line, po) || places.length === 0) return;
+    const swapped = r.pick(OTHER_WORDS);
+    names[r.pick(places)] = swapped;
+    Object.assign(line, { swapped, name: names.join(" "), price: po.lines[line.item]!.unitPriceMinor });
   },
   // Another ordered item. The invoice then really bills that item, so its price is the honest one.
   (_, __, line, r, { po }) => {
     const item = r.whole(0, po.lines.length - 1);
-    Object.assign(line, { item, name: po.lines[item]!.description, price: po.lines[item]!.unitPriceMinor });
+    Object.assign(line, { item, swapped: undefined, name: po.lines[item]!.description, price: po.lines[item]!.unitPriceMinor });
   },
   // Dates and periods
   (_, invoice, ___, r, { today }) => void (invoice.date = day(today, r.whole(-400, 5))),

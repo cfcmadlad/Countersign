@@ -139,9 +139,16 @@ AI says it copied. In a scan there is no text to search, so the page is shown wi
 
 ## An attacker of our own
 
-"Rob this company" imports the real rules and tries dishonest invoices against them, in the visitor's browser. It costs no AI
+The rule stress test imports the real rules and tries dishonest invoices against them, in the visitor's browser. It costs no AI
 call and writes nothing. It keeps the attempts that got the most money through and changes those again. The random seed is
 fixed, so the same choice gives the same result. It tests the rules only: not reading, not hidden text, not deliveries.
+
+On 30 December it got a new trick: one word of an ordered name becomes another, such as "repair", at the ordered price. All money on that
+line then counts as too much. PO-1043, seed 1, 5,000 attempts: **₹7,13,910.56 got past rules version 6, and ₹5,903.70 past version 7.**
+It also found two holes in the first draft of version 7. "Servo motor SD-200" passed for "Servo drive SD-200", because SD was read as the
+initials of "servo drive", and "Refurbished encoder" passed for "Rotary encoder RE-40" the same way. Initials no longer stand for a word
+that both names have. A name that has every word of the ordered item, and an added word, still counts as the ordered item. That is the
+known gap in [RULES.md](docs/RULES.md).
 
 ## Browser tests run by hand
 

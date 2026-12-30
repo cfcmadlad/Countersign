@@ -120,7 +120,7 @@ ordered items fit, the one with the longer name wins, or else the cheaper one. "
 stays on hold: only a person can know that it is the same thing.
 
 For swapped words we ignore units, filler words, months, and "service", "charge" and "monthly", and numbers that only the supplier's
-name has. Initials count: "MS" is "mild steel", "HR" is "hot rolled". A word such as repair, refurbished, used, spare, hire or
+name has. Initials count: "MS" is "mild steel", "HR" is "hot rolled". But not for a word that both names have: the SD of "Servo drive SD-200" is a code. A word such as repair, refurbished, used, spare, hire or
 installation always makes it another item.
 
 - Known cost: "Ball bearing 6205 ZZ" for "Deep groove ball bearing 6205" is held, because "ZZ" is new and "deep groove" is missing.

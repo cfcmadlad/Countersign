@@ -12,7 +12,7 @@ export default async function OrdersPage() {
   return (
     <main className="page pt-5 pb-10">
       <h1 className="text-3xl leading-tight font-semibold tracking-tight">Orders</h1>
-      <p className="mt-1 mb-4 text-soft">Billed amounts are approved invoices, before tax.</p>
+      <p className="mt-1 mb-4 text-soft">Billed amounts are approved invoices, before tax. <Link href="/attack" prefetch={false} className="link inline-block min-h-6">Rule stress test</Link></p>
       <ul className="sheet overflow-hidden">
         {orders.map((order) => {
           const used = order.approved.reduce((sum, invoice) => sum + invoice.amountMinor, 0);

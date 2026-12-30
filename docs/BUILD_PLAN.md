@@ -14,7 +14,7 @@
 | UI, parts A to D | Done |
 | 7 Plain wording on every screen | Done, `38fbf8e` |
 | 8 Speed, and an honest wait | Done, `c0ef04e` |
-| 9 "Rob this company" | Done, `15be120` |
+| 9 "Rule stress test" | Done, `15be120` |
 | Freeze | Done, code commit `415771d` |
 | 31 December, sealed tests | To do |
 
@@ -463,7 +463,7 @@ Done when, at 1440 × 900 on PO-1042 and on the hidden-text sample, I see withou
 | Phone, 390 px | See 8 On a phone. Stages show as nine icons, with a line under them naming the ones that need an answer. Buttons fill the width and stack, "Reject invoice" above "Approve over limit". Invoices show as cards |
 | 320 px | Samples in one column. Nothing scrolls sideways |
 
-Orders, "Rob this company", the "Page not found" page and every error use the same sizes, colours, sheets and icons. Don't redesign them otherwise.
+Orders, "Rule stress test", the "Page not found" page and every error use the same sizes, colours, sheets and icons. Don't redesign them otherwise.
 
 ### Part D: checks that fail the build
 
@@ -685,7 +685,7 @@ Show reading time and our own time separately. In the docs, replace the 10-secon
 
 Done when every limit in step 0 passes. Show me the table with before, after and limit. If 45 statements needs risky code, stop at the safe number and tell me why.
 
-## Step 9: "Rob this company" (by 9:45 pm)
+## Step 9: "Rule stress test" (by 9:45 pm)
 
 The one new screen, linked in the header. Steps 1 to 8 must be done first. Choose an order, press the button, and an attacker tries thousands of dishonest invoices against our real rules, live.
 
@@ -777,7 +777,7 @@ If an expected answer looks wrong, keep the score and add a note.
 
 In the report, count wrong approvals first. Say plainly: "The unseen decision invoices were written by an AI, not a person or a real company. We tested reading on 8 real invoices from Portugal, none of them Indian. We have no decisions on real customer invoices." Name the model that wrote them.
 
-Then update README, RULES, CHOICES and LATER in the repo, and INTERVIEW and DEMO in D:\Countersign-private. Keep the video plan under 4 minutes 30 seconds: one invoice approved live, the third invoice on PO-1042, the hidden text case, then "Rob this company". The long invoice is for the interview. Correct the claim of 20 invoices per visitor per day: "Start fresh" resets it, and the shared daily AI limit is the real one.
+Then update README, RULES, CHOICES and LATER in the repo, and INTERVIEW and DEMO in D:\Countersign-private. Keep the video plan under 4 minutes 30 seconds: one invoice approved live, the third invoice on PO-1042, the hidden text case, then "Rule stress test". The long invoice is for the interview. Correct the claim of 20 invoices per visitor per day: "Start fresh" resets it, and the shared daily AI limit is the real one.
 
 After this, no code changes unless the live site is broken.
 
@@ -822,7 +822,7 @@ Copy this into docs/BUILD_PLAN.md without the last group, and tick each line wit
 | A0 Clean start | Done |
 | A1 Close the wrong approvals | Done |
 | A2 Say what the app does | Done |
-| A3 Rule stress test | To do |
+| A3 Rule stress test | Done |
 | A4 Speed and the busy AI | To do |
 | A5 Proforma invoices and credit notes | To do |
 | A6 Freeze again | To do |
@@ -855,6 +855,10 @@ statement. AI calls: 0.
 **A2.** All texts are changed, and [WORDING.md](WORDING.md) lists them. "Sample" takes the place of the date, because sample history was never
 received. In middle-sized windows, where that column is hidden, it stands before the result. `npm run check:ui` passes. At 1440×900 more
 than six rows show without scrolling. AI calls: 0.
+
+**A3.** Renamed, out of the menu, linked from Orders and README, no "Approved" count. With the new trick, PO-1043, seed 1: ₹7,13,910.56 past
+version 6 and ₹5,903.70 past version 7. On the other orders at most ₹5,911. The trick first found two more holes in version 7, both about
+initials such as SD and RE. Each got a failing test and is closed. AI calls: 0.
 
 ### The prompt of Round 2
 

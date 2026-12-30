@@ -29,6 +29,11 @@ test("on PO-1043 no attack gets more than the ₹5,000 allowance, its GST and a 
   expect(best!.gotPast).toBeLessThanOrEqual(5912_00);
   expect(approved + held + rejected).toBe(5000);
 });
+test("another item under almost the same name gets nothing extra past the rules", () => {
+  // Rules version 6 approved "repair" for "casing" on PO-1043. DECISIONS.md has the numbers.
+  for (const number of ["PO-1043", "PO-1051", "PO-1046"]) expect(run(target(number), 2500, 3).best!.gotPast).toBeLessThanOrEqual(5_912_00);
+});
+
 test("with no price tolerance only rounding is left", () => expect(run(target("PO-1043", 0)).best!.gotPast).toBeLessThanOrEqual(20_00));
 
 test("on every other open order it stays inside the same allowance", () => {

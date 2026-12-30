@@ -56,7 +56,7 @@ export function AttackScreen({ targets, ruleNames }: { targets: AttackTarget[]; 
   const inUse = (is: boolean) => (is ? " (in use)" : "");
   return (
     <>
-      <section aria-label="Attack" className="sheet grid items-end gap-x-6 gap-y-4 px-4 py-5 sm:grid-cols-2 sm:px-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.2fr)_auto]">
+      <section aria-label="Test" className="sheet grid items-end gap-x-6 gap-y-4 px-4 py-5 sm:grid-cols-2 sm:px-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.2fr)_auto]">
         <div>
           <label htmlFor="order" className="mb-1 block text-md font-semibold">Order</label>
           <Select id="order" value={order} onChange={(event) => choose({ order: event.target.value })}>
@@ -75,10 +75,10 @@ export function AttackScreen({ targets, ruleNames }: { targets: AttackTarget[]; 
             {CAPS.map((minor) => <option key={minor} value={minor}>{formatMoney(minor, "INR")}{inUse(minor === settings.toleranceCapMinor)}</option>)}
           </Select>
         </div>
-        <Button size="decision" variant={shown ? "outline" : "solid"} className="px-6" onClick={() => start()}>Attack {po.number}</Button>
+        <Button size="decision" variant={shown ? "outline" : "solid"} className="px-6" onClick={() => start()}>Test {po.number}</Button>
       </section>
 
-      {failed && <p role="alert" className="sheet mt-4 px-4 py-4 font-semibold sm:px-6">The attack could not start. Reload the page.</p>}
+      {failed && <p role="alert" className="sheet mt-4 px-4 py-4 font-semibold sm:px-6">The test could not start. Reload the page.</p>}
       {shown && <Result shown={shown} money={money} ruleNames={ruleNames} />}
 
       <section aria-label="Limits of this test" className="sheet mt-4 space-y-2 px-4 py-4 sm:px-6">
@@ -97,8 +97,8 @@ function Result({ shown, money, ruleNames }: { shown: Shown; money: (minor: numb
     <section aria-label="Result" data-attack={done ? "done" : "running"} className="sheet mt-4 px-4 py-5 sm:px-6">
       <h2 className="text-xl leading-tight font-semibold">Most it got past the rules on {order}: <span data-most className="block text-4xl tracking-tight sm:inline">{most}</span></h2>
       <p role="status" className="sr-only">{done ? `Finished. Most it got past the rules on ${order}: ${most}` : ""}</p>
-      <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 border-y border-line py-3 sm:grid-cols-4">
-        {([["Attempts", report.attempts], ["Approved", report.approved], ["Held", report.held], ["Rejected", report.rejected]] as const).map(([name, value]) => (
+      <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 border-y border-line py-3 sm:grid-cols-3">
+        {([["Attempts", report.attempts], ["Held", report.held], ["Rejected", report.rejected]] as const).map(([name, value]) => (
           <div key={name}><dt className="text-md text-soft">{name}</dt><dd className="text-lg font-semibold">{count(value)}</dd></div>
         ))}
       </dl>
