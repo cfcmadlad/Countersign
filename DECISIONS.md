@@ -94,8 +94,9 @@ Version 6 has shorter sentences and the same conditions. Version 7 closes the wr
    Changes to text alone are not made, because the wording is fixed by the examples.
 
    On 30 December, with rules version 6 and more code, it was 1,619 of 1,762 (91.9%), see `evaluation/results/freeze.json`.
+   In the evening's freeze, with version 7, it was 1,804 of 1,980 (91.1%), see `evaluation/results/freeze-2.json`.
 
-The changes to version 3 that went unnoticed could not change a decision. We have not gone through all 143 of version 6:
+The changes to version 3 that went unnoticed could not change a decision. We have not gone through all 143 of version 6, nor all 176 of version 7:
 
 | Where | Change | Why it is harmless |
 |---|---|---|

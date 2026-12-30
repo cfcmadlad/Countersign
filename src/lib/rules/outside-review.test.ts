@@ -3,6 +3,7 @@ import { pastInvoices, purchaseOrders, settings, vendors, type SeedInvoice } fro
 import { toExtracted } from "../seed/invoice.ts";
 import { decide } from "./decide.ts";
 import { itemsKey, toFacts, type InvoiceFacts } from "./facts.ts";
+import { sameCompany } from "./keys.ts";
 import { closestLine, looksAlike } from "./match.ts";
 import type { EarlierInvoice, PurchaseOrder, RuleInput } from "./types.ts";
 
@@ -75,7 +76,7 @@ describe("3: a near-copy", () => {
     expect(result).toBe("HOLD, clerk: duplicate");
     expect(question!.sentence).toContain("amount within 2%");
   });
-  test("exactly 2% more or less is held, a paisa more is not", () => {
+  test("exactly 2% more or less is held, 2.1% is not", () => {
     expect(after(units(1020)).result).toBe("HOLD, clerk: duplicate");
     expect(after(units(980)).result).toBe("HOLD, clerk: duplicate");
     expect(after(units(1021)).result).toBe("APPROVE");
@@ -156,4 +157,10 @@ describe("item names", () => {
   test("every ordered name of the sample data matches itself", () => {
     for (const [name] of purchaseOrders.flatMap((o) => o.lines)) expect.soft(matches(name, name), name).toBe(true);
   });
+});
+
+test("a printed name fits with half of the words on file, and legal endings don't count", () => {
+  expect(sameCompany("Sahyadri Bearings", "Sahyadri Bearings & Seals India Pvt Ltd")).toBe(true); // 2 of 4
+  expect(sameCompany("Sahyadri", "Sahyadri Bearings & Seals Pvt Ltd")).toBe(false); // 1 of 3
+  expect(sameCompany("Lotus Trading and Company Pvt Ltd", "Sahyadri Bearings & Seals Pvt Ltd")).toBe(false);
 });

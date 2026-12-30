@@ -136,3 +136,19 @@ comparing others. Technical reasons are in [DECISIONS.md](../DECISIONS.md).
 | 97 | Sample history shows "Sample" in place of its date | A label next to the date | The invoices were never received, and there is no room for both |
 | 98 | A saved reading is found by the hash of the file, in a list in the code | A flag sent with the sample button | A flag comes from the browser, and anyone could send it with another file |
 | 99 | When a sample's reading is given up after 30 s, the call that is running still counts toward the daily limit, and no other is made | Not count it | It was sent, so it uses up the free limit |
+
+## Reviewed and left out
+
+Three outside reviews suggested these on 30 December 2026.
+
+| Suggestion | Why not |
+|---|---|
+| Hold the dollar order | Tested: it is held. The ₹5,000 cap becomes $55.56, and that invoice was $190 over |
+| The tolerance uses the wrong amount, or also stops an invoice that bills too little | Tested: it uses the value before tax, and only stops billing too much |
+| A ceiling, such as a manager for everything above ₹2,50,000 | A new rule that changes sample decisions. Each company sets its own limit. It comes with real roles |
+| Deliveries, the buyer's name, logins, TDS, the QR code of e-invoices, a link to the accounting system | Real gaps, but each takes days. The main ones are known limits in the README |
+| Approve TE/1187, which charges IGST in place of CGST and SGST | The hold is right for what is printed. Special economic zones have other rules, and we don't cover them |
+| Approve a second equal delivery, such as INV-1023 two weeks later | A person should look. One answer clears it |
+| Ask one question in place of two on PO-1042 | The money and the units are both over, and each answer is recorded |
+| Larger notices that this is a demo | The upload box has one line about it |
+| Read the title of the document, to hold a proforma invoice | Built, tested and undone. With it the AI wrote two quantities in a new way |
