@@ -77,6 +77,7 @@ If uploads fail with a certificate error, an antivirus program is probably check
 | `npm run test:db` | Tests with a real database, see below. Also on GitHub |
 | `npm run test:live` | Clicks through every sample in a real browser (Microsoft Edge), with the real AI. Set `LIVE_URL` to test the live link |
 | `npm run check:ui` | Runs the built app with a local database and saved readings, and checks sizes, contrast, keyboard use and layout. Needs the database below |
+| `npm run check:samples` | Sends every sample twice to the live link, each time as a new visitor, and compares the decisions. 16 AI calls |
 | `npm run check:speed` | Speed limits of the live link |
 | `npm run test:mutation` | Changes the rules on purpose, to check that the tests notice |
 | `npm run evaluate practice` | Runs a group of test invoices and compares them with the expected answers |

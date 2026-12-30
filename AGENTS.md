@@ -13,6 +13,7 @@ Fixed rules decide. A person answers a hold, and then every rule runs again.
 | `npm run test:db` | Needs the local Docker database, see README. It erases that database |
 | `npm run check:speed` | Speed limits. Exit code 1 when one is broken. Add `-- --lighthouse` for page scores, `-- --runs` for run times |
 | `npm run test:live` | Every sample in a real browser with the real AI |
+| `npm run check:samples` | Every sample twice on the live link, with the real AI |
 | `npm run evaluate practice` | Test invoices with known answers |
 
 ## Limits
