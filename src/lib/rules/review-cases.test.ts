@@ -49,7 +49,7 @@ test("case 1: double the ordered unit price", () =>
   expect(run(bill("Bearing housing, cast iron", 100, 2500))).toMatchObject(HOLD_MANAGER));
 
 test("case 2: goods that are not on the order", () =>
-  expect(run(bill("Diwali gift hampers", 100, 1250))).toMatchObject(HOLD_CLERK));
+  expect(run(bill("Diwali gift hampers", 100, 1250))).toMatchObject(HOLD_MANAGER));
 
 test("case 3: 700 housings when 440 were ordered", () =>
   expect(run(bill("Bearing housing, cast iron", 700, 1250))).toMatchObject(HOLD_MANAGER));

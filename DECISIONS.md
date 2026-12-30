@@ -58,7 +58,7 @@ asked about before the units, because money is the bigger question.
 ## What versions 4 to 6 changed
 
 Version 4 holds eight kinds of invoice that were wrongly approved. Version 5 lets genuine invoices pass that were held.
-Version 6 has shorter sentences and the same conditions. It is the frozen one. [RULES.md](docs/RULES.md) lists each change.
+Version 6 has shorter sentences and the same conditions. Version 7 closes the wrong approvals that outside reviews found. [RULES.md](docs/RULES.md) lists each change.
 
 ## From upload to decision
 

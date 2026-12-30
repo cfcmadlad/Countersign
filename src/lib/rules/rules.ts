@@ -1,6 +1,6 @@
 import { compareWithEarlier, type DuplicateMatch } from "./duplicates.ts";
 import { gstinProblem } from "./gstin.ts";
-import { referenceKey } from "./keys.ts";
+import { referenceKey, sameCompany } from "./keys.ts";
 import { closestLine, looksAlike, scorePos } from "./match.ts";
 import { convert, formatMoney, isPositive, lineTotal, parseQuantity, priceIsAbove, priceOf, roundedShareOf, shareOf } from "./money.ts";
 import type { Finding, Numbers, PoLine, PurchaseOrder, Role, Rule, RuleInput } from "./types.ts";
@@ -30,6 +30,10 @@ const sameNumbers = (a: Numbers, b: Numbers) => {
 /** Whether a person accepted exactly this. The database may return the numbers in another order. */
 export const wasAccepted = ({ accepted }: RuleInput, ruleId: string, numbers: Numbers) =>
   accepted.some((a) => a.ruleId === ruleId && sameNumbers(a.numbers, numbers));
+
+/** Whole days from one date to a later one. */
+const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
+const MOST_DAYS_AHEAD = 31; // January is often billed at the end of December
 
 const maskAccount = (account: string) => `••••${account.slice(-4)}`;
 
@@ -63,6 +67,9 @@ function dates(input: RuleInput): Finding {
     return hold("The service period ends before it starts.", { periodStart: invoice.periodStart, periodEnd: invoice.periodEnd });
   }
   const po = usablePo(input);
+  if (po && invoice.date < po.startDate) {
+    return hold(`Invoice date ${invoice.date} is before ${po.number} started, ${po.startDate}.`, { invoiceDate: invoice.date, po: po.number, orderStart: po.startDate });
+  }
   const period = { periodStart: invoice.periodStart, periodEnd: invoice.periodEnd };
   if (po?.recurring && !(invoice.periodStart && invoice.periodEnd)) {
     return hold(`${po.number} is a recurring order, and the invoice shows no service period.`, { ...period, po: po.number });
@@ -72,6 +79,10 @@ function dates(input: RuleInput): Finding {
       `Service period ${invoice.periodStart ?? "unknown"} to ${invoice.periodEnd ?? "unknown"} is outside the dates of ${po.number}, ${po.startDate} to ${po.endDate}.`,
       { ...period, po: po.number, orderStart: po.startDate, orderEnd: po.endDate },
     );
+  }
+  const daysAhead = invoice.periodStart ? daysBetween(invoice.date, invoice.periodStart) : 0;
+  if (daysAhead > MOST_DAYS_AHEAD) {
+    return hold(`Service period starts on ${invoice.periodStart}, ${daysAhead} days after the invoice date ${invoice.date}. Limit ${MOST_DAYS_AHEAD} days.`, { ...period, daysAhead });
   }
   return pass(`Invoice date ${invoice.date} is valid.`, { invoiceDate: invoice.date, today });
 }
@@ -117,10 +128,9 @@ function totalArithmetic(input: RuleInput): Finding {
   const expected = taxable + tax;
   const numbers = { taxable, tax, expected, total };
   if (Math.abs(expected - total) > input.settings.roundingMinor) {
-    return hold(
-      `${formatMoney(taxable, currency)} + ${formatMoney(tax, currency)} tax = ${formatMoney(expected, currency)}. The invoice total is ${formatMoney(total, currency)}.`,
-      numbers,
-    );
+    const text = `${formatMoney(taxable, currency)} + ${formatMoney(tax, currency)} tax = ${formatMoney(expected, currency)}. The invoice total is ${formatMoney(total, currency)}.`;
+    // The total is what gets paid, and the order limits only the value before tax. So a total that is too high needs a manager.
+    return { ...hold(text, numbers), owner: total > expected ? "manager" : "clerk" };
   }
   return pass(`Value before tax and tax add up to the total, ${formatMoney(total, currency)}.`, numbers);
 }
@@ -128,6 +138,9 @@ function totalArithmetic(input: RuleInput): Finding {
 function vendorKnown({ invoice, vendor, vendorMatchedBy }: RuleInput): Finding {
   const name = invoice.vendorName ?? "This company";
   if (!vendor) return hold(`${name} is not an approved vendor.`, { vendorName: invoice.vendorName, taxId: invoice.vendorTaxId });
+  if (vendorMatchedBy === "tax-id" && invoice.vendorName && !sameCompany(invoice.vendorName, vendor.name)) {
+    return hold(`Invoice is from ${invoice.vendorName}. Tax ID ${vendor.taxId} belongs to ${vendor.name}.`, { nameOnInvoice: invoice.vendorName, nameOnFile: vendor.name, taxId: vendor.taxId });
+  }
   if (vendorMatchedBy === "tax-id") return pass(`Tax ID belongs to ${vendor.name}.`, { taxId: vendor.taxId });
   if (vendorMatchedBy === "person") return note(`A person chose ${vendor.name}.`, { taxIdOnInvoice: invoice.vendorTaxId, taxIdOnFile: vendor.taxId });
   if (invoice.vendorTaxId && invoice.vendorTaxId !== vendor.taxId) {
@@ -259,8 +272,9 @@ function itemsMatchOrder(input: RuleInput): Finding {
   const { currency, lines } = input.invoice;
   if (!po || !currency) return skipped("Not checked: no order matched, or no currency.");
   const tolerance = input.settings.toleranceBps;
+  // Money without an ordered price to compare it with needs a manager.
   if (lines.length === 0) {
-    return holdFor([{ owner: "clerk", text: `The invoice lists no items to compare with ${po.number}.` }], { po: po.number });
+    return holdFor([{ owner: "manager", text: `The invoice lists no items to compare with ${po.number}.` }], { po: po.number });
   }
 
   const problems: Problem[] = [];
@@ -270,12 +284,12 @@ function itemsMatchOrder(input: RuleInput): Finding {
     if (!ordered) {
       const isLump = referenceKey(line.description).includes(referenceKey(po.number));
       const count = `${po.lines.length} separate item${po.lines.length === 1 ? "" : "s"}`;
-      problems.push({ owner: "clerk", text: isLump ? `${label} bills the order as one sum. ${po.number} has ${count}.` : `${label} not on ${po.number}.` });
+      problems.push({ owner: "manager", text: isLump ? `${label} bills the order as one sum. ${po.number} has ${count}.` : `${label} not on ${po.number}.` });
       return { billed: line, ordered: null };
     }
     const quantity = parseQuantity(line.quantity);
     if (quantity === null || line.amount === null) {
-      problems.push({ owner: "clerk", text: `${label} no readable quantity or amount.` });
+      problems.push({ owner: quantity === null ? "manager" : "clerk", text: `${label} no readable quantity or amount.` });
     } else if (quantity <= 0 || (line.unitPrice !== null && !isPositive(line.unitPrice)) || line.amount <= 0) {
       problems.push({ owner: "clerk", text: `${label} may be a credit or a discount, not a charge.` });
     } else {
@@ -388,7 +402,7 @@ function poBalance(input: RuleInput): Finding {
   return hold(`${po.number} would reach ${money(newTotal)}. Order value ${money(po.valueMinor)}, limit ${money(limit)}.`, numbers);
 }
 
-function describeDuplicate(invoiceNumber: string | null, match: DuplicateMatch): Finding {
+function describeDuplicate(invoiceNumber: string | null, match: DuplicateMatch, tolerancePercent: number): Finding {
   const other = match.earlier;
   const numbers = { thisInvoice: invoiceNumber, earlierInvoice: other.number, earlierRun: other.runId, earlierDecision: other.decision, verdict: match.verdict };
   const name = `${other.number ?? "an earlier invoice"}, ${other.date ? `dated ${other.date}` : "no readable date"}`;
@@ -398,16 +412,21 @@ function describeDuplicate(invoiceNumber: string | null, match: DuplicateMatch):
   if (match.verdict === "copy-of-held") {
     return hold(`Same as ${name}, which is on hold. Either one could be the genuine invoice.`, numbers, match);
   }
+  // Only for these two, so that answers given before this version still count.
+  const close = match.close ? { ...numbers, close: match.close, withinPercent: tolerancePercent } : numbers;
   const labels = { number: "invoice number", date: "date", items: "items", total: "amount", period: "service period" };
   const same = Object.entries(labels).filter(([key]) => match.same[key as keyof typeof labels]).map(([, label]) => label);
-  return hold(`Possible duplicate of ${name}. Same ${same.join(", ").replace(/, ([^,]+)$/, " and $1")}.`, numbers, match);
+  if (match.close === "amount") return hold(`Possible duplicate of ${name}. Same order, date and items, amount within ${tolerancePercent}%.`, close, match);
+  const alike = same.length ? ` Same ${same.join(", ").replace(/, ([^,]+)$/, " and $1")}.` : "";
+  const month = match.close === "month" ? ` Both service periods start in ${other.periodStart!.slice(0, 7)}.` : "";
+  return hold(`Possible duplicate of ${name}.${alike}${month}`, close, match);
 }
 
 function duplicate(input: RuleInput): Finding {
   const { invoice, vendor, po, earlier } = input;
   if (!vendor) return skipped("Not checked: no vendor matched.");
-  const matches = compareWithEarlier(invoice, po, earlier, input.settings.roundingMinor);
-  const suspects = matches.filter((m) => m.verdict !== "different" && m.verdict !== "monthly").map((m) => describeDuplicate(invoice.number, m));
+  const matches = compareWithEarlier(invoice, po, earlier, input.settings.roundingMinor, input.settings.toleranceBps);
+  const suspects = matches.filter((m) => m.verdict !== "different" && m.verdict !== "monthly").map((m) => describeDuplicate(invoice.number, m, input.settings.toleranceBps / 100));
 
   // Each earlier invoice is cleared on its own. Clearing one never hides another.
   const open = suspects.find((s) => !wasAccepted(input, "duplicate", s.numbers!));

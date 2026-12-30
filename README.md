@@ -109,8 +109,8 @@ refuses to run against anything but localhost:
 | Limit | What it would take |
 |---|---|
 | No goods-received check. We match the invoice to the order (two-way), not to the delivery (three-way) | A table of deliveries, and one more comparison in "Items match the order" |
-| We do not check that the invoice is addressed to us, or that the invoice date is inside the order period. A printed service period is checked | Read the buyer's name and GSTIN, and add two rules |
-| A vendor name that differs from the owner of the GSTIN is not flagged | Compare the names when a vendor is found by tax ID |
+| We do not check that the invoice is addressed to us | Read the buyer's name and GSTIN, and add a rule |
+| An item name with an added word passes, such as "Copper winding wire, aluminium" for copper wire | A list of item codes shared with the vendor |
 | PDFs with owner restrictions are refused, even though they open normally | A PDF library that can open them without the owner password |
 | The AI service is free, and often busy. In the last 16 live runs, reading took 2.3 to 10.5 seconds and our own steps 0.5 to 2.1 | A paid plan |
 | "Powered by TCPDF", which a common PDF program adds as invisible text, holds the invoice for a manager | Allow that phrase, like the copy marks on GST invoices |

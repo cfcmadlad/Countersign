@@ -185,11 +185,11 @@ describe("items match the order", () => {
     expect(items(line({ quantity: "500" }), line({ quantity: "501" }))).toMatchInlineSnapshot(`"hold, manager: 1001 of "Bearing housing" billed, 1000 ordered. {"po":"PO-1","linesCompared":2,"priceTolerancePercent":2,"problems":"1001 of \\"Bearing housing\\" billed, 1000 ordered."}"`);
     expect(items(line({ description: "Motor end shield", unitPrice: "900", quantity: "2.5", amount: 2250_00 }))).toMatch(/^pass/);
   });
-  test("things a clerk has to look at", () => {
-    expect(items()).toMatchInlineSnapshot(`"hold, clerk: The invoice lists no items to compare with PO-1. {"po":"PO-1","problems":"The invoice lists no items to compare with PO-1."}"`);
-    expect(items(line({ description: "Gift hampers" }))).toMatchInlineSnapshot(`"hold, clerk: Line 1, "Gift hampers": not on PO-1. {"po":"PO-1","linesCompared":1,"priceTolerancePercent":2,"problems":"Line 1, \\"Gift hampers\\": not on PO-1."}"`);
+  test("money without an ordered price is for the manager, the rest for a clerk", () => {
+    expect(items()).toMatchInlineSnapshot(`"hold, manager: The invoice lists no items to compare with PO-1. {"po":"PO-1","problems":"The invoice lists no items to compare with PO-1."}"`);
+    expect(items(line({ description: "Gift hampers" }))).toMatchInlineSnapshot(`"hold, manager: Line 1, "Gift hampers": not on PO-1. {"po":"PO-1","linesCompared":1,"priceTolerancePercent":2,"problems":"Line 1, \\"Gift hampers\\": not on PO-1."}"`);
     expect(items(line({ description: "" }))).toContain("not on PO-1");
-    expect(items(line({ quantity: null }))).toMatchInlineSnapshot(`"hold, clerk: Line 1, "Bearing housing": no readable quantity or amount. {"po":"PO-1","linesCompared":1,"priceTolerancePercent":2,"problems":"Line 1, \\"Bearing housing\\": no readable quantity or amount."}"`);
+    expect(items(line({ quantity: null }))).toMatchInlineSnapshot(`"hold, manager: Line 1, "Bearing housing": no readable quantity or amount. {"po":"PO-1","linesCompared":1,"priceTolerancePercent":2,"problems":"Line 1, \\"Bearing housing\\": no readable quantity or amount."}"`);
     expect(items(line({ unitPrice: null }))).toMatch(/^pass/); // the amount is compared instead
     expect(items(line({ amount: null }))).toMatch(/^hold, clerk: .*no readable quantity or amount/);
     expect(items(line({ quantity: "0" }))).toMatchInlineSnapshot(`"hold, clerk: Line 1, "Bearing housing": may be a credit or a discount, not a charge. {"po":"PO-1","linesCompared":1,"priceTolerancePercent":2,"problems":"Line 1, \\"Bearing housing\\": may be a credit or a discount, not a charge."}"`);

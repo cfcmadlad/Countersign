@@ -31,6 +31,7 @@ export function reasonFor({ ruleId, name, result, sentence, numbers }: Result, c
     case "bank-details":
       return says(/bank account/i) ? `New bank account ${numbers.accountOnInvoice}` : `New bank code ${short(String(numbers.codeOnInvoice), 25)}`;
     case "vendor":
+      if ("nameOnInvoice" in numbers) return "Name and tax ID do not match";
       return "taxIdOnInvoice" in numbers ? "Tax ID is not the one on file" : short(`Unknown vendor: ${numbers.vendorName ?? "no readable name"}`, 44);
     case "required-fields": {
       if (typeof numbers.missing !== "string") return "Amount is not above zero";
@@ -38,6 +39,8 @@ export function reasonFor({ ruleId, name, result, sentence, numbers }: Result, c
     }
     case "duplicate": {
       const other = short(String(numbers.earlierInvoice ?? "an earlier invoice"), 22);
+      if (numbers.close === "amount") return `Possible copy of ${short(other, 16)}, within ${numbers.withinPercent}%`;
+      if (numbers.close === "month") return `${other} bills the same month`;
       if (numbers.verdict === "copy-of-approved") return `Copy of ${other}`;
       return numbers.verdict === "copy-of-held" ? `Same as ${other}, which is on hold` : `Possible copy of ${other}`;
     }
@@ -53,6 +56,8 @@ export function reasonFor({ ruleId, name, result, sentence, numbers }: Result, c
       return list.length <= 23 ? `Not clearly readable: ${list}` : `${list.split(", ").length} values not clearly readable`;
     }
     case "dates":
+      if ("invoiceDate" in numbers && "orderStart" in numbers) return `Invoice is older than order ${po}`;
+      if ("daysAhead" in numbers) return `Service period starts ${numbers.daysAhead} days ahead`;
       if ("invoiceDate" in numbers) return `Invoice date ${numbers.invoiceDate} is in the future`;
       if (!po) return "Service period ends before it starts";
       return "orderStart" in numbers ? `Service period is outside ${po}` : `No service period for ${po}`;
@@ -116,7 +121,7 @@ export function tagFor(result: Result, currency: string | null): string {
   switch (ruleId) {
     case "hidden-text": return "Hidden text";
     case "bank-details": return /bank account/i.test(sentence) ? "New account" : "New bank code";
-    case "vendor": return "taxIdOnInvoice" in numbers ? "Tax ID differs" : "Not on file";
+    case "vendor": return "nameOnInvoice" in numbers ? "Name differs" : "taxIdOnInvoice" in numbers ? "Tax ID differs" : "Not on file";
     case "required-fields": return typeof numbers.missing === "string" ? `${numbers.missing.split(", ").length} missing` : "Not above zero";
     case "duplicate": return numbers.verdict === "copy-of-approved" ? "Duplicate" : "Similar invoice";
     case "po-found": return numbers.poOnInvoice ? "Not found" : "No order";

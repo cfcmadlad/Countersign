@@ -28,7 +28,7 @@ export function marksFor(fields: ExtractedInvoice | null, rules: Pick<RuleResult
     switch (ruleId) {
       case "hidden-text": String(numbers.hiddenText).split(" / ").forEach((text) => add(text, null, "hidden")); break;
       case "bank-details": field(numbers.accountOnInvoice !== numbers.accountOnFile && numbers.accountOnInvoice ? "bankAccountNumber" : "bankCode"); break;
-      case "vendor": field(fields.vendorTaxId.source ? "vendorTaxId" : "vendorName"); break;
+      case "vendor": field(fields.vendorTaxId.source && !("nameOnInvoice" in numbers) ? "vendorTaxId" : "vendorName"); break;
       case "gstin": field("vendorTaxId"); break;
       case "duplicate": field("invoiceNumber"); break;
       case "po-found": case "po-open": field("poReference"); break;

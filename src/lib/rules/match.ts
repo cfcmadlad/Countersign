@@ -23,11 +23,39 @@ function similarity(billed: string, ordered: string): Similarity {
   return result;
 }
 
+const list = (text: string) => new Set(text.split(" "));
+// Words that say nothing about which item it is: units, filler words, months and general words.
+const IGNORED = list(
+  "kg kgs g gm gms tonne ton mt mm cm m mtr mtrs meter metre sqmm sq l ltr litre no nos pc pcs piece unit set roll each a amp v volt w watt " +
+  "for of with and the an in on to per as by " +
+  "january february march april may june july august september october november december jan feb mar apr jun jul aug sep sept oct nov dec " +
+  "service charge monthly month",
+);
+/** Work on an item, or a lesser version of it, is never the item itself. */
+const OTHER_THING = list("repair repaired refurbished refurbishment reconditioned used sample spare scrap rental rent hire labour labor installation");
+
+/** The words that "ms" stands for in "mild steel round bar": as many words in a row as it has letters. */
+function spelledOut(initials: string, names: string[]): string[] {
+  if (!/^[a-z]{2,4}$/.test(initials)) return [];
+  const start = names.findIndex((_, i) => names.slice(i, i + initials.length).map((word) => word[0]).join("") === initials);
+  return start < 0 ? [] : names.slice(start, start + initials.length);
+}
+
+/** The words of each name that the other one lacks. "MS" and "mild steel" are the same. */
+function lacking(billed: Set<string>, ordered: Set<string>): [extra: string[], missing: string[]] {
+  const [a, b] = [[...billed], [...ordered]];
+  const covered = new Set([...a.map((word) => [word, spelledOut(word, b)] as const), ...b.map((word) => [word, spelledOut(word, a)] as const)]
+    .flatMap(([word, full]) => (full.length ? [word, ...full] : [])));
+  const only = (names: string[], other: Set<string>) => names.filter((word) => !other.has(word) && !covered.has(word) && !IGNORED.has(word));
+  return [only(a, ordered).filter((word) => !/\d/.test(word)), only(b, billed)]; // a number that only the supplier has is a code
+}
+
 /**
  * How well two item names fit, from 0 to 1. Above 0.5 they count as the same item, which needs all three:
  * 75% of the ordered words, or more than half of the billed words, are shared. Suppliers add codes of their own.
  * At least two words are shared, so "Precision" alone is not "Precision actuator assembly".
  * No ordered number is replaced by another: bearing 6206 is not bearing 6205.
+ * No word is swapped: when each name has a word the other lacks, as in "aluminium wire" and "copper wire", they differ.
  */
 function compareNames(billedText: string, orderedText: string): Similarity {
   const [billed, ordered] = [words(billedText), words(orderedText)];
@@ -36,7 +64,9 @@ function compareNames(billedText: string, orderedText: string): Similarity {
   const [ofBilled, ofOrdered] = [shared.length / billed.size, shared.length / ordered.size];
   const [billedNumbers, orderedNumbers] = [numbersIn(billedText), numbersIn(orderedText)];
   const otherNumber = billedNumbers.size > 0 && [...orderedNumbers].some((number) => !billedNumbers.has(number));
-  const same = (ofOrdered >= 0.75 || looksAlike(ofBilled)) && shared.length >= Math.min(2, ordered.size) && !otherNumber;
+  const [extra, missing] = lacking(billed, ordered);
+  const swapped = (extra.length > 0 && missing.length > 0) || extra.some((word) => OTHER_THING.has(word));
+  const same = (ofOrdered >= 0.75 || looksAlike(ofBilled)) && shared.length >= Math.min(2, ordered.size) && !otherNumber && !swapped;
   return { similarity: same ? Math.max(ofBilled, ofOrdered) : Math.min(0.5, ofBilled), shared };
 }
 

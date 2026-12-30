@@ -67,8 +67,8 @@ test("a longer ordered name wins over a part of it, and a line that names two it
   expect(priceFor("Pump casing")).toEqual([500, 500]);
   expect(priceFor("Motor end shield / Pump casing, ductile iron")).toEqual([900, 900]);
 });
-test("medium and large boxes still look alike, so the price tells them apart", () => {
-  expect(matches("Corrugated box, large, 5 ply", "Corrugated box, medium, 5 ply")).toBe(true);
+test("medium and large boxes are different items", () => {
+  expect(matches("Corrugated box, large, 5 ply", "Corrugated box, medium, 5 ply")).toBe(false);
   const [medium] = purchaseOrders.find((o) => o.number === "PO-1049")!.lines;
   const order = orderOf(ordered(1, ...medium!));
   expect(run(order, bill([line("Corrugated box, large, 5 ply", 100, 60)], 1080))).toMatchObject({ decision: "HOLD", question: { ruleId: "items-match", owner: "manager" } });

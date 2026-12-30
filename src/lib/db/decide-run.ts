@@ -143,7 +143,10 @@ async function loadInput(tx: Queries, runId: string, run: Preview, today: string
         and (i.number_key = ${invoice.number ? lookAlikeKey(invoice.number) : null}
              or i.total_minor between ${invoice.total}::bigint - (select rounding_minor from settings order by version desc limit 1)
                                   and ${invoice.total}::bigint + (select rounding_minor from settings order by version desc limit 1)
-             or (r.po_id = ${run.poId} and i.period_start <= ${invoice.periodEnd} and i.period_end >= ${invoice.periodStart}))`)} as earlier,
+             or (r.po_id = ${run.poId} and (
+                  i.invoice_date = ${invoice.date}
+                  or (i.period_start <= ${invoice.periodEnd} and i.period_end >= ${invoice.periodStart})
+                  or date_trunc('month', i.period_start) = date_trunc('month', ${invoice.periodStart}::date))))`)} as earlier,
     ${list(tx`select rule_id, numbers from reviews where run_id = ${runId} and answer = 'accept'`)} as accepted`;
   const { settings, rates, vendor, pos, earlier, accepted } = loaded!;
   if (!settings) throw new Error("The settings table is empty. Run the seed script.");

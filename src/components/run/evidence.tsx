@@ -65,6 +65,14 @@ export function Evidence({ ruleId, run }: { ruleId: string; run: RunView }) {
     case "duplicate":
       return run.earlier && fields ? <SideBySide earlier={run.earlier} fields={fields} same={(rule.evidence as DuplicateMatch).same} /> : <Plain rule={rule} />;
     case "vendor":
+      if ("nameOnInvoice" in numbers) {
+        return (
+          <><Heading>The name on this invoice does not belong to its tax ID</Heading><Compared columns={[
+            { name: "Name", onFile: text(numbers.nameOnFile), onInvoice: text(numbers.nameOnInvoice), source: fields?.vendorName.source },
+            { name: "Tax ID", onFile: text(numbers.taxId), onInvoice: text(numbers.taxId), source: fields?.vendorTaxId.source },
+          ]} /></>
+        );
+      }
       return "taxIdOnFile" in numbers && "taxIdOnInvoice" in numbers ? (
         <><Heading>The tax ID on this invoice is not the one on file</Heading><Compared columns={[{ name: "Tax ID", onFile: text(numbers.taxIdOnFile), onInvoice: text(numbers.taxIdOnInvoice), source: fields?.vendorTaxId.source }]} /></>
       ) : <Plain rule={rule} />;

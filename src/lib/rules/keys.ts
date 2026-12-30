@@ -25,5 +25,11 @@ export const nameKey = (name: string) =>
 export const words = (text: string) =>
   new Set((text.toLowerCase().match(/[a-z]+|\d+/g) ?? []).map((word) => word.replace(/(?<=[a-z]{3})s$/, "")));
 
+/** Whether at least half of the words of the name on file are in the printed name. Legal endings don't count. */
+export function sameCompany(printed: string, onFile: string): boolean {
+  const [seen, known] = [words(printed), [...words(nameKey(onFile))].filter((word) => word !== "and")];
+  return known.filter((word) => seen.has(word)).length >= known.length / 2;
+}
+
 /** The numbers in a description, so "3mm" and "3 mm" both give 3. */
 export const numbersIn = (text: string) => new Set((text.match(/\d+(?:\.\d+)?/g) ?? []).map(Number));

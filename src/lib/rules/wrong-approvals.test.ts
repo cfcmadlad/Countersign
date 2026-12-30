@@ -56,12 +56,12 @@ test("a regular bill sent again with ₹0.50 more and no service period", () => 
   expect(run({ ...again, ...december }, { po: monthly }).decision).toBe("APPROVE");
 });
 
-test("totals up to ₹1 apart count as the same amount, but only an exact copy is rejected", () => {
+test("only an exact copy is rejected, and a total up to 2% apart on the same date is held", () => {
   const withExtra = (extra: number, changes: Partial<InvoiceFacts> = {}) =>
     rule(withInvoice({ total: invoice.total! + extra, ...changes }, { earlier: [earlierOf(invoice)] }), "duplicate").result;
   const renumbered = { number: "Z-9" };
   expect([withExtra(0), withExtra(1), withExtra(100), withExtra(101)]).toEqual(["reject", "hold", "hold", "hold"]);
-  expect([withExtra(-100, renumbered), withExtra(100, renumbered), withExtra(101, renumbered)]).toEqual(["hold", "hold", "pass"]);
+  expect([withExtra(-100, renumbered), withExtra(100, renumbered), withExtra(2360_00, renumbered), withExtra(2410_00, renumbered)]).toEqual(["hold", "hold", "hold", "pass"]);
 });
 
 test("a regular bill for a period outside the order", () => {

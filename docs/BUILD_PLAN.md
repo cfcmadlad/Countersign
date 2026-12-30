@@ -820,7 +820,7 @@ Copy this into docs/BUILD_PLAN.md without the last group, and tick each line wit
 | Step | Status |
 |---|---|
 | A0 Clean start | Done |
-| A1 Close the wrong approvals | In progress |
+| A1 Close the wrong approvals | Done |
 | A2 Say what the app does | To do |
 | A3 Rule stress test | To do |
 | A4 Speed and the busy AI | To do |
@@ -846,6 +846,11 @@ Reading by the AI took 2.3 to 17.4 s in those five runs.
 ### Log of Round 2
 
 **A0.** The documentation edits of the last session were already committed as `8e28f16`, so there was nothing left to commit.
+
+**A1.** All eleven rows were reproduced as failing tests on version 6, and all were right. Rules version 7. Exactly the four named tests
+changed what they expect. A fifth one, in the database tests, got another invoice date: it sent 441 boxes and then 440 on the same day,
+which is now a near-copy. All samples keep their decision and rule with saved readings. The query for earlier invoices is still one
+statement. AI calls: 0.
 
 ### The prompt of Round 2
 
