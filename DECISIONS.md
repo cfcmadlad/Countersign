@@ -182,6 +182,9 @@ checks the screens the same way on GitHub. `npm run check:samples` sends every s
 | 30 Dec 2026 | Every sample twice, after the freeze | Live URL, 16 runs | All as expected. Our own steps: middle 0.85 s, slowest 2.1 s. Reading: 2.3 to 10.5 s |
 | 30 Dec 2026 | The same, while we still waited the 30 s that a busy AI asks for | Live URL, 16 runs | All as expected, but three readings took 35, 38 and 69 s |
 | 30 Dec 2026 | Lighthouse on a simulated phone, performance | Live URL | Home 96, orders 98, invoice page 95 |
+| 30 Dec 2026 | Every sample twice, after the third freeze | Live URL, 16 runs | All as expected. Our own steps: 0.4 to 2.1 s. Reading: 2.1 to 8.3 s in 14 runs, a saved reading in 2 |
+| 30 Dec 2026 | One first visit after 20 quiet minutes | Live URL, home page | First byte 1.02 s, whole reply 1.37 s (limit 3 s) |
+| 30 Dec 2026 | Lighthouse on a simulated phone, performance, third freeze | Live URL | Home 99, orders 98, invoice page 100 |
 | 30 Dec 2026 | 5,000 attacks on PO-1043 | Developer's PC, in the browser | 1.6 to 2 s, limit 3 s |
 | 30 Dec 2026 | Database statements for one approved run | Test | 88 before, 39 after |
 

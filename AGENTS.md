@@ -1,6 +1,6 @@
 # Countersign
 
-**The freeze is open for Round 2 until 10 pm on 30 December 2026. Change only what "Round 2" in `docs/BUILD_PLAN.md` describes.**
+**The rules and code are frozen since 30 December 2026. Change code only if the live site is broken or the user asks.**
 
 A web app that takes an invoice PDF and decides: approve, hold or reject. The AI only copies what is printed.
 Fixed rules decide. A person answers a hold, and then every rule runs again.

@@ -823,9 +823,9 @@ Copy this into docs/BUILD_PLAN.md without the last group, and tick each line wit
 | A1 Close the wrong approvals | Done |
 | A2 Say what the app does | Done |
 | A3 Rule stress test | Done |
-| A4 Speed and the busy AI | In progress |
+| A4 Speed and the busy AI | Done |
 | A5 Proforma invoices and credit notes | Built, tested and undone |
-| A6 Freeze again | To do |
+| A6 Freeze again | Done, code commit `3134710` |
 | B Second reader, on its own branch | To do |
 
 ### Starting numbers of Round 2
@@ -860,10 +860,26 @@ than six rows show without scrolling. AI calls: 0.
 version 6 and ₹5,903.70 past version 7. On the other orders at most ₹5,911. The trick first found two more holes in version 7, both about
 initials such as SD and RE. Each got a failing test and is closed. AI calls: 0.
 
+**A4.** Our own samples use a saved reading when the AI fails, gives no answer in 30 s, or the daily limit is used up. Tested with a reader
+that fails, one that hangs and one that works. The first version showed its sentence nowhere on the finished page. Now the stage says "Saved
+reading", and the sentence is in "Extracted fields". `check:samples` also compares the rule and the person asked. First visit after 20 quiet
+minutes: 1.37 s. One speed run right after a deploy had the home page's first byte at 0.22 s, over the 0.2 s limit. The next five had 0.06 to 0.07 s.
+
+| What | Start | After Round 2 | Limit |
+|---|---|---|---|
+| Our own time per run, five latest live runs | Middle 1.05 s, slowest 1.18 s | Middle 0.72 s, slowest 2.07 s | 1.5 s and 2.5 s |
+| First byte: home, orders, run | 0.06, 0.06, 0.06 s | 0.06, 0.06, 0.06 s | 0.2 s |
+| Whole reply: home, orders, run | 0.30, 0.29, 0.30 s | 0.22, 0.22, 0.23 s | 0.4 s |
+| JavaScript on the home page, compressed | 152.62 KB | 152.62 KB | 160 KB |
+| All rules on one invoice | 0.04 ms | 0.04 ms | 1 ms |
+| Lighthouse: home, orders, run | 96, 98, 95 | 99, 98, 100 | 90 |
+
 **A5, undone.** The field and the rule were built, and all eight samples were sent once. All eight titles and decisions were right. But the AI
 wrote two quantities in a new way: "100.00" and "200.00", where six earlier runs all had "100" and "200". The numbers are equal, but the
 plan says to undo when any other field changes. So a proforma invoice with a positive total is still approved. It is in the known limits.
 AI calls: 11. One fix from this step stays: `npm run evaluate` never uses a saved reading, so it can't count as an answer of the AI.
+
+**A6.** All results are in [EVALUATION.md](EVALUATION.md). One approval, one hold and one answer were also done by hand as a new visitor.
 
 ### The prompt of Round 2
 

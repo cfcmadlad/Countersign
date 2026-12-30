@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-30",
+  "commit": "3134710",
+  "rulesVersion": "7",
+  "unitTests": "415 passed",
+  "databaseTests": "61 passed",
+  "screenChecks": "all passed (npm run check:ui)",
+  "mutation": {
+    "commit": "6600ed9",
+    "changes": 1980,
+    "noticed": 1804,
+    "score": 91.11,
+    "perFile": {
+      "decide.ts": 100,
+      "duplicates.ts": 89.04,
+      "facts.ts": 92.65,
+      "gstin.ts": 100,
+      "keys.ts": 88.68,
+      "match.ts": 87.45,
+      "money.ts": 98.2,
+      "reason.ts": 76.01,
+      "rules.ts": 95.62
+    },
+    "note": "One run. Afterwards one test for the vendor name limit was added. No rule was changed."
+  },
+  "practice": {
+    "commit": "6600ed9",
+    "file": "practice-7.json",
+    "decisions": "8 of 8",
+    "fields": "193 of 204"
+  },
+  "liveSamples": {
+    "runs": 16,
+    "asExpected": 16,
+    "compared": "decision, deciding rule, person asked",
+    "savedReadings": 2,
+    "readingSecondsOfTheOther14": {
+      "fastest": 2.1,
+      "slowest": 8.3
+    }
+  }
+}

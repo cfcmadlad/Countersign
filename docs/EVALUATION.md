@@ -4,7 +4,28 @@
 didn't write are still sealed. Until they are run there is **no result about wrong approvals on unseen invoices**, and this
 page does not claim one.
 
-## Freeze of 30 December 2026
+## Third freeze, 30 December 2026, afternoon
+
+Code commit: `3134710`, rules version 7. Summary: `evaluation/results/freeze-2.json`.
+
+We froze a third time because an outside review found wrong approvals in version 6, such as aluminium billed as copper, a near-copy with a
+slightly different amount, and one month billed in two parts. Each was first shown by a failing test. [RULES.md](RULES.md) lists the changes.
+
+| Check | Result |
+|---|---|
+| Unit tests, database tests | 415 and 61 passed |
+| Screen checks, `npm run check:ui` | All passed |
+| Mutation test on the rules, one run | 1,804 of 1,980 changes noticed, 91.1%. We have not examined each of the 176 others |
+| Eight practice samples, once | 8 of 8 decisions as expected, 193 of 204 fields exact |
+| Every sample twice on the live link, each time as a new visitor | 16 of 16 as expected: the decision, the rule that decided and the person asked |
+
+- In 2 of the 16 live runs the AI did not answer, and the saved reading of that sample was used. So 14 of them tested the AI too. Those
+  readings took 2.1 to 8.3 s. In an earlier set of 16 the same day it was 3 saved, and 13 readings of 2.0 to 16.1 s.
+- The 11 fields that differ are of the same three kinds as in the second freeze below.
+- The practice samples and the mutation test ran on `6600ed9`. After it only documents and one test changed.
+- The rule stress test, PO-1043, seed 1: ₹5,903.70 got past version 7, and ₹7,13,910.56 past version 6.
+
+## Second freeze, 30 December 2026, morning
 
 Code commit: `415771d`, rules version 6. Summary: `evaluation/results/freeze.json`.
 
