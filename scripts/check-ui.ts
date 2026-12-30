@@ -211,8 +211,17 @@ try {
   await answered();
   await drawn();
   await allSizes("Rejected");
-  for (const [name, path] of [["Orders", "/orders"], ["Page not found", "/nothing"]] as const) {
+  for (const [name, path] of [["Orders", "/orders"], ["Page not found", "/nothing"], ["Rob this company", "/attack"]] as const) {
     await visit(SITE + path);
+    if (path === "/attack") {
+      const warning = page.getByText(/^Not covered: goods billed but never delivered/);
+      report("Rob this company says what it does not cover before the attack", (await warning.isVisible()) ? null : "it does not");
+      await page.getByRole("button", { name: "Attack PO-1043" }).click();
+      await page.locator("[data-attack=done]").waitFor();
+      const [most, time] = [await page.locator("[data-most]").textContent(), await page.getByText(/^Seed/).textContent()];
+      const seconds = Number(/in ([\d.]+) s/.exec(time!)![1]);
+      report(`5,000 attempts take less than 3 seconds (${seconds} s, ${most} got past)`, seconds < 3 ? null : `${seconds} s`);
+    }
     await allSizes(name);
   }
   for (const tab of ["Extracted fields", "Checks", "History"]) {

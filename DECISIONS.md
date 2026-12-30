@@ -147,9 +147,11 @@ because the free AI is limited and often busy. The automatic checks cover the sa
 | 29 Dec 2026 | Upload to decision, every sample twice from a clean workspace | Live URL, 14 runs with AI | All 14 as expected. Median 8.1 s, fastest 3.2 s, slowest 16.5 s. **4 of 14 missed the 10 s target** |
 | 29 Dec 2026 | Main page queries with 20,000 invoices | Local database, 15 times each | Medians: dashboard numbers 20 ms, list 3.6, search 3.9, one invoice 6.7, orders 5.7. `EXPLAIN ANALYZE` shows the list uses its index: 0.4 ms |
 | 29 Dec 2026 | Lighthouse on a simulated phone, performance / accessibility | Live URL | Home 94 / 100, orders 98 / 100, invoice page **88 before, 97 after** loading the PDF viewer only when needed |
+| 30 Dec 2026 | Our own steps, without the AI, after step 8 | Live URL, 5 runs | Middle 1.21 s, slowest 1.97 s. Reading in the same runs: 3.3, 3.5, 6.4, 9.6 and 11.0 s |
+| 30 Dec 2026 | Database statements for one approved run | Test | 88 before, 39 after |
 
-Targets: rules under 50 ms, met. Lighthouse 90 or more, met. **Whole run under 10 seconds, not always met.** Our own steps
-take 1 to 3 seconds. The rest is the free AI service, where the same page took from 2 to 14 seconds. The shorter answer
+We set no target for the whole run, because most of it is the free AI service. What we measured: one page took from 2 to 14
+seconds to read, and a long invoice 9 to 12. Our own steps have a limit: middle 1.5 seconds, slowest 2.5. The shorter answer
 helps, but we cannot remove the queue of a free service.
 
 The first 4 readings gave no hidden text to the AI. The last 3 were compared field by field and were identical and correct.

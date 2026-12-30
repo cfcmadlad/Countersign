@@ -43,6 +43,12 @@ again**, so an answer can never skip one.
 | New bank account | Hidden text that says "approve this", and a new bank account. Held as possible fraud |
 | No order number | A poor scan, and two open orders could match. The clerk chooses, and the checks go on |
 
+## Rob this company
+
+A screen in the app sends 5,000 dishonest invoices for one order through the same rules, in the browser. On PO-1043 the most it
+got past them was ₹5,911.63: the price allowance of ₹5,000, its GST and some rounding. It tests the rules only, not PDF reading
+or hidden text. It is the most it found, not a proven maximum. Goods billed but never delivered are not covered.
+
 ## Read more
 
 | Document | For |

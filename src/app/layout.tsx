@@ -40,6 +40,7 @@ function HeaderItems({ role: current }: { role: Role }) {
       <nav aria-label="Main" className="flex flex-wrap gap-1 max-wide:-mx-3">
         <NavLink href="/">Invoices</NavLink>
         <NavLink href="/orders">Orders</NavLink>
+        <NavLink href="/attack" prefetch={false}>Rob this company</NavLink>
       </nav>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
         <form action={setRole} className="flex flex-wrap items-center gap-x-2.5">

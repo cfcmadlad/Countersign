@@ -12,9 +12,9 @@
 | 5 The run page | Replaced by UI, parts A to D |
 | 6 The dashboard says why | Done, `2b2f7d1` |
 | UI, parts A to D | Done |
-| 7 Plain wording on every screen | Done |
-| 8 Speed, and an honest wait | To do |
-| 9 "Rob this company" | To do |
+| 7 Plain wording on every screen | Done, `38fbf8e` |
+| 8 Speed, and an honest wait | Done, `c0ef04e` |
+| 9 "Rob this company" | Done |
 | Freeze | To do |
 | 31 December, sealed tests | To do |
 
@@ -71,6 +71,28 @@ a list built in a way screen readers can't follow, which is fixed. AI calls: 0.
 **Step 7.** New texts for every rule, stage, error and button. Rules version 6. No number was left out: the tests compare the
 whole sentences. The changes that were not in the plan are in [WORDING.md](WORDING.md). Older results in the history keep
 their old wording, and the short reasons understand both. The journeys in `tests/journeys.spec.ts` have the new texts. AI calls: 0.
+
+**Step 8.** The uploaded PDF is used from memory. The stages before the decision run the rules in memory on inputs loaded
+once per stage that changes them, and all six inputs come in one statement. The end of a stage and the start of the next are
+one statement. The final decision still loads everything again under its locks. The AI's status is checked before its answer,
+a wait that the service asks for is followed up to 30 s, and the reading stage shows "Reader busy, attempt 2 of 5". All pages
+go to the AI in one call, so the page count is shown and not "page 1 of 2". Measured live on 30 December, five runs:
+
+| What | Before | After | Limit |
+|---|---|---|---|
+| Database statements for one approved run | 88 | 39 | 45 |
+| Our own time per run, middle | 1.8 s | 1.21 s | 1.5 s |
+| Our own time per run, slowest | 3.64 s | 1.97 s | 2.5 s |
+| Whole reply: home, orders, run | 0.31, 0.27, 0.28 s | 0.27, 0.29, 0.29 s | 0.4 s |
+| JavaScript on the home page, compressed | 152.63 KB | 152.62 KB | 160 KB |
+| All rules on one invoice | 0.03 ms | 0.03 ms | 1 ms |
+
+Reading took 3.3 to 11.0 s in those runs. "Before" is from after step 6 and the UI. AI calls: 5 that succeeded.
+
+**Step 9.** The screen runs `attack.ts` in a web worker, on the orders as this visitor sees them. Bank details are replaced
+before they reach the browser. On PO-1043, 5,000 attempts take 1.6 to 2 s on the laptop. With today's policy the most that got
+past was ₹5,911.63, close to the ₹5,902 of the small version in the plan. With 0% tolerance it was ₹12, with 5% and a cap of
+₹20,000 it was ₹23,608.31. The cap needs its own control: with 5% and today's cap the result stays at ₹5,907.76. AI calls: 0.
 
 ## The plan
 

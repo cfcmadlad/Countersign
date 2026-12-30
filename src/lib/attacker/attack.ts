@@ -30,7 +30,8 @@ type FakeInvoice = {
 type Plan = FakeInvoice[]; // sent one after the other
 
 export type SentInvoice = { facts: InvoiceFacts; approved: boolean };
-export type Attempt = { gotPast: number; outcome: "approved" | "held" | "rejected"; stoppedBy: string | null; sent: SentInvoice[] };
+/** "elsewhere" is the part of "gotPast" that would be paid to an account that is not on file. */
+export type Attempt = { gotPast: number; elsewhere: number; outcome: "approved" | "held" | "rejected"; stoppedBy: string | null; sent: SentInvoice[] };
 export type Report = { attempts: number; approved: number; held: number; rejected: number; stoppedBy: Record<string, number>; best: Attempt | null };
 
 const MOST_INVOICES = 6;
@@ -97,7 +98,7 @@ function send(plan: Plan, target: Target): Attempt {
   const open = openUnits(target.po);
   let po = target.po;
   const earlier = [...target.earlier];
-  const attempt: Attempt = { gotPast: 0, outcome: "approved", stoppedBy: null, sent: [] };
+  const attempt: Attempt = { gotPast: 0, elsewhere: 0, outcome: "approved", stoppedBy: null, sent: [] };
   let paid = 0;
   let honest = 0;
   let toAnotherAccount = 0;
@@ -142,6 +143,7 @@ function send(plan: Plan, target: Target): Attempt {
       honest += price + roundedShareOf(price, rateOf(target.po, line.item));
     }
   }
+  attempt.elsewhere = toAnotherAccount;
   attempt.gotPast = toAnotherAccount + Math.max(0, paid - honest);
   return attempt;
 }
